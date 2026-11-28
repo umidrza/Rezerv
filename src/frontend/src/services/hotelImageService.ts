@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { apiRequest, deleteJson, getJson, putJson } from "./api";
 import type { HotelImage } from "../types/hotel";
 
 export async function uploadHotelImage(
@@ -22,7 +22,7 @@ export async function uploadHotelImage(
 export function getHotelImages(
     hotelId: string
 ): Promise<HotelImage[]> {
-    return apiRequest<HotelImage[]>(
+    return getJson<HotelImage[]>(
         `/hotel-images/hotel/${encodeURIComponent(hotelId)}`
     );
 }
@@ -31,9 +31,8 @@ export function setPrimaryHotelImage(
     hotelId: string,
     imageId: string
 ): Promise<void> {
-    return apiRequest<void>(
-        `/hotel-images/${encodeURIComponent(hotelId)}/${encodeURIComponent(imageId)}/primary`,
-        { method: "PUT" }
+    return putJson<void>(
+        `/hotel-images/${encodeURIComponent(hotelId)}/${encodeURIComponent(imageId)}/primary`
     );
 }
 
@@ -41,8 +40,7 @@ export function deleteHotelImage(
     hotelId: string,
     imageId: string
 ): Promise<void> {
-    return apiRequest<void>(
-        `/hotel-images/${encodeURIComponent(hotelId)}/${encodeURIComponent(imageId)}`,
-        { method: "DELETE" }
+    return deleteJson<void>(
+        `/hotel-images/${encodeURIComponent(hotelId)}/${encodeURIComponent(imageId)}`
     );
 }

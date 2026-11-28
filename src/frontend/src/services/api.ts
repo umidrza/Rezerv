@@ -12,6 +12,9 @@ export class ApiError extends Error {
     }
 }
 
+type ApiRequestOptions = Omit<RequestInit, "body" | "method">;
+type QueryParamValue = string | number | boolean | null | undefined;
+
 export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {},
@@ -69,6 +72,78 @@ export async function apiRequest<T>(
     }
 
     return response.json();
+}
+
+export function getJson<T>(
+    endpoint: string,
+    options: ApiRequestOptions = {}
+): Promise<T> {
+    return apiRequest<T>(endpoint, { ...options, method: "GET" });
+}
+
+function requestWithJsonBody<T>(
+    method: "POST" | "PUT" | "PATCH" | "DELETE",
+    endpoint: string,
+    body?: unknown,
+    options: ApiRequestOptions = {}
+): Promise<T> {
+    return apiRequest<T>(endpoint, {
+        ...options,
+        method,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+}
+
+export function postJson<T>(
+    endpoint: string,
+    body?: unknown,
+    options: ApiRequestOptions = {}
+): Promise<T> {
+    return requestWithJsonBody<T>("POST", endpoint, body, options);
+}
+
+export function putJson<T>(
+    endpoint: string,
+    body?: unknown,
+    options: ApiRequestOptions = {}
+): Promise<T> {
+    return requestWithJsonBody<T>("PUT", endpoint, body, options);
+}
+
+export function patchJson<T>(
+    endpoint: string,
+    body?: unknown,
+    options: ApiRequestOptions = {}
+): Promise<T> {
+    return requestWithJsonBody<T>("PATCH", endpoint, body, options);
+}
+
+export function deleteJson<T>(
+    endpoint: string,
+    body?: unknown,
+    options: ApiRequestOptions = {}
+): Promise<T> {
+    return requestWithJsonBody<T>("DELETE", endpoint, body, options);
+}
+
+export function buildQueryString(
+    params: Record<string, QueryParamValue>,
+    options: { omitEmptyStrings?: boolean } = {}
+): string {
+    const queryParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+        if (
+            value !== undefined &&
+            value !== null &&
+            !(options.omitEmptyStrings && value === "")
+        ) {
+            queryParams.append(key, String(value));
+        }
+    });
+
+    const query = queryParams.toString();
+    return query ? `?${query}` : "";
 }
 
 export default API_BASE_URL;

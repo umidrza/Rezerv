@@ -1,28 +1,22 @@
-import { apiRequest } from "./api";
+import { getJson, postJson } from "./api";
 import type {
   HotelReview,
   CreateHotelReviewRequest,
 } from "../types/hotelReview";
 
 export function getHotelReviews(hotelId: string): Promise<HotelReview[]> {
-  return apiRequest<HotelReview[]>(`/hotels/${hotelId}/reviews`);
+  return getJson<HotelReview[]>(`/hotels/${hotelId}/reviews`);
 }
 
 export function createHotelReview(
   hotelId: string,
   data: CreateHotelReviewRequest
 ): Promise<HotelReview> {
-  return apiRequest<HotelReview>(
-    `/hotels/${hotelId}/reviews`,
-    {
-      method: "POST",
-      body: JSON.stringify(data),
-    }
-  );
+  return postJson<HotelReview>(`/hotels/${hotelId}/reviews`, data);
 }
 
 export function canReviewHotel(hotelId: string): Promise<boolean> {
-  return apiRequest<boolean>(
+  return getJson<boolean>(
     `/hotels/${hotelId}/reviews/eligibility`
   );
 }

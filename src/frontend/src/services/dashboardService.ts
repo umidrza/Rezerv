@@ -1,14 +1,14 @@
-import { apiRequest } from "./api";
+import { getJson } from "./api";
 import type { Dashboard } from "../types/dashboard";
 
 export function getAdminDashboard(): Promise<Dashboard> {
-    return apiRequest<Dashboard>("/dashboard/admin");
+    return getJson<Dashboard>("/dashboard/admin");
 }
 
 export function getManagerDashboard(): Promise<Dashboard> {
-    return apiRequest<Dashboard>("/dashboard/manager");
+    return getJson<Dashboard>("/dashboard/manager");
 }
 
 export function getCustomerDashboard(): Promise<Dashboard> {
-    return apiRequest<Dashboard>("/dashboard/customer");
+    return getJson<Dashboard>("/dashboard/customer");
 }

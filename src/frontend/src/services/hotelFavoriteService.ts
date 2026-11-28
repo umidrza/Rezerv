@@ -1,26 +1,20 @@
-import { apiRequest } from "./api";
+import { deleteJson, getJson, postJson } from "./api";
 import type { Hotel } from "../types/hotel";
 
 export function getMyFavorites(): Promise<Hotel[]> {
-    return apiRequest<Hotel[]>("/favorites");
+    return getJson<Hotel[]>("/favorites");
 }
 
 export function addFavorite(hotelId: string): Promise<void> {
-    return apiRequest<void>(
-        `/favorites/${encodeURIComponent(hotelId)}`,
-        { method: "POST" }
-    );
+    return postJson<void>(`/favorites/${encodeURIComponent(hotelId)}`);
 }
 
 export function removeFavorite(hotelId: string): Promise<void> {
-    return apiRequest<void>(
-        `/favorites/${encodeURIComponent(hotelId)}`,
-        { method: "DELETE" }
-    );
+    return deleteJson<void>(`/favorites/${encodeURIComponent(hotelId)}`);
 }
 
 export function isFavorite(hotelId: string): Promise<boolean> {
-    return apiRequest<boolean>(
+    return getJson<boolean>(
         `/favorites/${encodeURIComponent(hotelId)}/status`
     );
 }

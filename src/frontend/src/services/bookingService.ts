@@ -1,5 +1,10 @@
 
-import { apiRequest } from "./api";
+import {
+    buildQueryString,
+    getJson,
+    postJson,
+    putJson,
+} from "./api";
 
 import type {
     Booking,
@@ -14,37 +19,29 @@ import type {
 export function checkRoomAvailability(
     request: CheckRoomAvailabilityRequest
 ): Promise<CheckRoomAvailabilityResponse> {
-    const params = new URLSearchParams({
-        roomId: request.roomId,
-        checkIn: request.checkIn,
-        checkOut: request.checkOut,
-    });
-
-    return apiRequest<CheckRoomAvailabilityResponse>(
-        `/bookings/check-availability?${params.toString()}`
+    return getJson<CheckRoomAvailabilityResponse>(
+        `/bookings/check-availability${buildQueryString({
+            roomId: request.roomId,
+            checkIn: request.checkIn,
+            checkOut: request.checkOut,
+        })}`
     );
 }
 
 export function createBooking(
     request: CreateBookingRequest
 ): Promise<Booking> {
-    return apiRequest<Booking>(
-        "/bookings",
-        {
-            method: "POST",
-            body: JSON.stringify(request),
-        }
-    );
+    return postJson<Booking>("/bookings", request);
 }
 
 export function getMyBookings(): Promise<Booking[]> {
-    return apiRequest<Booking[]>("/bookings/my-bookings");
+    return getJson<Booking[]>("/bookings/my-bookings");
 }
 
 export function getBookingById(
     bookingId: string
 ): Promise<Booking> {
-    return apiRequest<Booking>(
+    return getJson<Booking>(
         `/bookings/${encodeURIComponent(bookingId)}`
     );
 }
@@ -52,7 +49,7 @@ export function getBookingById(
 export function getHotelBookings(
     hotelId: string
 ): Promise<Booking[]> {
-    return apiRequest<Booking[]>(
+    return getJson<Booking[]>(
         `/bookings/hotel/${encodeURIComponent(hotelId)}`
     );
 }
@@ -60,26 +57,23 @@ export function getHotelBookings(
 export function approveBooking(
     bookingId: string
 ): Promise<void> {
-    return apiRequest<void>(
-        `/bookings/${encodeURIComponent(bookingId)}/approve`,
-        { method: "PUT" }
+    return putJson<void>(
+        `/bookings/${encodeURIComponent(bookingId)}/approve`
     );
 }
 
 export function rejectBooking(
     bookingId: string
 ): Promise<void> {
-    return apiRequest<void>(
-        `/bookings/${encodeURIComponent(bookingId)}/reject`,
-        { method: "PUT" }
+    return putJson<void>(
+        `/bookings/${encodeURIComponent(bookingId)}/reject`
     );
 }
 
 export function cancelBooking(
     bookingId: string
 ): Promise<void> {
-    return apiRequest<void>(
-        `/bookings/${encodeURIComponent(bookingId)}/cancel`,
-        { method: "PUT" }
+    return putJson<void>(
+        `/bookings/${encodeURIComponent(bookingId)}/cancel`
     );
 }
