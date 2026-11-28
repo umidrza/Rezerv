@@ -1,4 +1,6 @@
 
+import FormField from "../../../components/FormField";
+
 interface BookingFiltersProps {
   status: string;
   onStatusChange: (status: string) => void;
@@ -18,14 +20,12 @@ export default function BookingFilters({
   onStatusChange,
 }: BookingFiltersProps) {
   return (
-    <div className="mb-6">
-      <label
-        htmlFor="booking-status"
-        className="mb-2 block text-sm font-medium text-slate-700"
-      >
-        Filter by status
-      </label>
-
+    <FormField
+      className="mb-6"
+      label="Filter by status"
+      htmlFor="booking-status"
+      labelClassName="mb-2 block text-sm font-medium text-slate-700"
+    >
       <select
         id="booking-status"
         value={status}
@@ -38,6 +38,6 @@ export default function BookingFilters({
           </option>
         ))}
       </select>
-    </div>
+    </FormField>
   );
 }

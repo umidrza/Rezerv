@@ -1,4 +1,6 @@
 
+import ModalShell from "../../../components/ModalShell";
+
 interface BookingConfirmationModalProps {
     isOpen: boolean;
     hotelName: string;
@@ -25,8 +27,7 @@ export default function BookingConfirmationModal({
     if (!isOpen) return null;
 
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        <ModalShell
             role="dialog"
             aria-modal="true"
             aria-labelledby="booking-confirmation-title"
@@ -92,6 +93,6 @@ export default function BookingConfirmationModal({
                     </button>
                 </div>
             </div>
-        </div>
+        </ModalShell>
     );
 }

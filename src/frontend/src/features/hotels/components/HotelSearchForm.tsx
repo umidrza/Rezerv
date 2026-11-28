@@ -1,4 +1,6 @@
 import DatePicker from "../../../components/DatePicker";
+import FormField from "../../../components/FormField";
+import FormInput from "../../../components/FormInput";
 import { parseISO } from "date-fns";
 
 interface HotelSearchFormProps {
@@ -58,29 +60,26 @@ export default function HotelSearchForm({
       onSubmit={onSearch}
       className="grid gap-4 rounded-xl bg-white p-6 shadow-lg md:grid-cols-3"
     >
-      <div>
-        <label className="mb-2 block text-sm font-medium">City</label>
-        <input
+      <FormField label="City">
+        <FormInput
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder="Where are you going?"
           className={inputClassName}
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">Country</label>
-        <input
+      <FormField label="Country">
+        <FormInput
           value={country}
           onChange={(e) => setCountry(e.target.value)}
           placeholder="Enter country"
           className={inputClassName}
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">Guests</label>
-        <input
+      <FormField label="Guests">
+        <FormInput
           type="number"
           min="1"
           value={guests}
@@ -88,29 +87,26 @@ export default function HotelSearchForm({
           placeholder="Number of guests"
           className={inputClassName}
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">Check-in</label>
+      <FormField label="Check-in">
         <DatePicker
           value={checkIn}
           onChange={handleCheckInChange}
           placeholder="Select check-in"
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">Check-out</label>
+      <FormField label="Check-out">
         <DatePicker
           value={checkOut}
           onChange={setCheckOut}
           placeholder="Select check-out"
           minDate={checkIn ? parseISO(checkIn) : undefined}
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">Star rating</label>
+      <FormField label="Star rating">
         <select
           value={starRating}
           onChange={(e) => setStarRating(e.target.value)}
@@ -123,12 +119,9 @@ export default function HotelSearchForm({
             </option>
           ))}
         </select>
-      </div>
+      </FormField>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">
-          Minimum guest rating
-        </label>
+      <FormField label="Minimum guest rating">
         <select
           value={minimumAverageRating}
           onChange={(e) => setMinimumAverageRating(e.target.value)}
@@ -141,10 +134,9 @@ export default function HotelSearchForm({
             </option>
           ))}
         </select>
-      </div>
+      </FormField>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">Sort by</label>
+      <FormField label="Sort by">
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
@@ -154,7 +146,7 @@ export default function HotelSearchForm({
           <option value="StarRating">Hotel stars</option>
           <option value="AverageRating">Guest rating</option>
         </select>
-      </div>
+      </FormField>
 
       <div className="flex items-end">
         <button

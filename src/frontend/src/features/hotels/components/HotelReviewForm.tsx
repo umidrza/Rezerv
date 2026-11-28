@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CreateHotelReviewRequest, HotelReview } from "../../../types/hotelReview";
+import FormField from "../../../components/FormField";
 
 interface HotelReviewFormProps {
   onSubmit: (data: CreateHotelReviewRequest) => Promise<HotelReview>;
@@ -41,11 +42,10 @@ export default function HotelReviewForm({
       <h2 className="text-xl font-bold text-slate-900">Write a Review</h2>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-        <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
-            Your Rating
-          </label>
-
+        <FormField
+          label="Your Rating"
+          labelClassName="mb-2 block text-sm font-medium text-slate-700"
+        >
           <div className="flex gap-2">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
@@ -61,16 +61,13 @@ export default function HotelReviewForm({
               </button>
             ))}
           </div>
-        </div>
+        </FormField>
 
-        <div>
-          <label
-            htmlFor="review-comment"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Your Review
-          </label>
-
+        <FormField
+          label="Your Review"
+          htmlFor="review-comment"
+          labelClassName="mb-2 block text-sm font-medium text-slate-700"
+        >
           <textarea
             id="review-comment"
             value={comment}
@@ -84,7 +81,7 @@ export default function HotelReviewForm({
           <p className="mt-1 text-right text-xs text-slate-500">
             {comment.length}/1000
           </p>
-        </div>
+        </FormField>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 

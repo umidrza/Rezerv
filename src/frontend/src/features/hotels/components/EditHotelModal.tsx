@@ -1,5 +1,8 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import FormField from "../../../components/FormField";
+import FormInput from "../../../components/FormInput";
+import ModalShell from "../../../components/ModalShell";
 import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
 
 interface EditHotelModalProps {
@@ -72,26 +75,24 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
   const labelClass = "mb-1 block text-sm font-medium";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+    <ModalShell className="overflow-y-auto">
       <form
         onSubmit={handleSubmit}
         className="my-8 w-full max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-xl"
       >
         <h2 className="text-2xl font-bold text-slate-900">Edit Hotel</h2>
 
-        <div>
-          <label className={labelClass}>Hotel Name</label>
-          <input
+        <FormField label="Hotel Name" labelClassName={labelClass}>
+          <FormInput
             name="name"
             value={form.name}
             onChange={handleChange}
             required
             className={inputClass}
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label className={labelClass}>Description</label>
+        <FormField label="Description" labelClassName={labelClass}>
           <textarea
             name="description"
             value={form.description}
@@ -99,38 +100,37 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
             rows={3}
             className={inputClass}
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label className={labelClass}>Address</label>
-          <input
+        <FormField label="Address" labelClassName={labelClass}>
+          <FormInput
             name="address"
             value={form.address}
             onChange={handleChange}
             required
             className={inputClass}
           />
-        </div>
+        </FormField>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {(["city", "country"] as const).map((field) => (
-            <div key={field}>
-              <label className={labelClass}>
-                {field === "city" ? "City" : "Country"}
-              </label>
-              <input
+            <FormField
+              key={field}
+              label={field === "city" ? "City" : "Country"}
+              labelClassName={labelClass}
+            >
+              <FormInput
                 name={field}
                 value={form[field]}
                 onChange={handleChange}
                 required
                 className={inputClass}
               />
-            </div>
+            </FormField>
           ))}
         </div>
 
-        <div>
-          <label className={labelClass}>Star Rating</label>
+        <FormField label="Star Rating" labelClassName={labelClass}>
           <select
             name="starRating"
             value={form.starRating}
@@ -143,11 +143,10 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
 
-        <div>
-          <label className={labelClass}>Primary Image URL</label>
-          <input
+        <FormField label="Primary Image URL" labelClassName={labelClass}>
+          <FormInput
             name="primaryImageUrl"
             type="url"
             value={form.primaryImageUrl ?? ""}
@@ -155,7 +154,7 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
             className={inputClass}
             placeholder="https://example.com/hotel.jpg"
           />
-        </div>
+        </FormField>
 
         <div className="flex gap-3 pt-2">
           <button
@@ -176,6 +175,6 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           </button>
         </div>
       </form>
-    </div>
+    </ModalShell>
   );
 }

@@ -1,5 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import FormField from "../../../components/FormField";
+import FormInput from "../../../components/FormInput";
+import ModalShell from "../../../components/ModalShell";
 
 import type {
   Room,
@@ -74,16 +77,15 @@ function RoomForm({
   const labelClass = "mb-1 block text-sm font-medium text-slate-700";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <ModalShell>
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
         <h2 className="text-xl font-semibold text-slate-900">
           {isEditing ? "Edit Room" : "Add Room"}
         </h2>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label className={labelClass}>Room Number</label>
-            <input
+          <FormField label="Room Number" labelClassName={labelClass}>
+            <FormInput
               type="text"
               value={roomNumber}
               onChange={(e) => setRoomNumber(e.target.value)}
@@ -91,11 +93,10 @@ function RoomForm({
               className={inputClass}
               placeholder="e.g. 101"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className={labelClass}>Floor</label>
-            <input
+          <FormField label="Floor" labelClassName={labelClass}>
+            <FormInput
               type="number"
               min="0"
               value={floor}
@@ -103,7 +104,7 @@ function RoomForm({
               required
               className={inputClass}
             />
-          </div>
+          </FormField>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -131,6 +132,6 @@ function RoomForm({
           </div>
         </form>
       </div>
-    </div>
+    </ModalShell>
   );
 }

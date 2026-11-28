@@ -1,5 +1,7 @@
 
 import DatePicker from "../../../components/DatePicker";
+import FormField from "../../../components/FormField";
+import FormInput from "../../../components/FormInput";
 
 interface BookingPanelProps {
     checkIn: string;
@@ -47,23 +49,21 @@ export default function BookingPanel({
             </h2>
 
             <div className="mt-5 space-y-4">
-                <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-700">
-                        Check-in
-                    </label>
-
+                <FormField
+                    label="Check-in"
+                    labelClassName="mb-2 block text-sm font-medium text-slate-700"
+                >
                     <DatePicker
                         value={checkIn}
                         onChange={handleCheckInChange}
                         placeholder="Select check-in date"
                     />
-                </div>
+                </FormField>
 
-                <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-700">
-                        Check-out
-                    </label>
-
+                <FormField
+                    label="Check-out"
+                    labelClassName="mb-2 block text-sm font-medium text-slate-700"
+                >
                     <DatePicker
                         value={checkOut}
                         onChange={setCheckOut}
@@ -74,14 +74,13 @@ export default function BookingPanel({
                                 : undefined
                         }
                     />
-                </div>
+                </FormField>
 
-                <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-700">
-                        Guests
-                    </label>
-
-                    <input
+                <FormField
+                    label="Guests"
+                    labelClassName="mb-2 block text-sm font-medium text-slate-700"
+                >
+                    <FormInput
                         type="number"
                         min="1"
                         value={numberOfGuests}
@@ -92,7 +91,7 @@ export default function BookingPanel({
                         }
                         className="w-full rounded-lg border border-slate-300 px-3 py-2"
                     />
-                </div>
+                </FormField>
 
                 <button
                     type="button"
