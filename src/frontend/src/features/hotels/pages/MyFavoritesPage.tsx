@@ -4,6 +4,7 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import { Link } from "react-router";
 
 import HotelCard from "../components/HotelCard";
+import EmptyState from "../../../components/EmptyState";
 import LoadingState from "../../../components/LoadingState";
 import {
   getMyFavorites,
@@ -65,9 +66,7 @@ export default function MyFavoritesPage() {
         )}
 
         {favorites.length === 0 && !error && (
-          <p className="rounded-xl bg-white p-8 text-center text-slate-500 shadow">
-            You haven't saved any hotels yet.
-          </p>
+          <EmptyState message="You haven't saved any hotels yet." />
         )}
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

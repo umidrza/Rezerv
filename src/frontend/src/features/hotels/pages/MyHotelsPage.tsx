@@ -6,6 +6,7 @@ import MyHotelCard from "../components/MyHotelCard";
 import EditHotelModal from "../components/EditHotelModal";
 import HotelImagesManager from "../components/HotelImagesManager";
 
+import EmptyState from "../../../components/EmptyState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import LoadingState from "../../../components/LoadingState";
 import SuccessMessage from "../../../components/SuccessMessage";
@@ -88,11 +89,11 @@ export default function MyHotelsPage() {
             )}
 
             {hotels.length === 0 ? (
-                <div className="rounded-xl bg-white p-10 text-center shadow">
-                    <p className="text-slate-600">
-                        You don't manage any hotels yet.
-                    </p>
-                </div>
+                <EmptyState
+                    message="You don't manage any hotels yet."
+                    className="rounded-xl bg-white p-10 text-center shadow"
+                    messageClassName="text-slate-600"
+                />
             ) : (
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {hotels.map((hotel) => (

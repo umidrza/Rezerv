@@ -7,7 +7,11 @@ export default function LoadingState({
   message = "Loading...",
 }: LoadingStateProps) {
   return (
-    <div className="py-12 text-center text-slate-500">
+    <div
+      role="status"
+      aria-live="polite"
+      className="py-12 text-center text-slate-500"
+    >
       {message}
     </div>
   );

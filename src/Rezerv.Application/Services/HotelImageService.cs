@@ -68,20 +68,9 @@ public class HotelImageService : IHotelImageService
         }
         catch
         {
-            try
-            {
-                await _fileStorageService.DeleteImageAsync(
-                    imageUrl,
-                    CancellationToken.None);
-            }
-            catch (Exception cleanupException)
-            {
-                _logger.LogWarning(
-                    cleanupException,
-                    "Could not remove hotel image file {ImageUrl} after metadata persistence failed.",
-                    imageUrl);
-            }
-
+            await TryDeleteStoredImageAsync(
+                imageUrl,
+                ImageCleanupStage.MetadataPersistenceFailed);
             throw;
         }
 
@@ -149,18 +138,37 @@ public class HotelImageService : IHotelImageService
             hotel,
             cancellationToken);
 
+        await TryDeleteStoredImageAsync(
+            image.ImageUrl,
+            ImageCleanupStage.DatabaseRecordDeleted);
+    }
+
+    private async Task TryDeleteStoredImageAsync(
+        string imageUrl,
+        ImageCleanupStage cleanupStage)
+    {
         try
         {
             await _fileStorageService.DeleteImageAsync(
-                image.ImageUrl,
+                imageUrl,
                 CancellationToken.None);
         }
         catch (Exception cleanupException)
         {
-            _logger.LogWarning(
-                cleanupException,
-                "Could not remove hotel image file {ImageUrl} after its database record was deleted.",
-                image.ImageUrl);
+            if (cleanupStage == ImageCleanupStage.MetadataPersistenceFailed)
+            {
+                _logger.LogWarning(
+                    cleanupException,
+                    "Could not remove hotel image file {ImageUrl} after metadata persistence failed.",
+                    imageUrl);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    cleanupException,
+                    "Could not remove hotel image file {ImageUrl} after its database record was deleted.",
+                    imageUrl);
+            }
         }
     }
 
@@ -195,5 +203,11 @@ public class HotelImageService : IHotelImageService
             HotelId = image.HotelId,
             ImageUrl = image.ImageUrl
         };
+    }
+
+    private enum ImageCleanupStage
+    {
+        MetadataPersistenceFailed,
+        DatabaseRecordDeleted
     }
 }
