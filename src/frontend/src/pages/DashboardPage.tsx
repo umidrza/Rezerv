@@ -12,6 +12,7 @@ import type { Dashboard } from "../types/dashboard";
 import BookingStatusBadge from "../features/bookings/components/BookingStatusBadge";
 import { formatBookingDate } from "../features/bookings/utils/bookingUtils";
 import { useAsyncData } from "../hooks/useAsyncData";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function DashboardPage() {
     const { isAdmin, isHotelManager, isCustomer } = useAuth();
@@ -59,14 +60,12 @@ export default function DashboardPage() {
 
     if (error || !dashboard) {
         return (
-            <div
-                role="alert"
-                aria-live="assertive"
-                className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"
-            >
-                <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
-                    {error || "Dashboard data unavailable."}
-                </p>
+            <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                <ErrorMessage
+                    message={error || "Dashboard data unavailable."}
+                    className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600"
+                    ariaLive="assertive"
+                />
             </div>
         );
     }

@@ -8,6 +8,7 @@ import HotelImagesManager from "../components/HotelImagesManager";
 
 import ErrorMessage from "../../../components/ErrorMessage";
 import LoadingState from "../../../components/LoadingState";
+import SuccessMessage from "../../../components/SuccessMessage";
 
 
 import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
@@ -80,9 +81,10 @@ export default function MyHotelsPage() {
             )}
 
             {success && (
-                <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
-                    {success}
-                </div>
+                <SuccessMessage
+                    message={success}
+                    className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+                />
             )}
 
             {hotels.length === 0 ? (

@@ -1,6 +1,8 @@
 
 import { useHotelImages } from "../hooks/useHotelImages";
-import API_BASE_URL from "../../../services/api";
+import { getAssetUrl } from "../../../services/api";
+import ErrorMessage from "../../../components/ErrorMessage";
+import SuccessMessage from "../../../components/SuccessMessage";
 
 interface HotelImagesManagerProps {
     hotelId: string;
@@ -22,19 +24,6 @@ export default function HotelImagesManager({
         selectPrimaryImage,
         removeImage,
     } = useHotelImages(hotelId, primaryImageId);
-
-    const imageBaseUrl = API_BASE_URL.replace(/\/api\/?$/, "");
-
-    function getImageUrl(imageUrl: string): string {
-        if (
-            imageUrl.startsWith("http://") ||
-            imageUrl.startsWith("https://")
-        ) {
-            return imageUrl;
-        }
-
-        return `${imageBaseUrl}${imageUrl}`;
-    }
 
     async function handleFileChange(
         event: React.ChangeEvent<HTMLInputElement>
@@ -91,15 +80,17 @@ export default function HotelImagesManager({
             </div>
 
             {error && (
-                <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-                    {error}
-                </div>
+                <ErrorMessage
+                    message={error}
+                    className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
+                />
             )}
 
             {success && (
-                <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
-                    {success}
-                </div>
+                <SuccessMessage
+                    message={success}
+                    className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+                />
             )}
 
             {images.length === 0 ? (
@@ -120,7 +111,7 @@ export default function HotelImagesManager({
                                 className="overflow-hidden rounded-lg border border-slate-200"
                             >
                                 <img
-                                    src={getImageUrl(image.imageUrl)}
+                                    src={getAssetUrl(image.imageUrl)}
                                     alt="Hotel"
                                     className="h-48 w-full object-cover"
                                 />

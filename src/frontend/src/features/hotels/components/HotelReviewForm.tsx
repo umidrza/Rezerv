@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CreateHotelReviewRequest, HotelReview } from "../../../types/hotelReview";
+import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 
 interface HotelReviewFormProps {
@@ -83,7 +84,9 @@ export default function HotelReviewForm({
           </p>
         </FormField>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <ErrorMessage message={error} className="text-sm text-red-600" />
+        )}
 
         <button
           type="submit"

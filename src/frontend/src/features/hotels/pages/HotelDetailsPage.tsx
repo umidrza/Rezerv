@@ -142,9 +142,10 @@ export default function HotelDetailsPage() {
         />
 
         {favoriteError && (
-          <p role="alert" className="mt-4 text-sm text-red-600">
-          {favoriteError}
-          </p>
+          <ErrorMessage
+            message={favoriteError}
+            className="mt-4 text-sm text-red-600"
+          />
         )}
 
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">

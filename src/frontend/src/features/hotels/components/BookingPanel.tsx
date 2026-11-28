@@ -1,7 +1,9 @@
 
 import DatePicker from "../../../components/DatePicker";
+import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
+import SuccessMessage from "../../../components/SuccessMessage";
 
 interface BookingPanelProps {
     checkIn: string;
@@ -104,20 +106,24 @@ export default function BookingPanel({
                         : "Check availability"}
                 </button>
 
-                {availabilityMessage && (
-                    <p
-                        className={`text-sm ${
-                            availabilityConfirmed
-                                ? "text-green-600"
-                                : "text-red-600"
-                        }`}
-                    >
-                        {availabilityMessage}
-                    </p>
-                )}
+                {availabilityMessage &&
+                    (availabilityConfirmed ? (
+                        <SuccessMessage
+                            message={availabilityMessage}
+                            className="text-sm text-green-600"
+                        />
+                    ) : (
+                        <ErrorMessage
+                            message={availabilityMessage}
+                            className="text-sm text-red-600"
+                        />
+                    ))}
 
                 {error && (
-                    <p className="text-sm text-red-600">{error}</p>
+                    <ErrorMessage
+                        message={error}
+                        className="text-sm text-red-600"
+                    />
                 )}
 
                 <button

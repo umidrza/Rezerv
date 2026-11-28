@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
 import AuthLayout from "../components/AuthLayout";
+import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import { registerUser } from "../../../services/authService";
@@ -133,11 +134,7 @@ export default function RegisterPage() {
                     />
                 </FormField>
 
-                {error && (
-                    <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-                        {error}
-                    </div>
-                )}
+                {error && <ErrorMessage message={error} />}
 
                 <button
                     type="submit"

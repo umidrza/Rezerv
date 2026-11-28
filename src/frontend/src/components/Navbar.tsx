@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import ErrorMessage from "./ErrorMessage";
 import { useAuth } from "../features/auth/hooks/useAuth";
 
 export default function Navbar() {
@@ -84,9 +85,10 @@ export default function Navbar() {
                 Logout
               </button>
               {logoutError && (
-                <span role="alert" className="text-sm text-red-600">
-                  {logoutError}
-                </span>
+                <ErrorMessage
+                  message={logoutError}
+                  className="text-sm text-red-600"
+                />
               )}
             </>
           ) : (

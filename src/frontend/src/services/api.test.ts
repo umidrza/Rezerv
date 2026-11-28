@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
+import API_BASE_URL, {
     buildQueryString,
     deleteJson,
+    getAssetUrl,
     postJson,
 } from "./api";
 
@@ -51,6 +52,15 @@ describe("API helpers", () => {
                 { omitEmptyStrings: true }
             )
         ).toBe("");
+    });
+
+    it("resolves relative assets and leaves absolute asset URLs unchanged", () => {
+        const assetBaseUrl = API_BASE_URL.replace(/\/api\/?$/, "");
+
+        expect(getAssetUrl("/uploads/hotel.jpg"))
+            .toBe(`${assetBaseUrl}/uploads/hotel.jpg`);
+        expect(getAssetUrl("https://cdn.example.com/hotel.jpg"))
+            .toBe("https://cdn.example.com/hotel.jpg");
     });
 
     it("preserves empty 204 responses for no-body JSON methods", async () => {

@@ -1,5 +1,6 @@
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
+import ErrorMessage from "../../../components/ErrorMessage";
 import { Link } from "react-router";
 
 import HotelCard from "../components/HotelCard";
@@ -57,7 +58,10 @@ export default function MyFavoritesPage() {
         </div>
 
         {error && (
-          <p className="mb-6 rounded-lg bg-red-100 p-4 text-red-700">{error}</p>
+          <ErrorMessage
+            message={error}
+            className="mb-6 rounded-lg bg-red-100 p-4 text-red-700"
+          />
         )}
 
         {favorites.length === 0 && !error && (

@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import type { Room } from "../../../types/room";
 import { getRoomsByRoomType } from "../../../services/roomService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
+import ErrorMessage from "../../../components/ErrorMessage";
 
 interface RoomCardProps {
     roomTypeId: string;
@@ -30,7 +31,7 @@ export default function RoomCard({
     }
 
     if (error) {
-        return <p className="text-sm text-red-600">{error}</p>;
+        return <ErrorMessage message={error} className="text-sm text-red-600" />;
     }
 
     if (rooms.length === 0) {

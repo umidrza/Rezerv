@@ -1,6 +1,18 @@
 
 const API_BASE_URL =
     import.meta.env.VITE_API_BASE_URL || "http://localhost:5218/api";
+const ASSET_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, "");
+
+export function getAssetUrl(assetUrl: string): string {
+    if (
+        assetUrl.startsWith("http://") ||
+        assetUrl.startsWith("https://")
+    ) {
+        return assetUrl;
+    }
+
+    return `${ASSET_BASE_URL}${assetUrl}`;
+}
 
 export class ApiError extends Error {
     public readonly status: number;

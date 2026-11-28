@@ -1,6 +1,7 @@
 import type { Hotel } from "../../../types/hotel";
 import { Link } from "react-router";
 import { Heart } from "lucide-react";
+import { getAssetUrl } from "../../../services/api";
 
 interface HotelCardProps {
   hotel: Hotel;
@@ -37,7 +38,7 @@ export default function HotelCard({
       <Link to={`/hotels/${hotel.id}`} className="block">
         {hotel.primaryImageUrl ? (
           <img
-            src={hotel.primaryImageUrl}
+            src={getAssetUrl(hotel.primaryImageUrl)}
             alt={hotel.name}
             className="h-52 w-full object-cover"
           />

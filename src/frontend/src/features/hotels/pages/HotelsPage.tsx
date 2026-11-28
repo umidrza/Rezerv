@@ -9,6 +9,7 @@ import {
   addFavorite,
   removeFavorite,
 } from "../../../services/hotelFavoriteService";
+import ErrorMessage from "../../../components/ErrorMessage";
 
 export default function HotelsPage() {
   const search = useHotelSearch();
@@ -156,9 +157,10 @@ export default function HotelsPage() {
         </h2>
 
         {(search.error || favoriteError) && (
-          <p className="mb-6 rounded-lg bg-red-100 p-4 text-red-700">
-            {search.error || favoriteError}
-          </p>
+          <ErrorMessage
+            message={search.error || favoriteError}
+            className="mb-6 rounded-lg bg-red-100 p-4 text-red-700"
+          />
         )}
 
         {!search.loading && search.hotels.length === 0 && !search.error && (

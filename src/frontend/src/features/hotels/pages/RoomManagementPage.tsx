@@ -8,6 +8,7 @@ import RoomFormModal from "../components/RoomFormModal";
 
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
+import SuccessMessage from "../../../components/SuccessMessage";
 
 import type { Room } from "../../../types/room";
 
@@ -88,9 +89,10 @@ export default function RoomManagementPage() {
             )}
 
             {success && (
-                <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
-                    {success}
-                </div>
+                <SuccessMessage
+                    message={success}
+                    className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+                />
             )}
 
             {rooms.length === 0 ? (

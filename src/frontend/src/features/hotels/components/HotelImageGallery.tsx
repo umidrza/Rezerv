@@ -1,8 +1,8 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { getHotelImages } from "../../../services/hotelImageService";
-import API_BASE_URL from "../../../services/api";
+import { getAssetUrl } from "../../../services/api";
 
 import type { HotelImage } from "../../../types/hotel";
 
@@ -28,19 +28,6 @@ export default function HotelImageGallery({
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
 
-    const imageBaseUrl = API_BASE_URL.replace(/\/api\/?$/, "");
-
-    const getImageUrl = useCallback((imageUrl: string): string => {
-        if (
-            imageUrl.startsWith("http://") ||
-            imageUrl.startsWith("https://")
-        ) {
-            return imageUrl;
-        }
-
-        return `${imageBaseUrl}${imageUrl}`;
-    }, [imageBaseUrl]);
-
     useEffect(() => {
         async function loadImages() {
             try {
@@ -50,7 +37,7 @@ export default function HotelImageGallery({
 
                 const galleryImages = result.map((image) => ({
                     id: image.id,
-                    url: getImageUrl(image.imageUrl),
+                    url: getAssetUrl(image.imageUrl),
                 }));
 
                 if (
@@ -59,7 +46,7 @@ export default function HotelImageGallery({
                 ) {
                     galleryImages.unshift({
                         id: "primary",
-                        url: getImageUrl(primaryImageUrl),
+                        url: getAssetUrl(primaryImageUrl),
                     });
                 }
 
@@ -72,7 +59,7 @@ export default function HotelImageGallery({
             } catch {
                 setImages(
                     primaryImageUrl
-                        ? [{ id: "primary", url: getImageUrl(primaryImageUrl) }]
+                        ? [{ id: "primary", url: getAssetUrl(primaryImageUrl) }]
                         : []
                 );
                 setCurrentIndex(0);
@@ -82,7 +69,7 @@ export default function HotelImageGallery({
         }
 
         loadImages();
-    }, [getImageUrl, hotelId, primaryImageId, primaryImageUrl]);
+    }, [hotelId, primaryImageId, primaryImageUrl]);
 
     function showPrevious() {
         setCurrentIndex((current) =>

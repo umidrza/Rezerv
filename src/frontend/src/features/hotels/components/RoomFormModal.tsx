@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import ModalShell from "../../../components/ModalShell";
@@ -106,7 +107,9 @@ function RoomForm({
             />
           </FormField>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && (
+            <ErrorMessage message={error} className="text-sm text-red-600" />
+          )}
 
           <div className="flex justify-end gap-3 pt-2">
             <button

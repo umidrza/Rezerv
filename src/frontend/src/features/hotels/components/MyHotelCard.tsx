@@ -1,6 +1,7 @@
 
 import { Link } from "react-router";
 import type { Hotel } from "../../../types/hotel";
+import { getAssetUrl } from "../../../services/api";
 
 interface MyHotelCardProps {
     hotel: Hotel;
@@ -18,7 +19,7 @@ export default function MyHotelCard({
             <Link to={`/hotels/${hotel.id}`} className="block">
                 {hotel.primaryImageUrl ? (
                     <img
-                        src={hotel.primaryImageUrl}
+                        src={getAssetUrl(hotel.primaryImageUrl)}
                         alt={hotel.name}
                         className="h-48 w-full object-cover transition-transform duration-300 hover:scale-105"
                     />
