@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useAuth } from "../features/auth/AuthContext";
+import { useAuth } from "../features/auth/hooks/useAuth";
 
 export default function Navbar() {
   const { isAuthenticated, isLoading, isAdmin, isHotelManager, isCustomer, logout } =

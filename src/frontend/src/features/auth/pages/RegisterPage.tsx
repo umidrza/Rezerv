@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { registerUser } from "../../../services/authService";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "../hooks/useAuth";
 
 export default function RegisterPage() {
     const { login } = useAuth();

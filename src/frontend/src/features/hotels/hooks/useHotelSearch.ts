@@ -1,5 +1,5 @@
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { searchHotels } from "../../../services/hotelService";
 import type { Hotel } from "../../../types/hotel";
@@ -22,6 +22,7 @@ export function useHotelSearch() {
     const [error, setError] = useState("");
 
     const requestIdRef = useRef(0);
+    const activeControllerRef = useRef<AbortController | null>(null);
     const filtersRef = useRef({
         city,
         country,
@@ -66,10 +67,27 @@ export function useHotelSearch() {
         setSortByState(value);
     };
 
+    useEffect(() => () => {
+        requestIdRef.current += 1;
+        activeControllerRef.current?.abort();
+    }, []);
+
     const loadHotels = useCallback(async (
         pageNumber: number,
         signal?: AbortSignal
     ) => {
+        activeControllerRef.current?.abort();
+
+        const controller = new AbortController();
+        activeControllerRef.current = controller;
+
+        const abortFromCaller = () => controller.abort();
+        if (signal?.aborted) {
+            controller.abort();
+        } else {
+            signal?.addEventListener("abort", abortFromCaller, { once: true });
+        }
+
         const requestId = ++requestIdRef.current;
         const filters = filtersRef.current;
         setLoading(true);
@@ -93,15 +111,15 @@ export function useHotelSearch() {
                 sortBy: filters.sortBy,
                 sortDescending: true,
                 page: pageNumber,
-            }, signal);
+            }, controller.signal);
 
-            if (signal?.aborted || requestId !== requestIdRef.current) return;
+            if (controller.signal.aborted || requestId !== requestIdRef.current) return;
             setHotels(result.items);
             setTotalPages(result.totalPages);
             setPage(pageNumber);
         } catch (err) {
             if (
-                signal?.aborted ||
+                controller.signal.aborted ||
                 (err instanceof Error && err.name === "AbortError") ||
                 requestId !== requestIdRef.current
             ) {
@@ -114,6 +132,11 @@ export function useHotelSearch() {
             setHotels([]);
             setTotalPages(0);
         } finally {
+            signal?.removeEventListener("abort", abortFromCaller);
+            if (activeControllerRef.current === controller) {
+                activeControllerRef.current = null;
+            }
+
             if (requestId === requestIdRef.current) {
                 setLoading(false);
             }

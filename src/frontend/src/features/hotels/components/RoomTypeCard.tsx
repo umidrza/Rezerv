@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { useAuth } from "../../auth/AuthContext";
+import { useAuth } from "../../auth/hooks/useAuth";
 
 import type { RoomType } from "../../../types/roomType";
 import RoomCard from "./RoomCard";

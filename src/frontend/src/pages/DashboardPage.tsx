@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useAuth } from "../features/auth/AuthContext";
+import { useAuth } from "../features/auth/hooks/useAuth";
 
 import {
     getAdminDashboard,

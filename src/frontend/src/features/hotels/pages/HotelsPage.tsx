@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import HotelCard from "../components/HotelCard";
 import HotelSearchForm from "../components/HotelSearchForm";
 import { useHotelSearch } from "../hooks/useHotelSearch";
-import { useAuth } from "../../auth/AuthContext";
+import { useAuth } from "../../auth/hooks/useAuth";
 import {
   getMyFavorites,
   addFavorite,

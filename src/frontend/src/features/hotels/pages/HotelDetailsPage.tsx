@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 
-import { useAuth } from "../../auth/AuthContext";
+import { useAuth } from "../../auth/hooks/useAuth";
 
 import { useHotelDetails } from "../hooks/useHotelDetails";
 import { useHotelBooking } from "../hooks/useHotelBooking";

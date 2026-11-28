@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 
 import { loginUser } from "../../../services/authService";
-import { useAuth } from "../AuthContext";
+import { useAuth } from "../hooks/useAuth";
 
 export default function LoginPage() {
     const { login } = useAuth();

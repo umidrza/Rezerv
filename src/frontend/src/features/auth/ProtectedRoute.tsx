@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./hooks/useAuth";
 
 type Role = "Admin" | "HotelManager" | "Customer";
 
