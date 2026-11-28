@@ -1,49 +1,19 @@
-
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { getHotelBookings } from "../../../services/bookingService";
-import type { Booking } from "../../../types/booking";
+import { useBookings } from "./useBookings";
 
-export function useHotelBookings(
-    hotelId: string | undefined
-) {
-    const [bookings, setBookings] = useState<Booking[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+export function useHotelBookings(hotelId: string | undefined) {
+  const fetchBookings = useCallback(() => {
+    if (!hotelId) {
+      throw new Error("Unable to load hotel bookings.");
+    }
 
-    const loadBookings = useCallback(async () => {
-        if (!hotelId) {
-            setError("Unable to load hotel bookings.");
-            setLoading(false);
-            return;
-        }
+    return getHotelBookings(hotelId);
+  }, [hotelId]);
 
-        try {
-            setLoading(true);
-            setError("");
-
-            const result = await getHotelBookings(hotelId);
-            setBookings(result);
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to load hotel bookings."
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, [hotelId]);
-
-    useEffect(() => {
-        loadBookings();
-    }, [loadBookings]);
-
-    return {
-        bookings,
-        setBookings,
-        loading,
-        error,
-        loadBookings,
-    };
+  return useBookings({
+    fetchBookings,
+    fallbackError: "Failed to load hotel bookings.",
+  });
 }

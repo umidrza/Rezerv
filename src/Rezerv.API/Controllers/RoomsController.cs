@@ -27,24 +27,13 @@ public class RoomsController : ApiControllerBase
 
         var isAdmin = User.IsInRole("Admin");
 
-        try
-        {
-            var room = await _roomService.CreateRoomAsync(
-                dto,
-                userId,
-                isAdmin,
-                cancellationToken);
+        var room = await _roomService.CreateRoomAsync(
+            dto,
+            userId,
+            isAdmin,
+            cancellationToken);
 
-            return Ok(room);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return Ok(room);
     }
 
     [HttpGet("{id:guid}")]
@@ -84,21 +73,10 @@ public class RoomsController : ApiControllerBase
 
         var isAdmin = User.IsInRole("Admin");
 
-        try
-        {
-            var room = await _roomService.UpdateRoomAsync(
-                id, dto, userId, isAdmin, cancellationToken);
+        var room = await _roomService.UpdateRoomAsync(
+            id, dto, userId, isAdmin, cancellationToken);
 
-            return Ok(room);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return Ok(room);
     }
 
     [HttpPatch("{id:guid}/status")]
@@ -112,20 +90,9 @@ public class RoomsController : ApiControllerBase
 
         var isAdmin = User.IsInRole("Admin");
 
-        try
-        {
-            var room = await _roomService.ToggleRoomStatusAsync(
-                id, userId, isAdmin, cancellationToken);
+        var room = await _roomService.ToggleRoomStatusAsync(
+            id, userId, isAdmin, cancellationToken);
 
-            return Ok(room);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return Ok(room);
     }
 }

@@ -2,13 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Rezerv.Application.DTOs.Hotel;
 using Rezerv.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using System.IdentityModel.Tokens.Jwt;
 
 namespace Rezerv.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class HotelsController : ControllerBase
+public class HotelsController : ApiControllerBase
 {
     private readonly IHotelService _hotelService;
 
@@ -23,17 +22,10 @@ public class HotelsController : ControllerBase
         CreateHotelDto dto,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var hotel = await _hotelService.CreateHotelAsync(
-                dto,
-                cancellationToken);
-            return CreatedAtAction(nameof(GetHotel), new { id = hotel.Id }, hotel);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var hotel = await _hotelService.CreateHotelAsync(
+            dto,
+            cancellationToken);
+        return CreatedAtAction(nameof(GetHotel), new { id = hotel.Id }, hotel);
     }
 
     [HttpGet]
@@ -62,18 +54,11 @@ public class HotelsController : ControllerBase
         [FromQuery] SearchHotelsDto dto,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var hotels = await _hotelService.SearchHotelsAsync(
-                dto,
-                cancellationToken);
+        var hotels = await _hotelService.SearchHotelsAsync(
+            dto,
+            cancellationToken);
 
-            return Ok(hotels);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        return Ok(hotels);
     }
 
     [HttpGet("my-hotels")]
@@ -81,9 +66,7 @@ public class HotelsController : ControllerBase
     public async Task<IActionResult> GetMyHotels(
         CancellationToken cancellationToken)
     {
-        var userIdValue = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-
-        if (!Guid.TryParse(userIdValue, out var userId))
+        if (!TryGetUserId(out var userId))
             return Unauthorized();
 
         var isAdmin = User.IsInRole("Admin");
@@ -104,36 +87,19 @@ public class HotelsController : ControllerBase
         UpdateHotelDto dto,
         CancellationToken cancellationToken)
     {
-        var userIdValue = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-
-        if (!Guid.TryParse(userIdValue, out var userId))
+        if (!TryGetUserId(out var userId))
             return Unauthorized();
 
         var isAdmin = User.IsInRole("Admin");
 
-        try
-        {
-            var hotel = await _hotelService.UpdateHotelAsync(
-                id,
-                dto,
-                userId,
-                isAdmin,
-                cancellationToken);
+        var hotel = await _hotelService.UpdateHotelAsync(
+            id,
+            dto,
+            userId,
+            isAdmin,
+            cancellationToken);
 
-            return Ok(hotel);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return Ok(hotel);
     }
 
 
@@ -160,32 +126,19 @@ public class HotelsController : ControllerBase
         bool isActive,
         CancellationToken cancellationToken)
     {
-        var userIdValue = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-
-        if (!Guid.TryParse(userIdValue, out var userId))
+        if (!TryGetUserId(out var userId))
             return Unauthorized();
 
         var isAdmin = User.IsInRole("Admin");
 
-        try
-        {
-            await _hotelService.SetHotelStatusAsync(
-                id,
-                isActive,
-                userId,
-                isAdmin,
-                cancellationToken);
+        await _hotelService.SetHotelStatusAsync(
+            id,
+            isActive,
+            userId,
+            isAdmin,
+            cancellationToken);
 
-            return NoContent();
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return NoContent();
     }
 
 }

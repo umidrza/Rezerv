@@ -26,24 +26,13 @@ public class RoomTypesController : ApiControllerBase
 
         var isAdmin = User.IsInRole("Admin");
 
-        try
-        {
-            var roomType = await _roomTypeService.CreateRoomTypeAsync(
-                dto,
-                userId,
-                isAdmin,
-                cancellationToken);
+        var roomType = await _roomTypeService.CreateRoomTypeAsync(
+            dto,
+            userId,
+            isAdmin,
+            cancellationToken);
 
-            return Ok(roomType);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return Ok(roomType);
     }
 
     [HttpGet("{id:guid}")]

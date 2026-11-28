@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +11,7 @@ namespace Rezerv.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController : ControllerBase
+public class AuthController : ApiControllerBase
 {
     private readonly IAuthService _authService;
     private readonly JwtSettings _jwtSettings;
@@ -67,8 +66,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> GetCurrentUser(
         CancellationToken cancellationToken)
     {
-        var userIdValue = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        if (!Guid.TryParse(userIdValue, out var userId))
+        if (!TryGetUserId(out var userId))
             return Unauthorized();
 
         var user = await _authService.GetCurrentUserAsync(

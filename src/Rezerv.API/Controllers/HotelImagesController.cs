@@ -30,26 +30,15 @@ public class HotelImagesController : ApiControllerBase
         if (!TryGetUserId(out var userId))
             return Unauthorized();
 
-        try
-        {
-            var isAdmin = User.IsInRole("Admin");
+        var isAdmin = User.IsInRole("Admin");
 
-            var result = await _hotelImageService.AddImageAsync(
-                dto,
-                userId,
-                isAdmin,
-                cancellationToken);
+        var result = await _hotelImageService.AddImageAsync(
+            dto,
+            userId,
+            isAdmin,
+            cancellationToken);
 
-            return Ok(result);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return Ok(result);
     }
 
     [HttpGet("hotel/{hotelId:guid}")]
@@ -73,27 +62,16 @@ public class HotelImagesController : ApiControllerBase
         if (!TryGetUserId(out var userId))
             return Unauthorized();
 
-        try
-        {
-            var isAdmin = User.IsInRole("Admin");
+        var isAdmin = User.IsInRole("Admin");
 
-            await _hotelImageService.SetPrimaryImageAsync(
-                hotelId,
-                imageId,
-                userId,
-                isAdmin,
-                cancellationToken);
+        await _hotelImageService.SetPrimaryImageAsync(
+            hotelId,
+            imageId,
+            userId,
+            isAdmin,
+            cancellationToken);
 
-            return NoContent();
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return NoContent();
     }
 
     [HttpDelete("{hotelId:guid}/{imageId:guid}")]
@@ -106,26 +84,15 @@ public class HotelImagesController : ApiControllerBase
         if (!TryGetUserId(out var userId))
             return Unauthorized();
 
-        try
-        {
-            var isAdmin = User.IsInRole("Admin");
+        var isAdmin = User.IsInRole("Admin");
 
-            await _hotelImageService.DeleteImageAsync(
-                hotelId,
-                imageId,
-                userId,
-                isAdmin,
-                cancellationToken);
+        await _hotelImageService.DeleteImageAsync(
+            hotelId,
+            imageId,
+            userId,
+            isAdmin,
+            cancellationToken);
 
-            return NoContent();
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return NoContent();
     }
 }

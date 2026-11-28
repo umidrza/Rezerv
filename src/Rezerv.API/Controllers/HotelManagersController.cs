@@ -8,7 +8,7 @@ namespace Rezerv.API.Controllers;
 [Authorize(Roles = "Admin")]
 [ApiController]
 [Route("api/[controller]")]
-public class HotelManagersController : ControllerBase
+public class HotelManagersController : ApiControllerBase
 {
     private readonly IHotelManagerService _hotelManagerService;
 
@@ -22,17 +22,10 @@ public class HotelManagersController : ControllerBase
         AssignHotelManagerDto dto,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            await _hotelManagerService.AssignManagerAsync(
-                dto,
-                cancellationToken);
+        await _hotelManagerService.AssignManagerAsync(
+            dto,
+            cancellationToken);
 
-            return Ok(new { message = "Manager assigned successfully." });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return Ok(new { message = "Manager assigned successfully." });
     }
 }
