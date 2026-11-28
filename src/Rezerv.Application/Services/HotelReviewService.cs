@@ -1,5 +1,6 @@
 using Rezerv.Application.DTOs.HotelReview;
 using Rezerv.Application.Interfaces;
+using Rezerv.Application.Validation;
 using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
 
@@ -30,37 +31,21 @@ public class HotelReviewService : IHotelReviewService
         CreateHotelReviewDto dto,
         CancellationToken cancellationToken = default)
     {
-        if (dto.Rating < 1 || dto.Rating > 5)
-            throw new ArgumentException("Rating must be between 1 and 5.");
-
-        if (string.IsNullOrWhiteSpace(dto.Comment))
-            throw new ArgumentException("Review comment is required.");
-
-        if (dto.Comment.Length > 1000)
-            throw new ArgumentException("Review cannot exceed 1000 characters.");
+        HotelReviewValidation.Validate(dto.Rating, dto.Comment);
 
         var hotel = await _hotelRepository.GetByIdAsync(
             hotelId,
             cancellationToken)
             ?? throw new KeyNotFoundException("Hotel not found.");
 
-        var bookings = await _bookingRepository.GetByUserIdAsync(
-            userId,
-            cancellationToken);
-
-        var hasCompletedBooking = bookings.Any(b =>
-            b.HotelId == hotelId &&
-            b.Status == BookingStatus.Approved &&
-            b.CheckOut <= DateTime.UtcNow);
-
-        if (!hasCompletedBooking)
-            throw new InvalidOperationException(
-                "You can only review a hotel after completing an approved booking.");
-
-        if (await _reviewRepository.ExistsAsync(
+        if (!await HasCompletedApprovedBookingAsync(
             hotelId,
             userId,
             cancellationToken))
+            throw new InvalidOperationException(
+                "You can only review a hotel after completing an approved booking.");
+
+        if (await HasAlreadyReviewedAsync(hotelId, userId, cancellationToken))
             throw new InvalidOperationException(
                 "You have already reviewed this hotel.");
 
@@ -115,12 +100,20 @@ public class HotelReviewService : IHotelReviewService
             cancellationToken) is null)
             return false;
 
-        if (await _reviewRepository.ExistsAsync(
-            hotelId,
-            userId,
-            cancellationToken))
+        if (await HasAlreadyReviewedAsync(hotelId, userId, cancellationToken))
             return false;
 
+        return await HasCompletedApprovedBookingAsync(
+            hotelId,
+            userId,
+            cancellationToken);
+    }
+
+    private async Task<bool> HasCompletedApprovedBookingAsync(
+        Guid hotelId,
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
         var bookings = await _bookingRepository.GetByUserIdAsync(
             userId,
             cancellationToken);
@@ -129,6 +122,17 @@ public class HotelReviewService : IHotelReviewService
             b.HotelId == hotelId &&
             b.Status == BookingStatus.Approved &&
             b.CheckOut <= DateTime.UtcNow);
+    }
+
+    private Task<bool> HasAlreadyReviewedAsync(
+        Guid hotelId,
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return _reviewRepository.ExistsAsync(
+            hotelId,
+            userId,
+            cancellationToken);
     }
 
     private static HotelReviewDto MapToDto(

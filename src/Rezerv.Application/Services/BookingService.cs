@@ -1,6 +1,7 @@
 using Rezerv.Application.DTOs.Booking;
 using Rezerv.Application.Interfaces;
 using Rezerv.Application.Security;
+using Rezerv.Application.Validation;
 using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
 
@@ -33,11 +34,10 @@ public class BookingService : IBookingService
         Guid userId,
         CancellationToken cancellationToken = default)
     {
-        if (dto.CheckIn.Date < DateTime.UtcNow.Date)
-            throw new ArgumentException("Check-in date cannot be in the past.");
-
-        if (dto.CheckOut <= dto.CheckIn)
-            throw new ArgumentException("Check-out must be after check-in.");
+        BookingDateValidation.ValidateCheckInNotInPast(dto.CheckIn);
+        BookingDateValidation.ValidateCheckOutAfterCheckIn(
+            dto.CheckIn,
+            dto.CheckOut);
 
         if (dto.NumberOfGuests <= 0)
             throw new ArgumentException("Number of guests must be greater than zero.");
@@ -100,11 +100,8 @@ public class BookingService : IBookingService
         DateTime checkOut,
         CancellationToken cancellationToken = default)
     {
-        if (checkIn.Date < DateTime.UtcNow.Date)
-            throw new ArgumentException("Check-in date cannot be in the past.");
-
-        if (checkOut <= checkIn)
-            throw new ArgumentException("Check-out must be after check-in.");
+        BookingDateValidation.ValidateCheckInNotInPast(checkIn);
+        BookingDateValidation.ValidateCheckOutAfterCheckIn(checkIn, checkOut);
 
         var room = await _roomRepository.GetByIdAsync(
             roomId,

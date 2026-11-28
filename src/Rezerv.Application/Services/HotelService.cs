@@ -4,6 +4,7 @@ using Rezerv.Domain.Entities;
 using Rezerv.Application.DTOs.Common;
 using Rezerv.Application.Mappings;
 using Rezerv.Application.Security;
+using Rezerv.Application.Validation;
 
 
 namespace Rezerv.Application.Services;
@@ -28,25 +29,13 @@ public class HotelService : IHotelService
         CreateHotelDto dto,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new ArgumentException("Hotel name is required.");
+        HotelValidation.ValidateName(dto.Name);
+        HotelValidation.ValidateStarRating(dto.StarRating);
 
-        if (dto.StarRating < 1 || dto.StarRating > 5)
-            throw new ArgumentException("Star rating must be between 1 and 5.");
-
-        if (!string.IsNullOrWhiteSpace(dto.PrimaryImageUrl))
-        {
-            if (!Uri.TryCreate(dto.PrimaryImageUrl, UriKind.Absolute, out var imageUri))
-            {
-                throw new ArgumentException("Invalid primary image URL.");
-            }
-
-            if (imageUri.Scheme != Uri.UriSchemeHttp &&
-                imageUri.Scheme != Uri.UriSchemeHttps)
-            {
-                throw new ArgumentException("Image URL must use HTTP or HTTPS.");
-            }
-        }
+        var imageUrlError = HotelValidation.GetPrimaryImageUrlError(
+            dto.PrimaryImageUrl);
+        if (imageUrlError is not null)
+            throw new ArgumentException(imageUrlError);
 
         var hotel = new Hotel
         {
@@ -115,11 +104,8 @@ public class HotelService : IHotelService
         CancellationToken cancellationToken = default)
     {
         // Validate search filters
-        if (dto.StarRating.HasValue &&
-            (dto.StarRating < 1 || dto.StarRating > 5))
-        {
-            throw new ArgumentException("Star rating must be between 1 and 5.");
-        }
+        if (dto.StarRating.HasValue)
+            HotelValidation.ValidateStarRating(dto.StarRating.Value);
 
         if (dto.MinimumAverageRating.HasValue &&
             (dto.MinimumAverageRating < 1 || dto.MinimumAverageRating > 5))
@@ -141,15 +127,10 @@ public class HotelService : IHotelService
 
         if (dto.CheckIn.HasValue)
         {
-            if (dto.CheckOut <= dto.CheckIn)
-            {
-                throw new ArgumentException("Check-out must be after check-in.");
-            }
-
-            if (dto.CheckIn.Value.Date < DateTime.UtcNow.Date)
-            {
-                throw new ArgumentException("Check-in date cannot be in the past.");
-            }
+            BookingDateValidation.ValidateCheckOutAfterCheckIn(
+                dto.CheckIn.Value,
+                dto.CheckOut!.Value);
+            BookingDateValidation.ValidateCheckInNotInPast(dto.CheckIn.Value);
         }
 
         if (dto.NumberOfGuests.HasValue && dto.NumberOfGuests <= 0)
@@ -233,22 +214,11 @@ public class HotelService : IHotelService
             isAdmin,
             hotel.HotelManagers.Any(hm => hm.UserId == userId));
 
-        // Validate input
-        if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new ArgumentException("Hotel name is required.");
+        HotelValidation.ValidateName(dto.Name);
+        HotelValidation.ValidateStarRating(dto.StarRating);
 
-        if (dto.StarRating < 1 || dto.StarRating > 5)
-            throw new ArgumentException("Star rating must be between 1 and 5.");
-
-        if (!string.IsNullOrWhiteSpace(dto.PrimaryImageUrl))
-        {
-            if (!Uri.TryCreate(dto.PrimaryImageUrl, UriKind.Absolute, out var imageUri) ||
-                (imageUri.Scheme != Uri.UriSchemeHttp &&
-                 imageUri.Scheme != Uri.UriSchemeHttps))
-            {
-                throw new ArgumentException("Invalid primary image URL.");
-            }
-        }
+        if (HotelValidation.GetPrimaryImageUrlError(dto.PrimaryImageUrl) is not null)
+            throw new ArgumentException("Invalid primary image URL.");
 
         hotel.Name = dto.Name;
         hotel.Description = dto.Description;

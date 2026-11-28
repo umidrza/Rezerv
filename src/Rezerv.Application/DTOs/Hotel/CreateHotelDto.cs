@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Rezerv.Application.Validation;
 
 namespace Rezerv.Application.DTOs.Hotel;
 
@@ -32,12 +33,7 @@ public class CreateHotelDto : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (string.IsNullOrWhiteSpace(PrimaryImageUrl))
-            yield break;
-
-        if (!Uri.TryCreate(PrimaryImageUrl, UriKind.Absolute, out var imageUri) ||
-            (imageUri.Scheme != Uri.UriSchemeHttp &&
-             imageUri.Scheme != Uri.UriSchemeHttps))
+        if (HotelValidation.GetPrimaryImageUrlError(PrimaryImageUrl) is not null)
         {
             yield return new ValidationResult(
                 "Primary image URL must use HTTP or HTTPS.",

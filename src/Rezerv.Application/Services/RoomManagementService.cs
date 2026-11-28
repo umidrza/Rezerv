@@ -2,6 +2,7 @@ using Rezerv.Application.DTOs.Room;
 using Rezerv.Application.Interfaces;
 using Rezerv.Application.Mappings;
 using Rezerv.Application.Security;
+using Rezerv.Application.Validation;
 using Rezerv.Domain.Entities;
 
 namespace Rezerv.Application.Services;
@@ -28,11 +29,7 @@ public class RoomManagementService : IRoomManagementService
         bool isAdmin,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(dto.RoomNumber))
-            throw new ArgumentException("Room number is required.");
-
-        if (dto.Floor < 0)
-            throw new ArgumentException("Floor cannot be negative.");
+        RoomValidation.ValidateRoomDetails(dto.RoomNumber, dto.Floor);
 
         var roomType = await _roomTypeRepository.GetByIdAsync(
             dto.RoomTypeId,
@@ -89,16 +86,9 @@ public class RoomManagementService : IRoomManagementService
         bool isAdmin,
         CancellationToken cancellationToken = default)
     {
-        var room = await _roomRepository.GetByIdAsync(id, cancellationToken);
+        var room = await GetRoomOrThrowAsync(id, cancellationToken);
 
-        if (room == null)
-            throw new ArgumentException("Room not found.");
-
-        if (string.IsNullOrWhiteSpace(dto.RoomNumber))
-            throw new ArgumentException("Room number is required.");
-
-        if (dto.Floor < 0)
-            throw new ArgumentException("Floor cannot be negative.");
+        RoomValidation.ValidateRoomDetails(dto.RoomNumber, dto.Floor);
 
         await HotelManagerAuthorization.EnsureCanManageHotelAsync(
             _hotelManagerRepository,
@@ -121,10 +111,7 @@ public class RoomManagementService : IRoomManagementService
         bool isAdmin,
         CancellationToken cancellationToken = default)
     {
-        var room = await _roomRepository.GetByIdAsync(id, cancellationToken);
-
-        if (room == null)
-            throw new ArgumentException("Room not found.");
+        var room = await GetRoomOrThrowAsync(id, cancellationToken);
 
         await HotelManagerAuthorization.EnsureCanManageHotelAsync(
             _hotelManagerRepository,
@@ -138,5 +125,13 @@ public class RoomManagementService : IRoomManagementService
         await _roomRepository.UpdateAsync(room, cancellationToken);
 
         return RoomDtoMapper.Map(room);
+    }
+
+    private async Task<Room> GetRoomOrThrowAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        return await _roomRepository.GetByIdAsync(id, cancellationToken)
+            ?? throw new ArgumentException("Room not found.");
     }
 }
