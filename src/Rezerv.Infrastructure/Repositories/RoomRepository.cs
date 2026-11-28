@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Rezerv.Application.Interfaces;
+using Rezerv.Application.Specifications;
 using Rezerv.Domain.Entities;
-using Rezerv.Domain.Enums;
 using Rezerv.Infrastructure.Data;
 
 namespace Rezerv.Infrastructure.Repositories;
@@ -39,14 +39,9 @@ public class RoomRepository : IRoomRepository
         if (!room)
             return false;
 
-        var hasBlockingBooking = await _context.Bookings
-            .AnyAsync(b =>
-                b.RoomId == roomId &&
-                (b.Status == BookingStatus.Submitted ||
-                 b.Status == BookingStatus.Approved) &&
-                b.CheckIn < checkOut &&
-                b.CheckOut > checkIn,
-                cancellationToken);
+        var hasBlockingBooking = await BookingAvailabilitySpecification
+            .BlockingOverlaps(_context.Bookings, checkIn, checkOut)
+            .AnyAsync(b => b.RoomId == roomId, cancellationToken);
 
         return !hasBlockingBooking;
     }

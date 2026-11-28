@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Rezerv.Application.Interfaces;
 using Rezerv.Application.DTOs.Dashboard;
+using Rezerv.Application.DTOs.Hotel;
+using Rezerv.Application.Specifications;
 using Rezerv.Domain.Entities;
 using Rezerv.Infrastructure.Data;
-using Rezerv.Application.DTOs.Hotel;
-using Rezerv.Domain.Enums;
 
 namespace Rezerv.Infrastructure.Repositories;
 
@@ -97,6 +97,10 @@ public class HotelRepository : IHotelRepository
         if (dto.CheckIn.HasValue || dto.NumberOfGuests.HasValue)
         {
             var requiredCapacity = dto.NumberOfGuests ?? 1;
+            var blockingBookingPredicate =
+                BookingAvailabilitySpecification.BlockingOverlap(
+                    dto.CheckIn,
+                    dto.CheckOut);
 
             query = query.Where(h =>
                 h.RoomTypes
@@ -104,12 +108,7 @@ public class HotelRepository : IHotelRepository
                     .Any(r =>
                         r.IsActive &&
                         r.RoomType.Capacity >= requiredCapacity &&
-                        (!dto.CheckIn.HasValue ||
-                         !r.Bookings.Any(b =>
-                            (b.Status == BookingStatus.Submitted ||
-                             b.Status == BookingStatus.Approved) &&
-                            b.CheckIn < dto.CheckOut &&
-                            b.CheckOut > dto.CheckIn))));
+                        !r.Bookings.AsQueryable().Any(blockingBookingPredicate)));
         }
 
         return query;

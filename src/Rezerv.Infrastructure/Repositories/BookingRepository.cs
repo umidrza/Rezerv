@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Rezerv.Application.Interfaces;
 using Rezerv.Application.DTOs.Dashboard;
+using Rezerv.Application.Specifications;
 using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
 using Rezerv.Infrastructure.Data;
@@ -45,13 +46,13 @@ public class BookingRepository : IBookingRepository
                     r => r.Id == booking.RoomId && r.IsActive,
                     cancellationToken);
 
-            var hasConflictingBooking = await _context.Bookings
-                .AnyAsync(b =>
-                    b.RoomId == booking.RoomId &&
-                    (b.Status == BookingStatus.Submitted ||
-                     b.Status == BookingStatus.Approved) &&
-                    b.CheckIn < booking.CheckOut &&
-                    b.CheckOut > booking.CheckIn,
+            var hasConflictingBooking = await BookingAvailabilitySpecification
+                .BlockingOverlaps(
+                    _context.Bookings,
+                    booking.CheckIn,
+                    booking.CheckOut)
+                .AnyAsync(
+                    b => b.RoomId == booking.RoomId,
                     cancellationToken);
 
             if (!roomIsActive || hasConflictingBooking)
@@ -114,13 +115,9 @@ public class BookingRepository : IBookingRepository
         DateTime checkOut,
         CancellationToken cancellationToken = default)
     {
-        return await _context.Bookings.AnyAsync(b =>
-            b.RoomId == roomId &&
-            (b.Status == BookingStatus.Submitted ||
-             b.Status == BookingStatus.Approved) &&
-            b.CheckIn < checkOut &&
-            b.CheckOut > checkIn,
-            cancellationToken);
+        return await BookingAvailabilitySpecification
+            .BlockingOverlaps(_context.Bookings, checkIn, checkOut)
+            .AnyAsync(b => b.RoomId == roomId, cancellationToken);
     }
 
     public async Task<bool> ApproveAsync(
@@ -150,14 +147,13 @@ public class BookingRepository : IBookingRepository
                     r => r.Id == booking.RoomId && r.IsActive,
                     cancellationToken);
 
-            var hasConflictingBooking = await _context.Bookings
-                .AnyAsync(b =>
-                    b.Id != bookingId &&
-                    b.RoomId == booking.RoomId &&
-                    (b.Status == BookingStatus.Submitted ||
-                     b.Status == BookingStatus.Approved) &&
-                    b.CheckIn < booking.CheckOut &&
-                    b.CheckOut > booking.CheckIn,
+            var hasConflictingBooking = await BookingAvailabilitySpecification
+                .BlockingOverlaps(
+                    _context.Bookings,
+                    booking.CheckIn,
+                    booking.CheckOut)
+                .AnyAsync(
+                    b => b.Id != bookingId && b.RoomId == booking.RoomId,
                     cancellationToken);
 
             if (!roomIsActive || hasConflictingBooking)

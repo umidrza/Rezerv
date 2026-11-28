@@ -10,8 +10,8 @@ namespace Rezerv.Application.Services;
 /// <summary>
 /// New bookings start as Submitted. Submitted bookings may become Approved,
 /// Rejected, or Cancelled; Approved bookings may become Cancelled. Rejected
-/// and Cancelled are terminal states. Submitted and Approved bookings block
-/// room availability for overlapping dates; Draft bookings do not.
+/// and Cancelled are terminal states. Availability-blocking statuses and date
+/// overlap rules are defined by BookingAvailabilitySpecification.
 /// </summary>
 public class BookingService : IBookingService
 {

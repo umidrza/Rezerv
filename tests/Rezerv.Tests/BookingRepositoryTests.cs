@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Rezerv.Application.DTOs.Hotel;
 using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
 using Rezerv.Infrastructure.Data;
@@ -65,6 +66,79 @@ public sealed class BookingRepositoryTests
         await repository.AddIfAvailableAsync(candidate);
 
         Assert.Equal(2, await database.Context.Bookings.CountAsync());
+    }
+
+    [Theory]
+    [InlineData(BookingStatus.Submitted)]
+    [InlineData(BookingStatus.Approved)]
+    public async Task AvailabilityQueries_RejectOverlappingBlockingBookings(
+        BookingStatus existingStatus)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var (hotel, room) = await SeedRoomAsync(database.Context);
+        var start = new DateTime(2035, 5, 10, 0, 0, 0, DateTimeKind.Utc);
+
+        database.Context.Bookings.Add(CreateBooking(
+            hotel,
+            room,
+            existingStatus,
+            start,
+            start.AddDays(2)));
+        await database.Context.SaveChangesAsync();
+
+        var roomRepository = new RoomRepository(database.Context);
+        var hotelRepository = new HotelRepository(database.Context);
+
+        var isRoomAvailable = await roomRepository.IsRoomAvailableAsync(
+            room.Id,
+            start.AddDays(1),
+            start.AddDays(3));
+        var matchingHotels = await hotelRepository.SearchAsync(new SearchHotelsDto
+        {
+            CheckIn = start.AddDays(1),
+            CheckOut = start.AddDays(3),
+            NumberOfGuests = 1
+        });
+
+        Assert.False(isRoomAvailable);
+        Assert.Empty(matchingHotels);
+    }
+
+    [Theory]
+    [InlineData(BookingStatus.Draft)]
+    [InlineData(BookingStatus.Rejected)]
+    [InlineData(BookingStatus.Cancelled)]
+    public async Task AvailabilityQueries_IgnoreOverlappingNonBlockingBookings(
+        BookingStatus existingStatus)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var (hotel, room) = await SeedRoomAsync(database.Context);
+        var start = new DateTime(2035, 5, 10, 0, 0, 0, DateTimeKind.Utc);
+
+        database.Context.Bookings.Add(CreateBooking(
+            hotel,
+            room,
+            existingStatus,
+            start,
+            start.AddDays(2)));
+        await database.Context.SaveChangesAsync();
+
+        var roomRepository = new RoomRepository(database.Context);
+        var hotelRepository = new HotelRepository(database.Context);
+
+        var isRoomAvailable = await roomRepository.IsRoomAvailableAsync(
+            room.Id,
+            start.AddDays(1),
+            start.AddDays(3));
+        var matchingHotels = await hotelRepository.SearchAsync(new SearchHotelsDto
+        {
+            CheckIn = start.AddDays(1),
+            CheckOut = start.AddDays(3),
+            NumberOfGuests = 1
+        });
+
+        Assert.True(isRoomAvailable);
+        Assert.Single(matchingHotels);
     }
 
     private static async Task<(Hotel Hotel, Room Room)> SeedRoomAsync(
