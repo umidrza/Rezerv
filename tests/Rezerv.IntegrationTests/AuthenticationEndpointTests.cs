@@ -1,0 +1,66 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using System.Net.Http.Json;
+using FluentAssertions;
+using Rezerv.IntegrationTests.Infrastructure;
+
+namespace Rezerv.IntegrationTests;
+
+[Collection(PostgreSqlCollection.Name)]
+public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
+{
+    public AuthenticationEndpointTests(PostgreSqlFixture postgres)
+        : base(postgres)
+    {
+    }
+
+    [Fact]
+    public async Task Register_ReturnsCustomerAndSignedJwtCookieUsableByCurrentUserEndpoint()
+    {
+        var session = await RegisterCustomerAsync();
+
+        session.User.Email.Should().EndWith("@rezerv.test");
+        session.User.Roles.Should().Contain("Customer");
+
+        var principal = ValidateToken(session);
+        principal.FindFirst(JwtRegisteredClaimNames.Sub)!.Value
+            .Should().Be(session.User.Id.ToString());
+        principal.FindFirst(JwtRegisteredClaimNames.Email)!.Value
+            .Should().Be(session.User.Email);
+        principal.IsInRole("Customer").Should().BeTrue();
+
+        var response = await session.Client.GetAsync("/api/auth/me");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var currentUser = await ReadJsonAsync<Rezerv.Application.DTOs.Auth.AuthUserDto>(response);
+        currentUser.Id.Should().Be(session.User.Id);
+        currentUser.Email.Should().Be(session.User.Email);
+    }
+
+    [Fact]
+    public async Task Login_ReturnsValidJwtForRegisteredCustomer()
+    {
+        var registration = await RegisterCustomerAsync();
+
+        var login = await LoginAsync(registration.User.Email, "Customer!Test123");
+
+        login.User.Id.Should().Be(registration.User.Id);
+        ValidateToken(login)
+            .FindFirst(JwtRegisteredClaimNames.Sub)!.Value
+            .Should().Be(registration.User.Id.ToString());
+    }
+
+    [Fact]
+    public async Task Login_RejectsInvalidCredentialsAndCurrentUserRejectsAnonymousRequest()
+    {
+        var registration = await RegisterCustomerAsync();
+        var invalidLogin = await Client.PostAsJsonAsync("/api/auth/login", new
+        {
+            Email = registration.User.Email,
+            Password = "incorrect-password"
+        });
+        var anonymousCurrentUser = await Client.GetAsync("/api/auth/me");
+
+        invalidLogin.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        anonymousCurrentUser.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+}

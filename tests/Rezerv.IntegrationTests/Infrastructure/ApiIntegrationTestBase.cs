@@ -1,0 +1,375 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
+using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using Npgsql;
+using Rezerv.Application.DTOs.Auth;
+using Rezerv.Application.DTOs.Booking;
+using Rezerv.Application.DTOs.Hotel;
+using Rezerv.Application.DTOs.Room;
+using Rezerv.Application.DTOs.RoomType;
+using Rezerv.Domain.Entities;
+using Rezerv.Domain.Enums;
+using Rezerv.Infrastructure.Data;
+using Testcontainers.PostgreSql;
+
+namespace Rezerv.IntegrationTests.Infrastructure;
+
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>
+{
+    public const string Name = "Rezerv PostgreSQL integration tests";
+}
+
+public sealed class PostgreSqlFixture : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16-alpine")
+        .WithDatabase("rezerv_integration")
+        .WithUsername("postgres")
+        .WithPassword("rezerv_integration_password")
+        .Build();
+
+    public Task InitializeAsync() => _container.StartAsync();
+
+    public Task DisposeAsync() => _container.DisposeAsync().AsTask();
+
+    public string GetConnectionString(string databaseName)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(
+            _container.GetConnectionString())
+        {
+            Database = databaseName
+        };
+
+        return builder.ConnectionString;
+    }
+
+    public async Task CreateDatabaseAsync(string databaseName)
+    {
+        await using var connection = await OpenAdminConnectionAsync();
+        await using var command = new NpgsqlCommand(
+            $"CREATE DATABASE {QuoteIdentifier(databaseName)}",
+            connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    public async Task DropDatabaseAsync(string databaseName)
+    {
+        await using var connection = await OpenAdminConnectionAsync();
+        await using (var terminate = new NpgsqlCommand(
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity " +
+            "WHERE datname = @databaseName AND pid <> pg_backend_pid();",
+            connection))
+        {
+            terminate.Parameters.AddWithValue("databaseName", databaseName);
+            await terminate.ExecuteNonQueryAsync();
+        }
+
+        await using var drop = new NpgsqlCommand(
+            $"DROP DATABASE IF EXISTS {QuoteIdentifier(databaseName)}",
+            connection);
+        await drop.ExecuteNonQueryAsync();
+    }
+
+    private async Task<NpgsqlConnection> OpenAdminConnectionAsync()
+    {
+        var builder = new NpgsqlConnectionStringBuilder(
+            _container.GetConnectionString())
+        {
+            Database = "postgres"
+        };
+        var connection = new NpgsqlConnection(builder.ConnectionString);
+        await connection.OpenAsync();
+        return connection;
+    }
+
+    private static string QuoteIdentifier(string identifier) =>
+        $"\"{identifier.Replace("\"", "\"\"")}\"";
+}
+
+internal sealed class RezervApiFactory(string connectionString)
+    : WebApplicationFactory<Program>
+{
+    internal const string JwtSecret =
+        "Rezerv-integration-test-signing-secret-with-adequate-length";
+    internal const string JwtIssuer = "Rezerv.IntegrationTests";
+    internal const string JwtAudience = "Rezerv.IntegrationTests.Client";
+    internal const string AdminEmail = "integration-admin@rezerv.test";
+    internal const string AdminPassword = "Admin!Integration123";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:DefaultConnection"] = connectionString,
+                ["JwtSettings:Secret"] = JwtSecret,
+                ["JwtSettings:Issuer"] = JwtIssuer,
+                ["JwtSettings:Audience"] = JwtAudience,
+                ["JwtSettings:ExpirationInMinutes"] = "60",
+                ["Cors:AllowedOrigins:0"] = "https://localhost",
+                ["Admin:Email"] = AdminEmail,
+                ["Admin:Password"] = AdminPassword,
+                ["Admin:FullName"] = "Integration Admin"
+            }));
+    }
+}
+
+public abstract class ApiIntegrationTestBase : IAsyncLifetime
+{
+    private static readonly JsonSerializerOptions JsonOptions =
+        new(JsonSerializerDefaults.Web);
+
+    private readonly PostgreSqlFixture _postgres;
+    private readonly string _databaseName = $"rezerv_it_{Guid.NewGuid():N}";
+    private readonly List<HttpClient> _clients = [];
+    private RezervApiFactory? _factory;
+
+    protected ApiIntegrationTestBase(PostgreSqlFixture postgres)
+    {
+        _postgres = postgres;
+    }
+
+    protected HttpClient Client { get; private set; } = null!;
+
+    protected IServiceProvider Services => _factory!.Services;
+
+    public async Task InitializeAsync()
+    {
+        await _postgres.CreateDatabaseAsync(_databaseName);
+
+        try
+        {
+            _factory = new RezervApiFactory(
+                _postgres.GetConnectionString(_databaseName));
+            Client = CreateClient();
+        }
+        catch
+        {
+            _factory?.Dispose();
+            await _postgres.DropDatabaseAsync(_databaseName);
+            throw;
+        }
+    }
+
+    public async Task DisposeAsync()
+    {
+        foreach (var client in _clients)
+            client.Dispose();
+
+        _factory?.Dispose();
+        await _postgres.DropDatabaseAsync(_databaseName);
+    }
+
+    protected HttpClient CreateClient(string? cookie = null)
+    {
+        var client = _factory!.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+
+        if (cookie is not null)
+            client.DefaultRequestHeaders.Add("Cookie", cookie);
+
+        _clients.Add(client);
+        return client;
+    }
+
+    protected async Task<TestSession> RegisterCustomerAsync(string? email = null)
+    {
+        email ??= $"customer-{Guid.NewGuid():N}@rezerv.test";
+        var response = await Client.PostAsJsonAsync("/api/auth/register", new
+        {
+            FullName = "Integration Customer",
+            Email = email,
+            Password = "Customer!Test123"
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await CreateSessionAsync(response);
+    }
+
+    protected async Task<TestSession> LoginAsync(string email, string password)
+    {
+        var response = await Client.PostAsJsonAsync("/api/auth/login", new
+        {
+            Email = email,
+            Password = password
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await CreateSessionAsync(response);
+    }
+
+    protected Task<TestSession> LoginAdminAsync() =>
+        LoginAsync(RezervApiFactory.AdminEmail, RezervApiFactory.AdminPassword);
+
+    protected ClaimsPrincipal ValidateToken(TestSession session)
+    {
+        var token = session.Cookie[(session.Cookie.IndexOf('=') + 1)..];
+        var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+        var principal = handler.ValidateToken(
+            token,
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = RezervApiFactory.JwtIssuer,
+                ValidateAudience = true,
+                ValidAudience = RezervApiFactory.JwtAudience,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(RezervApiFactory.JwtSecret)),
+                RoleClaimType = "role",
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            },
+            out var validatedToken);
+
+        validatedToken.Should().BeOfType<JwtSecurityToken>();
+        return principal;
+    }
+
+    protected async Task<HotelDto> CreateHotelAsync(
+        HttpClient client,
+        string? name = null)
+    {
+        var response = await client.PostAsJsonAsync("/api/hotels", new CreateHotelDto
+        {
+            Name = name ?? $"Hotel {Guid.NewGuid():N}",
+            Description = "Integration test hotel.",
+            Address = "1 Test Road",
+            City = "Test City",
+            Country = "Test Country",
+            StarRating = 4
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        return await ReadJsonAsync<HotelDto>(response);
+    }
+
+    protected async Task<RoomTypeDto> CreateRoomTypeAsync(
+        HttpClient client,
+        Guid hotelId)
+    {
+        var response = await client.PostAsJsonAsync("/api/roomtypes", new CreateRoomTypeDto
+        {
+            HotelId = hotelId,
+            Name = "Integration Standard",
+            Description = "Room type for API tests.",
+            Capacity = 2,
+            PricePerNight = 120
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await ReadJsonAsync<RoomTypeDto>(response);
+    }
+
+    protected async Task<RoomDto> CreateRoomAsync(
+        HttpClient client,
+        Guid roomTypeId,
+        string? roomNumber = null)
+    {
+        var response = await client.PostAsJsonAsync("/api/rooms", new CreateRoomDto
+        {
+            RoomTypeId = roomTypeId,
+            RoomNumber = roomNumber ?? $"R-{Guid.NewGuid():N}"[..10],
+            Floor = 1
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await ReadJsonAsync<RoomDto>(response);
+    }
+
+    protected async Task<TestSession> CreateHotelManagerAsync(
+        HttpClient adminClient,
+        Guid hotelId)
+    {
+        var manager = await RegisterCustomerAsync();
+        var response = await adminClient.PostAsJsonAsync(
+            "/api/hotelmanagers/assign",
+            new { UserId = manager.User.Id, HotelId = hotelId });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return manager;
+    }
+
+    protected async Task<BookingDto> CreateBookingAsync(
+        HttpClient customerClient,
+        Guid hotelId,
+        Guid roomId,
+        DateTime? checkIn = null,
+        DateTime? checkOut = null)
+    {
+        var startDate = checkIn ?? DateTime.UtcNow.Date.AddDays(10);
+        var response = await customerClient.PostAsJsonAsync(
+            "/api/bookings",
+            new CreateBookingDto
+            {
+                HotelId = hotelId,
+                RoomId = roomId,
+                CheckIn = startDate,
+                CheckOut = checkOut ?? startDate.AddDays(2),
+                NumberOfGuests = 2
+            });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        return await ReadJsonAsync<BookingDto>(response);
+    }
+
+    protected async Task SeedCompletedApprovedBookingAsync(
+        Guid userId,
+        Guid hotelId,
+        Guid roomId)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var checkOut = DateTime.UtcNow.Date.AddDays(-1);
+        context.Bookings.Add(new Booking
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            HotelId = hotelId,
+            RoomId = roomId,
+            CheckIn = checkOut.AddDays(-2),
+            CheckOut = checkOut,
+            NumberOfGuests = 1,
+            PricePerNight = 120,
+            TotalPrice = 240,
+            Status = BookingStatus.Approved,
+            CreatedAt = DateTime.UtcNow.AddDays(-3)
+        });
+        await context.SaveChangesAsync();
+    }
+
+    protected static async Task<T> ReadJsonAsync<T>(HttpResponseMessage response)
+    {
+        var value = await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+        value.Should().NotBeNull();
+        return value!;
+    }
+
+    private async Task<TestSession> CreateSessionAsync(HttpResponseMessage response)
+    {
+        var user = await ReadJsonAsync<AuthUserDto>(response);
+        var setCookie = response.Headers.GetValues("Set-Cookie")
+            .Single(value => value.StartsWith("rezerv.auth=", StringComparison.Ordinal));
+        var cookie = setCookie.Split(';', 2)[0];
+
+        return new TestSession(user, cookie, CreateClient(cookie));
+    }
+}
+
+public sealed record TestSession(
+    AuthUserDto User,
+    string Cookie,
+    HttpClient Client);

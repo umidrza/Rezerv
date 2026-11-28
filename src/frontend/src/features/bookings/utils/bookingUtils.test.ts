@@ -1,0 +1,16 @@
+import { describe, expect, it } from "vitest";
+import { calculateNights, canCancelBooking } from "./bookingUtils";
+
+describe("booking utilities", () => {
+    it("calculates positive stay duration and clamps reversed dates to zero", () => {
+        expect(calculateNights("2030-10-10", "2030-10-13")).toBe(3);
+        expect(calculateNights("2030-10-13", "2030-10-10")).toBe(0);
+    });
+
+    it("only allows cancellation for submitted and approved bookings", () => {
+        expect(canCancelBooking("Submitted")).toBe(true);
+        expect(canCancelBooking(2)).toBe(true);
+        expect(canCancelBooking("Rejected")).toBe(false);
+        expect(canCancelBooking(4)).toBe(false);
+    });
+});

@@ -71,6 +71,65 @@ describe("useHotelSearch", () => {
         pendingSearches[0].resolve(createResult("stale"));
         await request;
     });
+
+    it("maps active filters to the search request and records the page", async () => {
+        const { result } = renderHook(() => useHotelSearch());
+        let request!: Promise<void>;
+
+        act(() => {
+            result.current.setCity("Paris");
+            result.current.setCountry("France");
+            result.current.setGuests("3");
+            result.current.setStarRating("4");
+            result.current.setMinimumAverageRating("4.5");
+            result.current.setCheckIn("2035-05-10");
+            result.current.setCheckOut("2035-05-12");
+            request = result.current.loadHotels(2);
+        });
+
+        expect(searchHotels).toHaveBeenCalledWith(
+            {
+                city: "Paris",
+                country: "France",
+                checkIn: "2035-05-10",
+                checkOut: "2035-05-12",
+                numberOfGuests: 3,
+                starRating: 4,
+                minimumAverageRating: 4.5,
+                sortBy: "Name",
+                sortDescending: true,
+                page: 2,
+            },
+            expect.any(AbortSignal)
+        );
+
+        await act(async () => {
+            pendingSearches[0].resolve(createResult("filtered"));
+            await request;
+        });
+
+        expect(result.current.page).toBe(2);
+        expect(result.current.totalPages).toBe(1);
+        expect(result.current.hotels.map((hotel) => hotel.id)).toEqual([
+            "filtered",
+        ]);
+    });
+
+    it("clears search results and reports non-abort failures", async () => {
+        vi.mocked(searchHotels).mockRejectedValue(new Error("Search failed."));
+        const { result } = renderHook(() => useHotelSearch());
+        let request!: Promise<void>;
+
+        act(() => {
+            request = result.current.loadHotels(1);
+        });
+        await act(async () => request);
+
+        expect(result.current.error).toBe("Search failed.");
+        expect(result.current.hotels).toEqual([]);
+        expect(result.current.totalPages).toBe(0);
+        expect(result.current.loading).toBe(false);
+    });
 });
 
 function createResult(id: string): PaginatedResult<Hotel> {

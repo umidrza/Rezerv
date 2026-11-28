@@ -1,4 +1,5 @@
-using NSubstitute;
+using FluentAssertions;
+using Moq;
 using Rezerv.Application.Interfaces;
 using Rezerv.Application.Services;
 using Rezerv.Domain.Entities;
@@ -8,57 +9,109 @@ namespace Rezerv.Tests;
 
 public sealed class BookingServiceTests
 {
+    [Theory]
+    [InlineData(BookingStatus.Submitted)]
+    [InlineData(BookingStatus.Approved)]
+    public async Task CancelBookingAsync_CancelsOwnersEligibleBooking(
+        BookingStatus status)
+    {
+        var (service, repository) = CreateService();
+        var booking = CreateBooking(status);
+        repository.Setup(x => x.GetByIdAsync(
+                booking.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(booking);
+        repository.Setup(x => x.UpdateAsync(
+                booking,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        await service.CancelBookingAsync(booking.Id, booking.UserId);
+
+        booking.Status.Should().Be(BookingStatus.Cancelled);
+        repository.Verify(x => x.UpdateAsync(
+            booking,
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     public async Task CancelBookingAsync_RejectsAnotherUsersBooking()
     {
-        var bookingId = Guid.NewGuid();
-        var ownerId = Guid.NewGuid();
-        var repository = Substitute.For<IBookingRepository>();
-        repository.GetByIdAsync(bookingId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Booking?>(new Booking
-            {
-                Id = bookingId,
-                UserId = ownerId,
-                Status = BookingStatus.Submitted
-            }));
-        var service = CreateService(repository);
+        var (service, repository) = CreateService();
+        var booking = CreateBooking(BookingStatus.Submitted);
+        repository.Setup(x => x.GetByIdAsync(
+                booking.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(booking);
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(
-            () => service.CancelBookingAsync(bookingId, Guid.NewGuid()));
+        var action = () => service.CancelBookingAsync(
+            booking.Id,
+            Guid.NewGuid());
 
-        await repository.DidNotReceive().UpdateAsync(
-            Arg.Any<Booking>(),
-            Arg.Any<CancellationToken>());
+        await action.Should().ThrowAsync<UnauthorizedAccessException>()
+            .WithMessage("You cannot cancel this booking.");
+        repository.Verify(x => x.UpdateAsync(
+            It.IsAny<Booking>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(BookingStatus.Draft)]
+    [InlineData(BookingStatus.Rejected)]
+    [InlineData(BookingStatus.Cancelled)]
+    public async Task CancelBookingAsync_RejectsUnsupportedBookingStatus(
+        BookingStatus status)
+    {
+        var (service, repository) = CreateService();
+        var booking = CreateBooking(status);
+        repository.Setup(x => x.GetByIdAsync(
+                booking.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(booking);
+
+        var action = () => service.CancelBookingAsync(booking.Id, booking.UserId);
+
+        await action.Should().ThrowAsync<InvalidOperationException>();
+        repository.Verify(x => x.UpdateAsync(
+            It.IsAny<Booking>(),
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
-    public async Task CancelBookingAsync_RejectsTerminalBookingState()
+    public async Task CancelBookingAsync_ThrowsWhenBookingDoesNotExist()
     {
+        var (service, repository) = CreateService();
         var bookingId = Guid.NewGuid();
-        var userId = Guid.NewGuid();
-        var repository = Substitute.For<IBookingRepository>();
-        repository.GetByIdAsync(bookingId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Booking?>(new Booking
-            {
-                Id = bookingId,
-                UserId = userId,
-                Status = BookingStatus.Rejected
-            }));
-        var service = CreateService(repository);
+        repository.Setup(x => x.GetByIdAsync(
+                bookingId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Booking?)null);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            () => service.CancelBookingAsync(bookingId, userId));
+        var action = () => service.CancelBookingAsync(bookingId, Guid.NewGuid());
 
-        await repository.DidNotReceive().UpdateAsync(
-            Arg.Any<Booking>(),
-            Arg.Any<CancellationToken>());
+        await action.Should().ThrowAsync<KeyNotFoundException>();
+        repository.Verify(x => x.UpdateAsync(
+            It.IsAny<Booking>(),
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    private static BookingService CreateService(IBookingRepository repository)
+    private static (BookingService Service, Mock<IBookingRepository> Repository)
+        CreateService()
     {
-        return new BookingService(
-            repository,
-            Substitute.For<IRoomRepository>(),
-            Substitute.For<IHotelManagerRepository>());
+        var repository = new Mock<IBookingRepository>();
+        var service = new BookingService(
+            repository.Object,
+            new Mock<IRoomRepository>().Object,
+            new Mock<IHotelManagerRepository>().Object);
+        return (service, repository);
     }
+
+    private static Booking CreateBooking(BookingStatus status) => new()
+    {
+        Id = Guid.NewGuid(),
+        UserId = Guid.NewGuid(),
+        HotelId = Guid.NewGuid(),
+        RoomId = Guid.NewGuid(),
+        Status = status
+    };
 }

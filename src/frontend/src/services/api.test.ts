@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { HttpResponse, http } from "msw";
 import API_BASE_URL, {
     buildQueryString,
     deleteJson,
+    getJson,
     getAssetUrl,
     postJson,
 } from "./api";
+import { server } from "../test/mocks/server";
 
 afterEach(() => {
     vi.unstubAllGlobals();
@@ -71,5 +74,22 @@ describe("API helpers", () => {
 
         await expect(deleteJson<void>("/items/created")).resolves.toBeUndefined();
         expect(fetchMock.mock.calls[0]?.[1]?.method).toBe("DELETE");
+    });
+
+    it("converts API error responses into ApiError with the server message", async () => {
+        server.use(
+            http.get(`${API_BASE_URL}/failure`, () =>
+                HttpResponse.json(
+                    { detail: "Service temporarily unavailable." },
+                    { status: 503 }
+                )
+            )
+        );
+
+        await expect(getJson("/failure")).rejects.toMatchObject({
+            name: "ApiError",
+            message: "Service temporarily unavailable.",
+            status: 503,
+        });
     });
 });

@@ -1,0 +1,125 @@
+import type { AuthUser } from "../types/auth";
+import type { Booking } from "../types/booking";
+import type { Dashboard } from "../types/dashboard";
+import type { Hotel, HotelImage } from "../types/hotel";
+import type { HotelReview } from "../types/hotelReview";
+import type { Room } from "../types/room";
+import type { RoomType } from "../types/roomType";
+
+export function createTestUser(
+    overrides: Partial<AuthUser> = {}
+): AuthUser {
+    return {
+        id: "user-1",
+        email: "guest@example.com",
+        name: "Guest User",
+        roles: ["Customer"],
+        ...overrides,
+    };
+}
+
+export function createTestHotel(overrides: Partial<Hotel> = {}): Hotel {
+    return {
+        id: "hotel-1",
+        name: "Test Hotel",
+        description: "A hotel for tests.",
+        address: "1 Test Road",
+        city: "Test City",
+        country: "Test Country",
+        starRating: 4,
+        primaryImageId: null,
+        primaryImageUrl: null,
+        isActive: true,
+        averageRating: 0,
+        reviewCount: 0,
+        ...overrides,
+    };
+}
+
+export function createTestHotelImage(
+    overrides: Partial<HotelImage> = {}
+): HotelImage {
+    return {
+        id: "image-1",
+        hotelId: "hotel-1",
+        imageUrl: "https://example.test/hotel.jpg",
+        ...overrides,
+    };
+}
+
+export function createTestRoomType(
+    overrides: Partial<RoomType> = {}
+): RoomType {
+    return {
+        id: "room-type-1",
+        hotelId: "hotel-1",
+        name: "Standard",
+        description: "Standard room.",
+        capacity: 2,
+        pricePerNight: 120,
+        ...overrides,
+    };
+}
+
+export function createTestRoom(overrides: Partial<Room> = {}): Room {
+    return {
+        id: "room-1",
+        roomTypeId: "room-type-1",
+        roomNumber: "101",
+        floor: 1,
+        isActive: true,
+        ...overrides,
+    };
+}
+
+export function createTestBooking(
+    overrides: Partial<Booking> = {}
+): Booking {
+    return {
+        id: "booking-1",
+        userId: "user-1",
+        hotelId: "hotel-1",
+        hotelName: "Test Hotel",
+        roomId: "room-1",
+        roomNumber: "101",
+        roomTypeName: "Standard",
+        checkIn: "2030-05-10T00:00:00.000Z",
+        checkOut: "2030-05-12T00:00:00.000Z",
+        numberOfGuests: 2,
+        pricePerNight: 120,
+        totalPrice: 240,
+        status: "Submitted",
+        createdAt: "2030-04-01T00:00:00.000Z",
+        ...overrides,
+    };
+}
+
+export function createTestHotelReview(
+    overrides: Partial<HotelReview> = {}
+): HotelReview {
+    return {
+        id: "review-1",
+        hotelId: "hotel-1",
+        userId: "user-1",
+        userName: "Guest User",
+        rating: 5,
+        comment: "A lovely stay.",
+        createdAt: "2030-05-13T00:00:00.000Z",
+        ...overrides,
+    };
+}
+
+export function createTestDashboard(
+    overrides: Partial<Dashboard> = {}
+): Dashboard {
+    return {
+        totalBookings: 0,
+        pendingBookings: 0,
+        approvedBookings: 0,
+        totalHotels: 0,
+        activeHotels: 0,
+        totalUsers: 0,
+        recentBookings: [],
+        ...overrides,
+    };
+}
