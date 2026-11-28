@@ -1,5 +1,6 @@
 using Rezerv.Application.DTOs.RoomType;
 using Rezerv.Application.Interfaces;
+using Rezerv.Application.Mappings;
 using Rezerv.Application.Security;
 using Rezerv.Domain.Entities;
 
@@ -62,7 +63,7 @@ public class RoomTypeService : IRoomTypeService
 
         await _roomTypeRepository.AddAsync(roomType, cancellationToken);
 
-        return MapToDto(roomType);
+        return RoomTypeDtoMapper.Map(roomType);
     }
 
     public async Task<RoomTypeDto?> GetRoomTypeAsync(
@@ -73,7 +74,7 @@ public class RoomTypeService : IRoomTypeService
             id,
             cancellationToken);
 
-        return roomType == null ? null : MapToDto(roomType);
+        return roomType == null ? null : RoomTypeDtoMapper.Map(roomType);
     }
 
     public async Task<List<RoomTypeDto>> GetRoomTypesByHotelAsync(
@@ -84,19 +85,6 @@ public class RoomTypeService : IRoomTypeService
             hotelId,
             cancellationToken);
 
-        return roomTypes.Select(MapToDto).ToList();
-    }
-
-    private static RoomTypeDto MapToDto(RoomType roomType)
-    {
-        return new RoomTypeDto
-        {
-            Id = roomType.Id,
-            HotelId = roomType.HotelId,
-            Name = roomType.Name,
-            Description = roomType.Description,
-            Capacity = roomType.Capacity,
-            PricePerNight = roomType.PricePerNight
-        };
+        return roomTypes.Select(RoomTypeDtoMapper.Map).ToList();
     }
 }

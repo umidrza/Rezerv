@@ -23,10 +23,7 @@ public class BookingRepository : IBookingRepository
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        return await _context.Bookings
-            .Include(b => b.Hotel)
-            .Include(b => b.Room)
-                .ThenInclude(r => r.RoomType)
+        return await IncludeBookingDetails(_context.Bookings)
             .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
     }
 
@@ -87,10 +84,7 @@ public class BookingRepository : IBookingRepository
         Guid hotelId,
         CancellationToken cancellationToken = default)
     {
-        return await _context.Bookings
-            .Include(b => b.Hotel)
-            .Include(b => b.Room)
-                .ThenInclude(r => r.RoomType)
+        return await IncludeBookingDetails(_context.Bookings)
             .Where(b => b.HotelId == hotelId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -100,10 +94,7 @@ public class BookingRepository : IBookingRepository
         Guid userId,
         CancellationToken cancellationToken = default)
     {
-        return await _context.Bookings
-            .Include(b => b.Hotel)
-            .Include(b => b.Room)
-                .ThenInclude(r => r.RoomType)
+        return await IncludeBookingDetails(_context.Bookings)
             .Where(b => b.UserId == userId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync(cancellationToken);
