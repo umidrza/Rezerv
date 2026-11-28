@@ -1,5 +1,8 @@
 
-import { formatBookingDate } from "../utils/bookingUtils";
+import {
+  calculateNights,
+  formatBookingDate,
+} from "../utils/bookingUtils";
 
 interface BookingDatesProps {
   checkIn: string;
@@ -10,8 +13,14 @@ export default function BookingDates({
   checkIn,
   checkOut,
 }: BookingDatesProps) {
+  const nights = calculateNights(checkIn, checkOut);
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div
+      role="group"
+      aria-label={`${nights} ${nights === 1 ? "night" : "nights"} stay`}
+      className="grid gap-4 sm:grid-cols-2"
+    >
       <div>
         <p className="text-sm text-slate-500">Check-in</p>
         <p className="font-medium">{formatBookingDate(checkIn)}</p>

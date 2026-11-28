@@ -9,6 +9,8 @@ import {
 } from "../services/dashboardService";
 
 import type { Dashboard } from "../types/dashboard";
+import BookingStatusBadge from "../features/bookings/components/BookingStatusBadge";
+import { formatBookingDate } from "../features/bookings/utils/bookingUtils";
 
 export default function DashboardPage() {
     const { isAdmin, isHotelManager, isCustomer } = useAuth();
@@ -115,24 +117,6 @@ export default function DashboardPage() {
         ] : []),
     ];
 
-    function getStatusStyle(status: string | number) {
-        const value = String(status).toLowerCase();
-
-        if (value === "approved" || value === "1") {
-            return "bg-emerald-50 text-emerald-700";
-        }
-
-        if (value === "submitted" || value === "0") {
-            return "bg-amber-50 text-amber-700";
-        }
-
-        if (value === "rejected" || value === "2") {
-            return "bg-red-50 text-red-700";
-        }
-
-        return "bg-slate-100 text-slate-700";
-    }
-
     return (
         <div className="min-h-screen bg-slate-50">
             <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
@@ -228,20 +212,19 @@ export default function DashboardPage() {
                                                 {booking.roomNumber}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 text-slate-600">
-                                                {new Date(booking.checkIn).toLocaleDateString()}
+                                                {formatBookingDate(booking.checkIn)}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 text-slate-600">
-                                                {new Date(booking.checkOut).toLocaleDateString()}
+                                                {formatBookingDate(booking.checkOut)}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">
                                                 ${booking.totalPrice.toLocaleString()}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4">
-                                                <span
-                                                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(booking.status)}`}
-                                                >
-                                                    {String(booking.status)}
-                                                </span>
+                                                <BookingStatusBadge
+                                                    status={booking.status}
+                                                    variant="dashboard"
+                                                />
                                             </td>
                                         </tr>
                                     ))}

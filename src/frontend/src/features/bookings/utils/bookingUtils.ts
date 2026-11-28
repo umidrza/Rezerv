@@ -15,7 +15,28 @@ export function getStatusLabel(status: string | number): string {
     return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
 }
 
-export function getStatusStyle(status: string): string {
+export type BookingStatusStyleVariant = "default" | "dashboard";
+
+export function getStatusStyle(
+    status: string,
+    variant: BookingStatusStyleVariant = "default",
+): string {
+    if (variant === "dashboard") {
+        switch (status.toLowerCase()) {
+            case "approved":
+                return "bg-emerald-50 text-emerald-700";
+
+            case "submitted":
+                return "bg-amber-50 text-amber-700";
+
+            case "rejected":
+                return "bg-red-50 text-red-700";
+
+            default:
+                return "bg-slate-100 text-slate-700";
+        }
+    }
+
     switch (status.toLowerCase()) {
         case "approved":
             return "bg-green-100 text-green-700";
