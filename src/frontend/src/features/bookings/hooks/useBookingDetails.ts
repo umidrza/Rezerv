@@ -1,39 +1,23 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { getBookingById } from "../../../services/bookingService";
 import type { Booking } from "../../../types/booking";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 
 export function useBookingDetails(id: string | undefined) {
-    const [booking, setBooking] = useState<Booking | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-        async function loadBooking() {
-            if (!id) {
-                setError("Booking ID is missing.");
-                setLoading(false);
-                return;
-            }
-
-            try {
-                setLoading(true);
-                setError("");
-
-                const result = await getBookingById(id);
-                setBooking(result);
-            } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Failed to load booking."
-                );
-            } finally {
-                setLoading(false);
-            }
+    const fetchBooking = useCallback(() => {
+        if (!id) {
+            return Promise.reject(new Error("Booking ID is missing."));
         }
 
-        loadBooking();
+        return getBookingById(id);
     }, [id]);
+
+    const { data: booking, loading, error } = useAsyncData({
+        fetchData: fetchBooking,
+        dependencies: [fetchBooking],
+        fallbackError: "Failed to load booking.",
+        initialData: null as Booking | null,
+    });
 
     return { booking, loading, error };
 }

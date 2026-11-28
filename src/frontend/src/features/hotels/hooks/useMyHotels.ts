@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import {
     getMyHotels,
@@ -8,6 +8,8 @@ import {
 } from "../../../services/hotelService";
 
 import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
+import { useAsyncData } from "../../../hooks/useAsyncData";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 interface UseMyHotelsResult {
     hotels: Hotel[];
@@ -25,29 +27,21 @@ interface UseMyHotelsResult {
 }
 
 export function useMyHotels(): UseMyHotelsResult {
-    const [hotels, setHotels] = useState<Hotel[]>([]);
-    const [loading, setLoading] = useState(true);
+    const fetchHotels = useCallback(() => getMyHotels(), []);
+    const {
+        data: hotels,
+        setData: setHotels,
+        loading,
+        error,
+        setError,
+    } = useAsyncData({
+        fetchData: fetchHotels,
+        dependencies: [fetchHotels],
+        fallbackError: "Failed to load hotels.",
+        initialData: [] as Hotel[],
+    });
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
-
-    const loadHotels = useCallback(async () => {
-        try {
-            setError("");
-            const result = await getMyHotels();
-            setHotels(result);
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to load hotels."
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        loadHotels();
-    }, [loadHotels]);
 
     async function updateHotelDetails(
         hotelId: string,
@@ -68,9 +62,7 @@ export function useMyHotels(): UseMyHotelsResult {
 
             setSuccess("Hotel updated successfully.");
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to update hotel."
-            );
+            setError(getErrorMessage(err, "Failed to update hotel."));
             throw err;
         } finally {
             setSaving(false);
@@ -106,11 +98,7 @@ export function useMyHotels(): UseMyHotelsResult {
                 `Hotel ${hotel.isActive ? "deactivated" : "activated"} successfully.`
             );
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to change hotel status."
-            );
+            setError(getErrorMessage(err, "Failed to change hotel status."));
         }
     }
 

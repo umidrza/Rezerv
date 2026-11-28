@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useAuth } from "../features/auth/hooks/useAuth";
 
 import {
@@ -11,42 +11,39 @@ import {
 import type { Dashboard } from "../types/dashboard";
 import BookingStatusBadge from "../features/bookings/components/BookingStatusBadge";
 import { formatBookingDate } from "../features/bookings/utils/bookingUtils";
+import { useAsyncData } from "../hooks/useAsyncData";
 
 export default function DashboardPage() {
     const { isAdmin, isHotelManager, isCustomer } = useAuth();
 
-    const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-        async function loadDashboard() {
-            try {
-                setLoading(true);
-                setError("");
-
-                let data: Dashboard;
-
-                if (isAdmin) {
-                    data = await getAdminDashboard();
-                } else if (isHotelManager) {
-                    data = await getManagerDashboard();
-                } else if (isCustomer) {
-                    data = await getCustomerDashboard();
-                } else {
-                    throw new Error("Unauthorized dashboard access.");
-                }
-
-                setDashboard(data);
-            } catch {
-                setError("Failed to load dashboard.");
-            } finally {
-                setLoading(false);
+    const fetchDashboard = useCallback(async () => {
+        try {
+            if (isAdmin) {
+                return await getAdminDashboard();
             }
-        }
+            if (isHotelManager) {
+                return await getManagerDashboard();
+            }
+            if (isCustomer) {
+                return await getCustomerDashboard();
+            }
 
-        loadDashboard();
-    }, [isAdmin, isHotelManager, isCustomer]);
+            throw new Error("Unauthorized dashboard access.");
+        } catch {
+            throw new Error("Failed to load dashboard.");
+        }
+    }, [isAdmin, isCustomer, isHotelManager]);
+
+    const {
+        data: dashboard,
+        loading,
+        error,
+    } = useAsyncData<Dashboard | null>({
+        fetchData: fetchDashboard,
+        dependencies: [fetchDashboard],
+        fallbackError: "Failed to load dashboard.",
+        initialData: null,
+    });
 
     if (loading) {
         return (

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useAsyncData } from "../../../hooks/useAsyncData";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 import { Link } from "react-router";
 
 import HotelCard from "../components/HotelCard";
@@ -10,20 +11,18 @@ import {
 import type { Hotel } from "../../../types/hotel";
 
 export default function MyFavoritesPage() {
-  const [favorites, setFavorites] = useState<Hotel[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getMyFavorites()
-      .then(setFavorites)
-      .catch((err) => {
-        setError(
-          err instanceof Error ? err.message : "Failed to load favorites.",
-        );
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const {
+    data: favorites,
+    setData: setFavorites,
+    loading,
+    error,
+    setError,
+  } = useAsyncData({
+    fetchData: getMyFavorites,
+    dependencies: [],
+    fallbackError: "Failed to load favorites.",
+    initialData: [] as Hotel[],
+  });
 
   async function handleRemoveFavorite(hotelId: string) {
     try {
@@ -32,9 +31,7 @@ export default function MyFavoritesPage() {
         previous.filter((hotel) => hotel.id !== hotelId),
       );
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to remove favorite.",
-      );
+      setError(getErrorMessage(err, "Failed to remove favorite."));
     }
   }
 

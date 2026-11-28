@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
 import type { Booking } from "../../../types/booking";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 
 interface UseBookingsProps {
   fetchBookings: () => Promise<Booking[]>;
@@ -10,27 +10,18 @@ export function useBookings({
   fetchBookings,
   fallbackError,
 }: UseBookingsProps) {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadBookings = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const result = await fetchBookings();
-      setBookings(result);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : fallbackError);
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchBookings, fallbackError]);
-
-  useEffect(() => {
-    void loadBookings();
-  }, [loadBookings]);
+  const {
+    data: bookings,
+    setData: setBookings,
+    loading,
+    error,
+    load: loadBookings,
+  } = useAsyncData({
+    fetchData: fetchBookings,
+    dependencies: [fetchBookings],
+    fallbackError,
+    initialData: [] as Booking[],
+  });
 
   return {
     bookings,

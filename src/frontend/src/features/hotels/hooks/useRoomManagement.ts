@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import {
     getRoomsByRoomType,
@@ -12,35 +12,29 @@ import type {
     CreateRoomRequest,
     UpdateRoomRequest,
 } from "../../../types/room";
+import { useAsyncData } from "../../../hooks/useAsyncData";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 export function useRoomManagement(roomTypeId: string) {
-    const [rooms, setRooms] = useState<Room[]>([]);
-    const [loading, setLoading] = useState(true);
+    const fetchRooms = useCallback(
+        () => getRoomsByRoomType(roomTypeId),
+        [roomTypeId],
+    );
+    const {
+        data: rooms,
+        setData: setRooms,
+        loading,
+        error,
+        setError,
+        load: loadRooms,
+    } = useAsyncData({
+        fetchData: fetchRooms,
+        dependencies: [fetchRooms],
+        fallbackError: "Failed to load rooms.",
+        initialData: [] as Room[],
+    });
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
-
-    const loadRooms = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const result = await getRoomsByRoomType(roomTypeId);
-            setRooms(result);
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to load rooms."
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, [roomTypeId]);
-
-    useEffect(() => {
-        loadRooms();
-    }, [loadRooms]);
 
     async function addRoom(data: CreateRoomRequest) {
         try {
@@ -53,11 +47,7 @@ export function useRoomManagement(roomTypeId: string) {
             setRooms((current) => [...current, room]);
             setSuccess("Room created successfully.");
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to create room."
-            );
+            setError(getErrorMessage(err, "Failed to create room."));
             throw err;
         } finally {
             setSaving(false);
@@ -83,11 +73,7 @@ export function useRoomManagement(roomTypeId: string) {
 
             setSuccess("Room updated successfully.");
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to update room."
-            );
+            setError(getErrorMessage(err, "Failed to update room."));
             throw err;
         } finally {
             setSaving(false);
@@ -110,11 +96,7 @@ export function useRoomManagement(roomTypeId: string) {
 
             setSuccess("Room status updated successfully.");
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to update room status."
-            );
+            setError(getErrorMessage(err, "Failed to update room status."));
             throw err;
         } finally {
             setSaving(false);

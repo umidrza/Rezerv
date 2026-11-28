@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import type { Room } from "../../../types/room";
 import { getRoomsByRoomType } from "../../../services/roomService";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 
 interface RoomCardProps {
     roomTypeId: string;
@@ -13,32 +14,16 @@ export default function RoomCard({
     selectedRoomId,
     onRoomSelect,
 }: RoomCardProps) {
-    const [rooms, setRooms] = useState<Room[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-        const loadRooms = async () => {
-            try {
-                setLoading(true);
-                setError("");
-
-                const result = await getRoomsByRoomType(roomTypeId);
-
-                setRooms(result.filter((room) => room.isActive));
-            } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Failed to load rooms."
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        loadRooms();
+    const fetchRooms = useCallback(async () => {
+        const result = await getRoomsByRoomType(roomTypeId);
+        return result.filter((room) => room.isActive);
     }, [roomTypeId]);
+    const { data: rooms, loading, error } = useAsyncData({
+        fetchData: fetchRooms,
+        dependencies: [fetchRooms],
+        fallbackError: "Failed to load rooms.",
+        initialData: [] as Room[],
+    });
 
     if (loading) {
         return <p className="text-sm text-slate-500">Loading rooms...</p>;

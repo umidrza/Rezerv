@@ -8,49 +8,40 @@ import {
 } from "../../../services/hotelImageService";
 
 import type { HotelImage } from "../../../types/hotel";
+import { useAsyncData } from "../../../hooks/useAsyncData";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 export function useHotelImages(
     hotelId: string,
     initialPrimaryImageId: string | null
 ) {
-    const [images, setImages] = useState<HotelImage[]>([]);
+    const fetchImages = useCallback(
+        () => getHotelImages(hotelId),
+        [hotelId],
+    );
+    const {
+        data: images,
+        setData: setImages,
+        loading,
+        error,
+        setError,
+        load: loadImages,
+    } = useAsyncData({
+        fetchData: fetchImages,
+        dependencies: [fetchImages],
+        fallbackError: "Failed to load hotel images.",
+        initialData: [] as HotelImage[],
+        enabled: Boolean(hotelId),
+    });
     const [primaryImageId, setPrimaryImageId] = useState<string | null>(
         initialPrimaryImageId
     );
-    const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
-
-    const loadImages = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const result = await getHotelImages(hotelId);
-            setImages(result);
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to load hotel images."
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, [hotelId]);
 
     useEffect(() => {
         setPrimaryImageId(initialPrimaryImageId);
     }, [initialPrimaryImageId]);
-
-    useEffect(() => {
-        if (hotelId) {
-            loadImages();
-        } else {
-            setLoading(false);
-        }
-    }, [hotelId, loadImages]);
 
     async function uploadImage(file: File) {
         try {
@@ -68,11 +59,7 @@ export function useHotelImages(
 
             setSuccess("Image uploaded successfully.");
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to upload image."
-            );
+            setError(getErrorMessage(err, "Failed to upload image."));
         } finally {
             setSaving(false);
         }
@@ -89,11 +76,7 @@ export function useHotelImages(
             setPrimaryImageId(imageId);
             setSuccess("Primary image updated successfully.");
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to update primary image."
-            );
+            setError(getErrorMessage(err, "Failed to update primary image."));
         } finally {
             setSaving(false);
         }
@@ -117,11 +100,7 @@ export function useHotelImages(
 
             setSuccess("Image deleted successfully.");
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to delete image."
-            );
+            setError(getErrorMessage(err, "Failed to delete image."));
         } finally {
             setSaving(false);
         }
