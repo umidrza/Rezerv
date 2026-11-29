@@ -5,6 +5,7 @@ const bookingStatuses = [
     "Approved",
     "Rejected",
     "Cancelled",
+    "Completed",
 ];
 
 export function getStatusLabel(status: string | number): string {
@@ -48,13 +49,16 @@ export function getStatusStyle(
         case "cancelled":
             return "bg-red-100 text-red-700";
 
+        case "completed":
+            return "bg-blue-100 text-blue-700";
+
         default:
             return "bg-slate-100 text-slate-700";
     }
 }
 
 export function canCancelBooking(status: string | number): boolean {
-    return ["Submitted", "Approved"].includes(getStatusLabel(status));
+    return getStatusLabel(status) === "Submitted";
 }
 
 export function formatBookingDate(date: string): string {

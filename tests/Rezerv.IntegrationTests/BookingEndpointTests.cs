@@ -96,6 +96,11 @@ public sealed class BookingEndpointTests : ApiIntegrationTestBase
         (await ReadJsonAsync<BookingDto>(approvedResponse))
             .Status.Should().Be(BookingStatus.Approved);
 
+        var approvedCancelResponse = await customer.Client.PutAsync(
+            $"/api/bookings/{bookingToApprove.Id}/cancel",
+            content: null);
+        approvedCancelResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
         var bookingToReject = await CreateBookingAsync(
             customer.Client,
             hotel.Id,

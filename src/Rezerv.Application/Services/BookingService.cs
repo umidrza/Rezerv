@@ -9,9 +9,10 @@ namespace Rezerv.Application.Services;
 
 /// <summary>
 /// New bookings start as Submitted. Submitted bookings may become Approved,
-/// Rejected, or Cancelled; Approved bookings may become Cancelled. Rejected
-/// and Cancelled are terminal states. Availability-blocking statuses and date
-/// overlap rules are defined by BookingAvailabilitySpecification.
+/// Rejected, or Cancelled. Approved bookings cannot be cancelled and become
+/// Completed after checkout. Rejected, Cancelled, and Completed are terminal
+/// states. Availability-blocking statuses and date overlap rules are defined
+/// by BookingAvailabilitySpecification.
 /// </summary>
 public class BookingService : IBookingService
 {
@@ -225,14 +226,23 @@ public class BookingService : IBookingService
             throw new UnauthorizedAccessException(
                 "You cannot cancel this booking.");
 
-        if (booking.Status != BookingStatus.Submitted &&
-            booking.Status != BookingStatus.Approved)
+        if (booking.Status != BookingStatus.Submitted)
             throw new InvalidOperationException(
                 "Booking cannot be cancelled in its current state.");
 
         booking.Status = BookingStatus.Cancelled;
 
         await _bookingRepository.UpdateAsync(booking, cancellationToken);
+    }
+
+    public async Task<int> CompleteExpiredApprovedBookingsAsync(
+        DateTime? now = null,
+        CancellationToken cancellationToken = default)
+    {
+        return await _bookingRepository
+            .CompleteExpiredApprovedBookingsAsync(
+                now ?? DateTime.UtcNow,
+                cancellationToken);
     }
 
     public async Task<BookingDto?> GetBookingForUserAsync(

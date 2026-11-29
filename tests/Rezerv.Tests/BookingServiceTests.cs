@@ -9,14 +9,11 @@ namespace Rezerv.Tests;
 
 public sealed class BookingServiceTests
 {
-    [Theory]
-    [InlineData(BookingStatus.Submitted)]
-    [InlineData(BookingStatus.Approved)]
-    public async Task CancelBookingAsync_CancelsOwnersEligibleBooking(
-        BookingStatus status)
+    [Fact]
+    public async Task CancelBookingAsync_CancelsOwnersSubmittedBooking()
     {
         var (service, repository) = CreateService();
-        var booking = CreateBooking(status);
+        var booking = CreateBooking(BookingStatus.Submitted);
         repository.Setup(x => x.GetByIdAsync(
                 booking.Id,
                 It.IsAny<CancellationToken>()))
@@ -31,6 +28,24 @@ public sealed class BookingServiceTests
         booking.Status.Should().Be(BookingStatus.Cancelled);
         repository.Verify(x => x.UpdateAsync(
             booking,
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CompleteExpiredApprovedBookingsAsync_DelegatesToRepository()
+    {
+        var (service, repository) = CreateService();
+        var now = new DateTime(2035, 5, 20, 0, 0, 0, DateTimeKind.Utc);
+        repository.Setup(x => x.CompleteExpiredApprovedBookingsAsync(
+                now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(3);
+
+        var completedCount = await service.CompleteExpiredApprovedBookingsAsync(now);
+
+        completedCount.Should().Be(3);
+        repository.Verify(x => x.CompleteExpiredApprovedBookingsAsync(
+            now,
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -57,8 +72,10 @@ public sealed class BookingServiceTests
 
     [Theory]
     [InlineData(BookingStatus.Draft)]
+    [InlineData(BookingStatus.Approved)]
     [InlineData(BookingStatus.Rejected)]
     [InlineData(BookingStatus.Cancelled)]
+    [InlineData(BookingStatus.Completed)]
     public async Task CancelBookingAsync_RejectsUnsupportedBookingStatus(
         BookingStatus status)
     {

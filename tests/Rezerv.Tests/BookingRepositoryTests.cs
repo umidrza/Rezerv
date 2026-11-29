@@ -23,7 +23,7 @@ public sealed class BookingRepositoryTests
             CreateBooking(
                 hotel,
                 room,
-                BookingStatus.Approved,
+                BookingStatus.Completed,
                 now.AddDays(-5),
                 now.AddDays(-1),
                 userId),
@@ -50,6 +50,49 @@ public sealed class BookingRepositoryTests
             Guid.NewGuid(),
             hotel.Id,
             now));
+    }
+
+    [Fact]
+    public async Task CompleteExpiredApprovedBookingsAsync_OnlyCompletesApprovedPastCheckout()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var (hotel, room) = await SeedRoomAsync(database.Context);
+        var now = new DateTime(2035, 5, 20, 0, 0, 0, DateTimeKind.Utc);
+
+        database.Context.Bookings.AddRange(
+            CreateBooking(
+                hotel,
+                room,
+                BookingStatus.Approved,
+                now.AddDays(-5),
+                now.AddDays(-1)),
+            CreateBooking(
+                hotel,
+                room,
+                BookingStatus.Approved,
+                now.AddDays(1),
+                now.AddDays(3)),
+            CreateBooking(
+                hotel,
+                room,
+                BookingStatus.Submitted,
+                now.AddDays(-5),
+                now.AddDays(-1)));
+        await database.Context.SaveChangesAsync();
+
+        var repository = new BookingRepository(database.Context);
+        var completedCount =
+            await repository.CompleteExpiredApprovedBookingsAsync(now);
+
+        Assert.Equal(1, completedCount);
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(
+            BookingStatus.Completed,
+            (await database.Context.Bookings
+                .SingleAsync(booking =>
+                    booking.Status == BookingStatus.Completed &&
+                    booking.CheckOut == now.AddDays(-1)))
+                .Status);
     }
 
     [Theory]

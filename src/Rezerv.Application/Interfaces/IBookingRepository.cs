@@ -26,6 +26,9 @@ public interface IBookingRepository
         Guid hotelId,
         DateTime checkOutBeforeOrAt,
         CancellationToken cancellationToken = default);
+    Task<int> CompleteExpiredApprovedBookingsAsync(
+        DateTime now,
+        CancellationToken cancellationToken = default);
     Task<bool> ApproveAsync(
         Guid bookingId,
         CancellationToken cancellationToken = default);

@@ -114,6 +114,10 @@ public class HotelReviewService : IHotelReviewService
         Guid userId,
         CancellationToken cancellationToken)
     {
+        await _bookingRepository.CompleteExpiredApprovedBookingsAsync(
+            DateTime.UtcNow,
+            cancellationToken);
+
         return await _bookingRepository.HasCompletedApprovedBookingAsync(
             userId,
             hotelId,

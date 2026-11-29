@@ -46,6 +46,10 @@ public interface IBookingService
         Guid userId,
         CancellationToken cancellationToken = default);
 
+    Task<int> CompleteExpiredApprovedBookingsAsync(
+        DateTime? now = null,
+        CancellationToken cancellationToken = default);
+
     Task<BookingDto?> GetBookingForUserAsync(
         Guid bookingId,
         Guid userId,

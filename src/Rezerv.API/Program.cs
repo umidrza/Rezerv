@@ -19,6 +19,7 @@ using Rezerv.API.Authentication;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Rezerv.API.Health;
+using Rezerv.API.BackgroundServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -187,6 +188,8 @@ builder.Services.AddScoped<IHotelReviewRepository, HotelReviewRepository>();
 builder.Services.AddScoped<IHotelReviewService, HotelReviewService>();
 builder.Services.AddScoped<IHotelFavoriteRepository, HotelFavoriteRepository>();
 builder.Services.AddScoped<IHotelFavoriteService, HotelFavoriteService>();
+
+builder.Services.AddHostedService<BookingCompletionWorker>();
 
 var app = builder.Build();
 

@@ -13,6 +13,7 @@ const statuses = [
   "Approved",
   "Rejected",
   "Cancelled",
+  "Completed",
 ];
 
 export default function BookingFilters({

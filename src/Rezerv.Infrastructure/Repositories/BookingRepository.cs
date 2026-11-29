@@ -110,9 +110,24 @@ public class BookingRepository : IBookingRepository
             booking =>
                 booking.UserId == userId &&
                 booking.HotelId == hotelId &&
-                booking.Status == BookingStatus.Approved &&
+                booking.Status == BookingStatus.Completed &&
                 booking.CheckOut <= checkOutBeforeOrAt,
             cancellationToken);
+    }
+
+    public async Task<int> CompleteExpiredApprovedBookingsAsync(
+        DateTime now,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Bookings
+            .Where(booking =>
+                booking.Status == BookingStatus.Approved &&
+                booking.CheckOut <= now)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    booking => booking.Status,
+                    BookingStatus.Completed),
+                cancellationToken);
     }
 
     public async Task<bool> IsRoomBookedAsync(
