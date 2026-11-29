@@ -5,12 +5,24 @@ import API_BASE_URL from "../../../services/api";
 import { createTestBooking, createTestHotel } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import type { BookingDraft } from "../../../types/booking";
-import { useHotelBooking } from "./useHotelBooking";
+import { getDateError, useHotelBooking } from "./useHotelBooking";
 
 const hotel = createTestHotel({ id: "hotel-1" });
 
 describe("useHotelBooking", () => {
     beforeEach(() => sessionStorage.clear());
+
+    it("returns one shared date error for missing or invalid stay ranges", () => {
+        expect(getDateError("", "2035-05-12"))
+            .toBe("Please select valid check-in and check-out dates.");
+        expect(getDateError("2035-05-10", ""))
+            .toBe("Please select valid check-in and check-out dates.");
+        expect(getDateError("2035-05-10", "2035-05-10"))
+            .toBe("Please select valid check-in and check-out dates.");
+        expect(getDateError("2035-05-12", "2035-05-10"))
+            .toBe("Please select valid check-in and check-out dates.");
+        expect(getDateError("2035-05-10", "2035-05-12")).toBeNull();
+    });
 
     it("validates room selection and stay dates before checking availability", async () => {
         let availabilityRequestCount = 0;
@@ -35,6 +47,21 @@ describe("useHotelBooking", () => {
         expect(result.current.error)
             .toBe("Please select valid check-in and check-out dates.");
         expect(availabilityRequestCount).toBe(0);
+    });
+
+    it("uses the shared date error before opening booking confirmation", async () => {
+        const { result } = renderHook(() => useHotelBooking(createProps()));
+
+        act(() => {
+            result.current.setSelectedRoomId("room-1");
+            result.current.setCheckIn("2035-05-12");
+            result.current.setCheckOut("2035-05-10");
+        });
+        act(() => result.current.handleBookingClick());
+
+        expect(result.current.error)
+            .toBe(getDateError("2035-05-12", "2035-05-10"));
+        expect(result.current.showConfirmation).toBe(false);
     });
 
     it.each([

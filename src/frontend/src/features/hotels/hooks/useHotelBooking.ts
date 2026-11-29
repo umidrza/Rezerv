@@ -16,6 +16,17 @@ interface UseHotelBookingProps {
     onBookingCreated: (bookingId: string) => void;
 }
 
+export function getDateError(
+    checkIn: string,
+    checkOut: string,
+): string | null {
+    if (!checkIn || !checkOut || checkOut <= checkIn) {
+        return "Please select valid check-in and check-out dates.";
+    }
+
+    return null;
+}
+
 export function useHotelBooking({
     hotel,
     isAuthenticated,
@@ -64,14 +75,23 @@ export function useHotelBooking({
         setAvailabilityMessage("");
     }, [selectedRoomId, checkIn, checkOut, numberOfGuests]);
 
+    function validateDates(): boolean {
+        const dateError = getDateError(checkIn, checkOut);
+        if (dateError) {
+            setError(dateError);
+            return false;
+        }
+
+        return true;
+    }
+
     async function handleCheckAvailability() {
         if (!selectedRoomId) {
             setError("Please select a room.");
             return;
         }
 
-        if (!checkIn || !checkOut || checkOut <= checkIn) {
-            setError("Please select valid check-in and check-out dates.");
+        if (!validateDates()) {
             return;
         }
 
@@ -111,8 +131,7 @@ export function useHotelBooking({
             return;
         }
 
-        if (!checkIn || !checkOut || checkOut <= checkIn) {
-            setError("Please select valid check-in and check-out dates.");
+        if (!validateDates()) {
             return;
         }
 
