@@ -22,6 +22,7 @@ import ErrorMessage from "@/components/ErrorMessage";
 import HotelImageGallery from "../components/HotelImageGallery";
 import HotelReviewsList from "../components/HotelReviewsList";
 import HotelReviewForm from "../components/HotelReviewForm";
+import { usePageMetadata } from "../../../hooks/usePageMetadata";
 
 export default function HotelDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -31,6 +32,15 @@ export default function HotelDetailsPage() {
   const { isAuthenticated, isCustomer } = useAuth();
 
   const { hotel, roomTypes, loading, error: hotelError } = useHotelDetails(id);
+
+  usePageMetadata({
+    title: hotel
+      ? `${hotel.name} — Rezerv`
+      : "Hotel Details — Rezerv",
+    description: hotel
+      ? `Explore ${hotel.name} in ${hotel.city}, ${hotel.country}. View rooms, photos, guest reviews, and request a booking.`
+      : "View hotel rooms, photos, guest reviews, availability, and reservation details on Rezerv.",
+  });
 
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteLoading, setFavoriteLoading] = useState(false);

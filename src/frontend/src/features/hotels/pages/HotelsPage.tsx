@@ -10,8 +10,14 @@ import {
   removeFavorite,
 } from "../../../services/hotelFavoriteService";
 import ErrorMessage from "../../../components/ErrorMessage";
+import { usePageMetadata } from "../../../hooks/usePageMetadata";
 
 export default function HotelsPage() {
+  usePageMetadata({
+    title: "Rezerv — Find Hotels and Book Your Stay",
+    description: "Search active hotels by city, country, dates, guests, star rating, and guest rating. Save favorites and request reservations.",
+  });
+
   const search = useHotelSearch();
   const { loadHotels } = search;
   const { isCustomer } = useAuth();

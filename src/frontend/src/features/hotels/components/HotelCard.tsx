@@ -40,6 +40,7 @@ export default function HotelCard({
           <img
             src={getAssetUrl(hotel.primaryImageUrl)}
             alt={hotel.name}
+            loading="lazy"
             className="h-52 w-full object-cover"
           />
         ) : (

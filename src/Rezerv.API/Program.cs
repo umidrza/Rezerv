@@ -17,6 +17,8 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Rezerv.API.Authentication;
 using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Rezerv.API.Health;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -146,6 +148,10 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddMemoryCache();
 builder.Services.AddControllers();
+builder.Services.AddHealthChecks()
+    .AddCheck<PostgresHealthCheck>(
+        "postgresql",
+        tags: ["ready"]);
 
 builder.Services.AddCors(options =>
 {
@@ -204,14 +210,20 @@ app.MapGet("/", () =>
     return "Welcome to Rezerv API!";
 });
 
-app.MapGet("/health", () =>
+app.MapHealthChecks("/health", new HealthCheckOptions
 {
-    return Results.Ok(new
-    {
-        status = "Healthy",
-        application = "Rezerv API",
-        timestamp = DateTime.UtcNow
-    });
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = registration =>
+        registration.Tags.Contains("ready")
 });
 
 
