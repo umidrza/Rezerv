@@ -58,7 +58,7 @@ export function getStatusStyle(
 }
 
 export function canCancelBooking(status: string | number): boolean {
-    return getStatusLabel(status) === "Submitted";
+    return ["Submitted", "Approved"].includes(getStatusLabel(status));
 }
 
 export function formatBookingDate(date: string): string {

@@ -70,7 +70,9 @@ export default function BookingConfirmationModal({
                 </div>
 
                 <p className="mt-5 text-sm text-slate-500">
-                    Your request will be sent to the hotel for approval.
+                    Payment is required to confirm this reservation. If payment
+                    is cancelled, no reservation is created. Approved payments
+                    can be refunded if cancelled before check-in.
                 </p>
 
                 <div className="mt-6 flex justify-end gap-3">

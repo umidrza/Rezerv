@@ -25,4 +25,10 @@ public class Booking
     public BookingStatus Status { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public Enums.PaymentStatus PaymentStatus { get; set; }
+    public string? PaymentIntentId { get; set; }
+    public string? PaymentProviderReference { get; set; }
+    public string? RefundId { get; set; }
+    public decimal RefundedAmount { get; set; }
 }

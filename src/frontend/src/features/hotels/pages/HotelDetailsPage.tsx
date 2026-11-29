@@ -98,14 +98,6 @@ export default function HotelDetailsPage() {
         state: { from: location },
       });
     },
-
-    onBookingCreated: (bookingId) => {
-      navigate("/my-bookings", {
-        state: {
-          message: `Booking request submitted successfully. Booking ID: ${bookingId}`,
-        },
-      });
-    },
   });
 
   if (loading) {

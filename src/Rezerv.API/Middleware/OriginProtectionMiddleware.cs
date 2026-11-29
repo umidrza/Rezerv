@@ -19,6 +19,15 @@ public sealed class OriginProtectionMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
+        if (HttpMethods.IsPost(context.Request.Method) &&
+            context.Request.Path.Equals(
+                "/api/payments/webhook",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            await _next(context);
+            return;
+        }
+
         if (IsStateChangingMethod(context.Request.Method))
         {
             var sourceOrigin = GetSourceOrigin(context.Request);

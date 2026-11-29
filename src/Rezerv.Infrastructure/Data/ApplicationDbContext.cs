@@ -21,6 +21,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<HotelImage> HotelImages { get; set; }
     public DbSet<HotelReview> HotelReviews { get; set; }
     public DbSet<HotelFavorite> HotelFavorites { get; set; }
+    public DbSet<PaymentWebhookEvent> PaymentWebhookEvents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -122,6 +123,21 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(f => new { f.UserId, f.HotelId })
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<Booking>(entity =>
+        {
+            entity.Property(booking => booking.RefundedAmount)
+                .HasPrecision(10, 2);
+            entity.Property(booking => booking.PaymentIntentId)
+                .HasMaxLength(255);
+        });
+
+        modelBuilder.Entity<PaymentWebhookEvent>(entity =>
+        {
+            entity.HasKey(webhook => webhook.Id);
+            entity.HasIndex(webhook => new { webhook.Provider, webhook.EventId })
                 .IsUnique();
         });
     }

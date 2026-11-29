@@ -86,6 +86,10 @@ builder.Services
     .AddOptions<EmailSettings>()
     .Bind(builder.Configuration.GetSection(EmailSettings.SectionName))
     .ValidateOnStart();
+builder.Services
+    .AddOptions<PaymentSettings>()
+    .Bind(builder.Configuration.GetSection(PaymentSettings.SectionName))
+    .ValidateOnStart();
 
 builder.Services
     .AddAuthentication(options =>
@@ -196,6 +200,9 @@ builder.Services.AddScoped<IHotelFavoriteRepository, HotelFavoriteRepository>();
 builder.Services.AddScoped<IHotelFavoriteService, HotelFavoriteService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<IBookingNotificationService, BookingNotificationService>();
+builder.Services.AddHttpClient("Stripe");
+builder.Services.AddScoped<IPaymentGateway, StripePaymentGateway>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 builder.Services.AddHostedService<BookingCompletionWorker>();
 

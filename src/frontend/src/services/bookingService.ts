@@ -77,3 +77,19 @@ export function cancelBooking(
         `/bookings/${encodeURIComponent(bookingId)}/cancel`
     );
 }
+
+export interface PaymentCheckout {
+    checkoutUrl: string;
+    paymentIntentId: string;
+}
+
+export function createPaymentCheckout(
+    bookingId: string,
+    successUrl: string,
+    cancelUrl: string,
+): Promise<PaymentCheckout> {
+    return postJson<PaymentCheckout>(
+        `/payments/bookings/${encodeURIComponent(bookingId)}/checkout`,
+        { successUrl, cancelUrl },
+    );
+}

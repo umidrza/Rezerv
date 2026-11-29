@@ -17,6 +17,8 @@ export interface Booking extends CreateBookingRequest {
     totalPrice: number;
     status: string | number;
     createdAt: string;
+    paymentStatus: "Pending" | "Processing" | "Paid" | "Failed" | "Refunded" | "PartiallyRefunded";
+    refundedAmount: number;
 }
 
 export interface BookingDraft extends CreateBookingRequest { }

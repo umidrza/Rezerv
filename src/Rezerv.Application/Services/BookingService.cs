@@ -20,17 +20,20 @@ public class BookingService : IBookingService
     private readonly IRoomRepository _roomRepository;
     private readonly IHotelManagerRepository _hotelManagerRepository;
     private readonly IBookingNotificationService? _bookingNotificationService;
+    private readonly IPaymentService? _paymentService;
 
     public BookingService(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
         IHotelManagerRepository hotelManagerRepository,
-        IBookingNotificationService? bookingNotificationService = null)
+        IBookingNotificationService? bookingNotificationService = null,
+        IPaymentService? paymentService = null)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
         _hotelManagerRepository = hotelManagerRepository;
         _bookingNotificationService = bookingNotificationService;
+        _paymentService = paymentService;
     }
 
     public async Task<BookingDto> CreateBookingAsync(
@@ -147,6 +150,9 @@ public class BookingService : IBookingService
         if (booking.Status != BookingStatus.Submitted)
             return false;
 
+        if (booking.PaymentStatus != PaymentStatus.Paid)
+            return false;
+
         var approved = await _bookingRepository.ApproveAsync(
             bookingId,
             cancellationToken);
@@ -186,6 +192,15 @@ public class BookingService : IBookingService
 
         if (booking.Status != BookingStatus.Submitted)
             return false;
+
+        if (booking.PaymentStatus == PaymentStatus.Paid &&
+            _paymentService is not null)
+        {
+            await _paymentService.RefundAsync(
+                booking.Id,
+                booking.UserId,
+                cancellationToken);
+        }
 
         booking.Status = BookingStatus.Rejected;
 
@@ -251,9 +266,23 @@ public class BookingService : IBookingService
             throw new UnauthorizedAccessException(
                 "You cannot cancel this booking.");
 
-        if (booking.Status != BookingStatus.Submitted)
+        if (booking.Status != BookingStatus.Submitted &&
+            booking.Status != BookingStatus.Approved)
             throw new InvalidOperationException(
                 "Booking cannot be cancelled in its current state.");
+
+        if (booking.CheckIn <= DateTime.UtcNow)
+            throw new InvalidOperationException(
+                "Bookings cannot be cancelled after check-in.");
+
+        if (booking.PaymentStatus == PaymentStatus.Paid &&
+            _paymentService is not null)
+        {
+            await _paymentService.RefundAsync(
+                booking.Id,
+                userId,
+                cancellationToken);
+        }
 
         booking.Status = BookingStatus.Cancelled;
 
@@ -322,7 +351,9 @@ public class BookingService : IBookingService
             NumberOfGuests = booking.NumberOfGuests,
             PricePerNight = booking.PricePerNight,
             TotalPrice = booking.TotalPrice,
-            Status = booking.Status
+            Status = booking.Status,
+            PaymentStatus = booking.PaymentStatus,
+            RefundedAmount = booking.RefundedAmount
         };
     }
 

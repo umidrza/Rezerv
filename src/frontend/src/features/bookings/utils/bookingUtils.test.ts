@@ -7,9 +7,10 @@ describe("booking utilities", () => {
         expect(calculateNights("2030-10-13", "2030-10-10")).toBe(0);
     });
 
-    it("only allows cancellation for submitted bookings", () => {
+    it("allows cancellation for submitted and approved reservations", () => {
         expect(canCancelBooking("Submitted")).toBe(true);
-        expect(canCancelBooking(2)).toBe(false);
+        expect(canCancelBooking("Approved")).toBe(true);
+        expect(canCancelBooking(2)).toBe(true);
         expect(canCancelBooking("Rejected")).toBe(false);
         expect(canCancelBooking(4)).toBe(false);
         expect(canCancelBooking("Completed")).toBe(false);

@@ -90,6 +90,8 @@ export function createTestBooking(
         totalPrice: 240,
         status: "Submitted",
         createdAt: "2030-04-01T00:00:00.000Z",
+        paymentStatus: "Pending",
+        refundedAmount: 0,
         ...overrides,
     };
 }

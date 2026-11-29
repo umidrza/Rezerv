@@ -106,12 +106,16 @@ describe("useHotelBooking", () => {
                     hotelId: hotel.id,
                     roomId: "room-1",
                 }));
-            })
+            }),
+            http.post(
+                `${API_BASE_URL}/payments/bookings/booking-created/checkout`,
+                () => HttpResponse.json({
+                    checkoutUrl: "https://checkout.example.com/session",
+                    paymentIntentId: "pi_test",
+                }),
+            ),
         );
-        const onBookingCreated = vi.fn();
-        const { result } = renderHook(() => useHotelBooking(createProps({
-            onBookingCreated,
-        })));
+        const { result } = renderHook(() => useHotelBooking(createProps()));
 
         act(() => setStay(result.current));
         await act(async () => result.current.handleCheckAvailability());
@@ -127,7 +131,6 @@ describe("useHotelBooking", () => {
             checkOut: "2035-05-12",
             numberOfGuests: 2,
         });
-        expect(onBookingCreated).toHaveBeenCalledWith("booking-created");
         expect(result.current.showConfirmation).toBe(false);
     });
 

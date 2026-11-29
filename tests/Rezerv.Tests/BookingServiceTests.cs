@@ -70,6 +70,45 @@ public sealed class BookingServiceTests
     }
 
     [Fact]
+    public async Task CancelBookingAsync_RefundsPaidApprovedReservation()
+    {
+        var repository = new Mock<IBookingRepository>();
+        var payments = new Mock<IPaymentService>();
+        var booking = CreateBooking(BookingStatus.Approved);
+        booking.PaymentStatus = PaymentStatus.Paid;
+        booking.Hotel = new Hotel
+        {
+            Id = booking.HotelId,
+            Name = "Harbor Hotel",
+            Address = "1 Bay Road",
+            City = "Port",
+            Country = "Example"
+        };
+        repository.Setup(x => x.GetByIdAsync(
+                booking.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(booking);
+        repository.Setup(x => x.UpdateAsync(
+                booking,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var service = new BookingService(
+            repository.Object,
+            new Mock<IRoomRepository>().Object,
+            new Mock<IHotelManagerRepository>().Object,
+            null,
+            payments.Object);
+
+        await service.CancelBookingAsync(booking.Id, booking.UserId);
+
+        payments.Verify(x => x.RefundAsync(
+            booking.Id,
+            booking.UserId,
+            It.IsAny<CancellationToken>()), Times.Once);
+        booking.Status.Should().Be(BookingStatus.Cancelled);
+    }
+
+    [Fact]
     public async Task CompleteExpiredApprovedBookingsAsync_DelegatesToRepository()
     {
         var (service, repository) = CreateService();
@@ -110,7 +149,6 @@ public sealed class BookingServiceTests
 
     [Theory]
     [InlineData(BookingStatus.Draft)]
-    [InlineData(BookingStatus.Approved)]
     [InlineData(BookingStatus.Rejected)]
     [InlineData(BookingStatus.Cancelled)]
     [InlineData(BookingStatus.Completed)]
@@ -168,5 +206,7 @@ public sealed class BookingServiceTests
         HotelId = Guid.NewGuid(),
         RoomId = Guid.NewGuid(),
         Status = status
+        ,CheckIn = DateTime.UtcNow.AddDays(30),
+        CheckOut = DateTime.UtcNow.AddDays(32)
     };
 }

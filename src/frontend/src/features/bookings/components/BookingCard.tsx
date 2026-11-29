@@ -76,12 +76,19 @@ export default function BookingCard({
                 </Link>
 
                 {canCancelBooking(booking.status) && (
-                    <BookingActions
-                        onCancel={() => onCancel(booking.id)}
-                        showCancel
-                        disabled={disabled}
-                        loading={isCancelling}
-                    />
+                    <>
+                        {booking.paymentStatus === "Paid" && (
+                            <p className="text-xs text-slate-500">
+                                Cancellation before check-in includes a refund.
+                            </p>
+                        )}
+                        <BookingActions
+                            onCancel={() => onCancel(booking.id)}
+                            showCancel
+                            disabled={disabled}
+                            loading={isCancelling}
+                        />
+                    </>
                 )}
             </div>
         </div>

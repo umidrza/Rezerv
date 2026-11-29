@@ -24,4 +24,6 @@ public class BookingDto
 
     public BookingStatus Status { get; set; }
     public DateTime CreatedAt { get; set; }
+    public PaymentStatus PaymentStatus { get; set; }
+    public decimal RefundedAmount { get; set; }
 }

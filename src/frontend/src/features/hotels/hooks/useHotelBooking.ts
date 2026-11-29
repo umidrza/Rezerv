@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
     checkRoomAvailability,
     createBooking,
+    createPaymentCheckout,
 } from "../../../services/bookingService";
 import type { Hotel } from "../../../types/hotel";
 import type {
@@ -13,7 +14,6 @@ interface UseHotelBookingProps {
     hotel: Hotel | null;
     isAuthenticated: boolean;
     onLoginRequired: (draft: BookingDraft) => void;
-    onBookingCreated: (bookingId: string) => void;
 }
 
 export function getDateError(
@@ -31,7 +31,6 @@ export function useHotelBooking({
     hotel,
     isAuthenticated,
     onLoginRequired,
-    onBookingCreated,
 }: UseHotelBookingProps) {
     const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
     const [checkIn, setCheckIn] = useState("");
@@ -175,9 +174,14 @@ export function useHotelBooking({
             setError("");
 
             const booking = await createBooking(request);
-
             setShowConfirmation(false);
-            onBookingCreated(booking.id);
+            const origin = window.location.origin;
+            const checkout = await createPaymentCheckout(
+                booking.id,
+                `${origin}/my-bookings?payment=success&bookingId=${booking.id}`,
+                `${origin}/hotels/${hotel.id}?payment=cancelled&bookingId=${booking.id}`,
+            );
+            window.location.assign(checkout.checkoutUrl);
         } catch (err) {
             setError(
                 err instanceof Error

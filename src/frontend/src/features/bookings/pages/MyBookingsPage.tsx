@@ -8,8 +8,11 @@ import BookingCard from "../components/BookingCard";
 import BookingEmptyState from "../components/BookingEmptyState";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
+import SuccessMessage from "../../../components/SuccessMessage";
+import { useSearchParams } from "react-router";
 
 export default function MyBookingsPage() {
+  const [searchParams] = useSearchParams();
   const {
     bookings,
     setBookings,
@@ -59,6 +62,13 @@ export default function MyBookingsPage() {
       <div className="mb-6">
         <ErrorMessage message={loadingError || actionError} />
       </div>
+
+      {searchParams.get("payment") === "success" && (
+        <SuccessMessage
+          message="Payment completed successfully. Your reservation is confirmed."
+          className="mb-6 rounded-lg bg-green-100 p-4 text-green-700"
+        />
+      )}
 
       {bookings.length === 0 ? (
         <BookingEmptyState />
