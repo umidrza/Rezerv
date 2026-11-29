@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, delay, http } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import API_BASE_URL from "../../../services/api";
 import { createTestHotel } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
@@ -10,6 +10,10 @@ import HotelsPage from "./HotelsPage";
 import type { Hotel, PaginatedResult } from "../../../types/hotel";
 
 describe("HotelsPage", () => {
+    beforeEach(() => {
+        window.history.replaceState(null, "", "/hotels");
+    });
+
     it("renders hotel cards with their location, rating, and description", async () => {
         const hotel = createTestHotel({
             name: "Alpine Lodge",
@@ -151,6 +155,44 @@ describe("HotelsPage", () => {
             name: "Hotel on page 2",
         })).toBeInTheDocument();
         expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+    });
+
+    it("restores a shared URL search and updates it after submit", async () => {
+        window.history.replaceState(
+            null,
+            "",
+            "/hotels?city=Paris&country=France&guests=2&page=1",
+        );
+        server.use(
+            http.get(`${API_BASE_URL}/hotels/search`, ({ request }) => {
+                const url = new URL(request.url);
+                return HttpResponse.json(result([
+                    createTestHotel({
+                        name: url.searchParams.get("city") === "Paris"
+                            ? "Shared Paris Hotel"
+                            : "Updated Hotel",
+                        city: url.searchParams.get("city") ?? "",
+                    }),
+                ]));
+            }),
+        );
+        const user = userEvent.setup();
+
+        renderWithProviders(<HotelsPage />);
+
+        expect(await screen.findByRole("heading", { name: "Shared Paris Hotel" }))
+            .toBeInTheDocument();
+        expect(screen.getByPlaceholderText("Where are you going?"))
+            .toHaveValue("Paris");
+
+        await user.clear(screen.getByPlaceholderText("Where are you going?"));
+        await user.type(screen.getByPlaceholderText("Where are you going?"), "Rome");
+        await user.click(screen.getByRole("button", { name: "Search hotels" }));
+
+        expect(await screen.findByRole("heading", { name: "Updated Hotel" }))
+            .toBeInTheDocument();
+        expect(new URL(window.location.href).searchParams.get("city"))
+            .toBe("Rome");
     });
 });
 

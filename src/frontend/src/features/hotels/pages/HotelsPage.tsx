@@ -31,13 +31,16 @@ export default function HotelsPage() {
   const hotelsSectionRef = useRef<HTMLElement>(null);
   const searchControllerRef = useRef<AbortController | null>(null);
 
-  const runSearch = useCallback((pageNumber: number) => {
+  const runSearch = useCallback((
+    pageNumber: number,
+    historyMode: "push" | "replace" = "push",
+  ) => {
     searchControllerRef.current?.abort();
 
     const controller = new AbortController();
     searchControllerRef.current = controller;
 
-    void loadHotels(pageNumber, controller.signal).finally(() => {
+    void loadHotels(pageNumber, controller.signal, historyMode).finally(() => {
       if (searchControllerRef.current === controller) {
         searchControllerRef.current = null;
       }
@@ -58,7 +61,7 @@ export default function HotelsPage() {
   ]);
 
   useEffect(() => {
-    runSearch(1);
+    runSearch(1, "replace");
     return () => searchControllerRef.current?.abort();
   }, [runSearch]);
 

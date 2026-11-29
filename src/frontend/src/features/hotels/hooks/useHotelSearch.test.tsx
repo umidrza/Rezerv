@@ -17,6 +17,7 @@ const pendingSearches: PendingSearch[] = [];
 
 describe("useHotelSearch", () => {
     beforeEach(() => {
+        window.history.replaceState(null, "", "/hotels");
         pendingSearches.length = 0;
         vi.mocked(searchHotels).mockReset();
         vi.mocked(searchHotels).mockImplementation((_params, signal) =>
@@ -138,6 +139,75 @@ describe("useHotelSearch", () => {
         expect(result.current.starRating).toBe("4");
         expect(result.current.minimumAverageRating).toBe("4.5");
         expect(result.current.sortBy).toBe("AverageRating");
+    });
+
+    it("restores filters and page from the URL on initial render", () => {
+        window.history.replaceState(
+            null,
+            "",
+            "/hotels?city=Paris&country=France&guests=3&starRating=4&minimumAverageRating=4.5&checkIn=2035-05-10&checkOut=2035-05-12&sortBy=AverageRating&page=3",
+        );
+
+        const { result } = renderHook(() => useHotelSearch());
+
+        expect(result.current.city).toBe("Paris");
+        expect(result.current.country).toBe("France");
+        expect(result.current.guests).toBe("3");
+        expect(result.current.starRating).toBe("4");
+        expect(result.current.minimumAverageRating).toBe("4.5");
+        expect(result.current.checkIn).toBe("2035-05-10");
+        expect(result.current.checkOut).toBe("2035-05-12");
+        expect(result.current.sortBy).toBe("AverageRating");
+        expect(result.current.page).toBe(3);
+    });
+
+    it("writes submitted filters and page to browser history", async () => {
+        const { result } = renderHook(() => useHotelSearch());
+        let request!: Promise<void>;
+
+        act(() => {
+            result.current.setCity("Rome");
+            result.current.setCountry("Italy");
+            result.current.setSortBy("StarRating");
+            request = result.current.loadHotels(2, undefined, "push");
+        });
+
+        const url = new URL(window.location.href);
+        expect(url.searchParams.get("city")).toBe("Rome");
+        expect(url.searchParams.get("country")).toBe("Italy");
+        expect(url.searchParams.get("sortBy")).toBe("StarRating");
+        expect(url.searchParams.get("page")).toBe("2");
+
+        await act(async () => {
+            pendingSearches[0].resolve(createResult("rome"));
+            await request;
+        });
+    });
+
+    it("restores URL state and searches again on browser back/forward", async () => {
+        window.history.replaceState(null, "", "/hotels?city=Paris&page=1");
+        const { result } = renderHook(() => useHotelSearch());
+        let request!: Promise<void>;
+
+        act(() => {
+            request = result.current.loadHotels(1);
+        });
+        await act(async () => {
+            pendingSearches[0].resolve(createResult("paris"));
+            await request;
+        });
+
+        act(() => {
+            window.history.pushState(null, "", "/hotels?city=Rome&page=2");
+            window.dispatchEvent(new PopStateEvent("popstate"));
+        });
+
+        expect(result.current.city).toBe("Rome");
+        expect(result.current.page).toBe(2);
+        expect(pendingSearches).toHaveLength(2);
+        await act(async () => {
+            pendingSearches[1].resolve(createResult("rome"));
+        });
     });
 
     it("clears search results and reports non-abort failures", async () => {
