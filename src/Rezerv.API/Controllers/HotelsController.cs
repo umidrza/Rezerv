@@ -30,9 +30,12 @@ public class HotelsController : ApiControllerBase
 
     [HttpGet]
     public async Task<IActionResult> GetAllHotels(
+        [FromQuery] SearchHotelsDto dto,
         CancellationToken cancellationToken)
     {
-        var hotels = await _hotelService.GetAllHotelsAsync(cancellationToken);
+        var hotels = await _hotelService.GetAllHotelsAsync(
+            dto,
+            cancellationToken);
         return Ok(hotels);
     }
 

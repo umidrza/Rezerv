@@ -11,7 +11,8 @@ public interface IHotelService
     Task<HotelDto?> GetHotelAsync(
         Guid id,
         CancellationToken cancellationToken = default);
-    Task<List<HotelDto>> GetAllHotelsAsync(
+    Task<PaginatedResultDto<HotelDto>> GetAllHotelsAsync(
+        SearchHotelsDto dto,
         CancellationToken cancellationToken = default);
     Task<PaginatedResultDto<HotelDto>> SearchHotelsAsync(
         SearchHotelsDto dto,

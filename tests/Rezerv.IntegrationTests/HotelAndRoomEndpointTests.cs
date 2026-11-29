@@ -28,11 +28,16 @@ public sealed class HotelAndRoomEndpointTests : ApiIntegrationTestBase
 
         var allResponse = await Client.GetAsync("/api/hotels");
         allResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        var hotels = await ReadJsonAsync<List<Rezerv.Application.DTOs.Hotel.HotelDto>>(
-            allResponse);
-        hotels.Should().HaveCount(2);
-        hotels.Select(item => item.Id).Should().Contain(hotel.Id);
-        hotels.Select(item => item.Id).Should().Contain(secondHotel.Id);
+        var hotels = await ReadJsonAsync<
+            Rezerv.Application.DTOs.Common.PaginatedResultDto<
+                Rezerv.Application.DTOs.Hotel.HotelDto>>(allResponse);
+        hotels.Items.Should().HaveCount(2);
+        hotels.Page.Should().Be(1);
+        hotels.PageSize.Should().Be(12);
+        hotels.TotalCount.Should().Be(2);
+        hotels.TotalPages.Should().Be(1);
+        hotels.Items.Select(item => item.Id).Should().Contain(hotel.Id);
+        hotels.Items.Select(item => item.Id).Should().Contain(secondHotel.Id);
 
         var detailsResponse = await Client.GetAsync($"/api/hotels/{hotel.Id}");
         detailsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -69,6 +74,26 @@ public sealed class HotelAndRoomEndpointTests : ApiIntegrationTestBase
         var invalidPageResponse = await Client.GetAsync(
             "/api/hotels/search?Page=0&PageSize=101");
         invalidPageResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var deactivateResponse = await admin.Client.PutAsync(
+            $"/api/hotels/{secondHotel.Id}/deactivate",
+            null);
+        deactivateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var publicResponse = await Client.GetAsync("/api/hotels");
+        publicResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var publicPage = await ReadJsonAsync<
+            Rezerv.Application.DTOs.Common.PaginatedResultDto<
+                Rezerv.Application.DTOs.Hotel.HotelDto>>(publicResponse);
+        publicPage.Items.Should().ContainSingle();
+        publicPage.Items.Should().NotContain(item => item.Id == secondHotel.Id);
+        publicPage.TotalCount.Should().Be(1);
+
+        var managementResponse = await admin.Client.GetAsync("/api/hotels/my-hotels");
+        managementResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var managementHotels = await ReadJsonAsync<
+            List<Rezerv.Application.DTOs.Hotel.HotelDto>>(managementResponse);
+        managementHotels.Should().Contain(item => item.Id == secondHotel.Id);
     }
 
     [Fact]

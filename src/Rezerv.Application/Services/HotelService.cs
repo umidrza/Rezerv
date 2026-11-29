@@ -87,16 +87,11 @@ public class HotelService : IHotelService
         return HotelDtoMapper.Map(hotel, ratings);
     }
 
-    public async Task<List<HotelDto>> GetAllHotelsAsync(
+    public Task<PaginatedResultDto<HotelDto>> GetAllHotelsAsync(
+        SearchHotelsDto dto,
         CancellationToken cancellationToken = default)
     {
-        var hotels = await _hotelRepository.GetAllAsync(cancellationToken);
-
-        var ratings = await _reviewRepository.GetRatingsByHotelIdsAsync(
-            hotels.Select(h => h.Id),
-            cancellationToken);
-
-        return hotels.Select(h => HotelDtoMapper.Map(h, ratings)).ToList();
+        return SearchHotelsAsync(dto, cancellationToken);
     }
 
     public async Task<PaginatedResultDto<HotelDto>> SearchHotelsAsync(

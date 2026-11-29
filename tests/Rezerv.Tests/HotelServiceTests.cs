@@ -450,13 +450,19 @@ public sealed class HotelServiceTests
     }
 
     [Fact]
-    public async Task GetAllHotelsAsync_ReturnsAllHotelsWithReviewStatistics()
+    public async Task GetAllHotelsAsync_UsesPaginatedActiveSearchAndReviewStatistics()
     {
         var (service, hotels, _, reviews) = CreateService();
         var first = CreateHotel();
         var second = CreateHotel();
-        hotels.Setup(x => x.GetAllAsync(It.IsAny<CancellationToken>()))
+        hotels.Setup(x => x.SearchAsync(
+                It.IsAny<SearchHotelsDto>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Hotel> { first, second });
+        hotels.Setup(x => x.CountSearchResultsAsync(
+                It.IsAny<SearchHotelsDto>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(5);
         reviews.Setup(x => x.GetRatingsByHotelIdsAsync(
                 It.IsAny<IEnumerable<Guid>>(),
                 It.IsAny<CancellationToken>()))
@@ -466,13 +472,28 @@ public sealed class HotelServiceTests
                 [second.Id] = (3.5, 2)
             });
 
-        var result = await service.GetAllHotelsAsync();
+        var result = await service.GetAllHotelsAsync(new SearchHotelsDto
+        {
+            Page = 2,
+            PageSize = 2
+        });
 
-        result.Should().HaveCount(2);
-        result.Should().ContainSingle(hotel => hotel.Id == first.Id)
+        result.Items.Should().HaveCount(2);
+        result.Items.Should().ContainSingle(hotel => hotel.Id == first.Id)
             .Which.AverageRating.Should().Be(4.2);
-        result.Should().ContainSingle(hotel => hotel.Id == second.Id)
+        result.Items.Should().ContainSingle(hotel => hotel.Id == second.Id)
             .Which.ReviewCount.Should().Be(2);
+        result.Page.Should().Be(2);
+        result.PageSize.Should().Be(2);
+        result.TotalCount.Should().Be(5);
+        result.TotalPages.Should().Be(3);
+        hotels.Verify(x => x.SearchAsync(
+            It.Is<SearchHotelsDto>(dto =>
+                dto.Page == 2 &&
+                dto.PageSize == 2),
+            It.IsAny<CancellationToken>()), Times.Once);
+        hotels.Verify(x => x.GetAllAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
         reviews.Verify(x => x.GetRatingsByHotelIdsAsync(
             It.Is<IEnumerable<Guid>>(ids =>
                 ids.ToHashSet().SetEquals(new[] { first.Id, second.Id })),

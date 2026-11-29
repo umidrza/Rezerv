@@ -65,6 +65,23 @@ public sealed class HotelRepositorySearchTests
         })).Should().Be(1);
     }
 
+    [Fact]
+    public async Task GetAllAsync_IncludesInactiveHotelsForAuthorizedManagementFlows()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        database.Context.Hotels.AddRange(
+            CreateHotel("Active", "City", 3),
+            CreateHotel("Inactive", "City", 3, isActive: false));
+        await database.Context.SaveChangesAsync();
+        var repository = new HotelRepository(database.Context);
+
+        var hotels = await repository.GetAllAsync();
+
+        hotels.Should().HaveCount(2);
+        hotels.Should().Contain(hotel => hotel.Name == "Active");
+        hotels.Should().Contain(hotel => hotel.Name == "Inactive");
+    }
+
     private static Hotel CreateHotel(
         string name,
         string city,
