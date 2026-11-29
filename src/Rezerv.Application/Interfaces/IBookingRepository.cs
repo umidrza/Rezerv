@@ -21,6 +21,11 @@ public interface IBookingRepository
     Task<List<Booking>> GetByUserIdAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
+    Task<bool> HasCompletedApprovedBookingAsync(
+        Guid userId,
+        Guid hotelId,
+        DateTime checkOutBeforeOrAt,
+        CancellationToken cancellationToken = default);
     Task<bool> ApproveAsync(
         Guid bookingId,
         CancellationToken cancellationToken = default);

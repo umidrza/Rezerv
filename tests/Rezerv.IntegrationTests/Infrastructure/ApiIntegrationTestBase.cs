@@ -355,6 +355,33 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
         await context.SaveChangesAsync();
     }
 
+    protected async Task SeedBookingAsync(
+        Guid userId,
+        Guid hotelId,
+        Guid roomId,
+        BookingStatus status,
+        DateTime checkIn,
+        DateTime checkOut)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        context.Bookings.Add(new Booking
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            HotelId = hotelId,
+            RoomId = roomId,
+            CheckIn = checkIn,
+            CheckOut = checkOut,
+            NumberOfGuests = 1,
+            PricePerNight = 120,
+            TotalPrice = 240,
+            Status = status,
+            CreatedAt = DateTime.UtcNow
+        });
+        await context.SaveChangesAsync();
+    }
+
     protected static async Task<T> ReadJsonAsync<T>(HttpResponseMessage response)
     {
         var value = await response.Content.ReadFromJsonAsync<T>(JsonOptions);

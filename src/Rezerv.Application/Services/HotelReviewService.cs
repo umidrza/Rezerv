@@ -114,14 +114,11 @@ public class HotelReviewService : IHotelReviewService
         Guid userId,
         CancellationToken cancellationToken)
     {
-        var bookings = await _bookingRepository.GetByUserIdAsync(
+        return await _bookingRepository.HasCompletedApprovedBookingAsync(
             userId,
+            hotelId,
+            DateTime.UtcNow,
             cancellationToken);
-
-        return bookings.Any(b =>
-            b.HotelId == hotelId &&
-            b.Status == BookingStatus.Approved &&
-            b.CheckOut <= DateTime.UtcNow);
     }
 
     private Task<bool> HasAlreadyReviewedAsync(

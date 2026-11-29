@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Rezerv.Application.DTOs.HotelReview;
+using Rezerv.Domain.Enums;
 using Rezerv.IntegrationTests.Infrastructure;
 
 namespace Rezerv.IntegrationTests;
@@ -74,6 +75,43 @@ public sealed class HotelReviewEndpointTests : ApiIntegrationTestBase
             new CreateHotelReviewDto { Rating = 5, Comment = "Anonymous review." });
         adminReviewResponse.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         anonymousReviewResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Customer_IsNotEligibleForFutureApprovedOrUnapprovedStay()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customer = await RegisterCustomerAsync();
+        var futureCheckIn = DateTime.UtcNow.Date.AddDays(5);
+
+        await SeedBookingAsync(
+            customer.User.Id,
+            hotel.Id,
+            room.Id,
+            BookingStatus.Approved,
+            futureCheckIn,
+            futureCheckIn.AddDays(2));
+
+        var futureEligibility = await customer.Client.GetAsync(
+            $"/api/hotels/{hotel.Id}/reviews/eligibility");
+        futureEligibility.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ReadJsonAsync<bool>(futureEligibility)).Should().BeFalse();
+
+        await SeedBookingAsync(
+            customer.User.Id,
+            hotel.Id,
+            room.Id,
+            BookingStatus.Submitted,
+            DateTime.UtcNow.Date.AddDays(-5),
+            DateTime.UtcNow.Date.AddDays(-1));
+
+        var unapprovedEligibility = await customer.Client.GetAsync(
+            $"/api/hotels/{hotel.Id}/reviews/eligibility");
+        unapprovedEligibility.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ReadJsonAsync<bool>(unapprovedEligibility)).Should().BeFalse();
     }
 
     [Fact]

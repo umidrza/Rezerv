@@ -10,6 +10,48 @@ namespace Rezerv.Tests;
 
 public sealed class BookingRepositoryTests
 {
+    [Fact]
+    public async Task HasCompletedApprovedBookingAsync_MatchesDirectExistenceRules()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var (hotel, room) = await SeedRoomAsync(database.Context);
+        var userId = Guid.NewGuid();
+        var otherUserId = Guid.NewGuid();
+        var now = new DateTime(2035, 5, 20, 0, 0, 0, DateTimeKind.Utc);
+
+        database.Context.Bookings.AddRange(
+            CreateBooking(
+                hotel,
+                room,
+                BookingStatus.Approved,
+                now.AddDays(-5),
+                now.AddDays(-1),
+                userId),
+            CreateBooking(
+                hotel,
+                room,
+                BookingStatus.Submitted,
+                now.AddDays(-5),
+                now.AddDays(-1),
+                otherUserId));
+        await database.Context.SaveChangesAsync();
+
+        var repository = new BookingRepository(database.Context);
+
+        Assert.True(await repository.HasCompletedApprovedBookingAsync(
+            userId,
+            hotel.Id,
+            now));
+        Assert.False(await repository.HasCompletedApprovedBookingAsync(
+            otherUserId,
+            hotel.Id,
+            now));
+        Assert.False(await repository.HasCompletedApprovedBookingAsync(
+            Guid.NewGuid(),
+            hotel.Id,
+            now));
+    }
+
     [Theory]
     [InlineData(BookingStatus.Submitted)]
     [InlineData(BookingStatus.Approved)]
@@ -182,12 +224,13 @@ public sealed class BookingRepositoryTests
         Room room,
         BookingStatus status,
         DateTime checkIn,
-        DateTime checkOut)
+        DateTime checkOut,
+        Guid? userId = null)
     {
         return new Booking
         {
             Id = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
+            UserId = userId ?? Guid.NewGuid(),
             HotelId = hotel.Id,
             Hotel = hotel,
             RoomId = room.Id,

@@ -23,19 +23,12 @@ public sealed class HotelReviewServiceTests
                 hotelId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(CreateHotel(hotelId));
-        bookingRepository.Setup(x => x.GetByUserIdAsync(
+        bookingRepository.Setup(x => x.HasCompletedApprovedBookingAsync(
                 userId,
+                hotelId,
+                It.IsAny<DateTime>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<Booking>
-            {
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    HotelId = hotelId,
-                    CheckOut = DateTime.UtcNow.AddDays(-1),
-                    Status = BookingStatus.Approved
-                }
-            });
+            .ReturnsAsync(true);
         reviewRepository.Setup(x => x.ExistsAsync(
                 hotelId,
                 userId,
@@ -85,10 +78,12 @@ public sealed class HotelReviewServiceTests
                 hotelId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(CreateHotel(hotelId));
-        bookingRepository.Setup(x => x.GetByUserIdAsync(
+        bookingRepository.Setup(x => x.HasCompletedApprovedBookingAsync(
                 userId,
+                hotelId,
+                It.IsAny<DateTime>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(CompletedBooking(hotelId));
+            .ReturnsAsync(true);
         reviewRepository.Setup(x => x.ExistsAsync(
                 hotelId,
                 userId,
@@ -169,8 +164,10 @@ public sealed class HotelReviewServiceTests
 
         await action.Should().ThrowAsync<KeyNotFoundException>()
             .WithMessage("Hotel not found.");
-        bookingRepository.Verify(x => x.GetByUserIdAsync(
+        bookingRepository.Verify(x => x.HasCompletedApprovedBookingAsync(
             It.IsAny<Guid>(),
+            It.IsAny<Guid>(),
+            It.IsAny<DateTime>(),
             It.IsAny<CancellationToken>()), Times.Never);
         reviewRepository.Verify(x => x.ExistsAsync(
             It.IsAny<Guid>(),
@@ -192,33 +189,12 @@ public sealed class HotelReviewServiceTests
                 hotelId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(CreateHotel(hotelId));
-        bookingRepository.Setup(x => x.GetByUserIdAsync(
+        bookingRepository.Setup(x => x.HasCompletedApprovedBookingAsync(
                 userId,
+                hotelId,
+                It.IsAny<DateTime>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<Booking>
-            {
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    HotelId = Guid.NewGuid(),
-                    CheckOut = DateTime.UtcNow.AddDays(-1),
-                    Status = BookingStatus.Approved
-                },
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    HotelId = hotelId,
-                    CheckOut = DateTime.UtcNow.AddDays(-1),
-                    Status = BookingStatus.Submitted
-                },
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    HotelId = hotelId,
-                    CheckOut = DateTime.UtcNow.AddDays(1),
-                    Status = BookingStatus.Approved
-                }
-            });
+            .ReturnsAsync(false);
 
         var action = () => service.CreateReviewAsync(
             hotelId,
@@ -227,8 +203,10 @@ public sealed class HotelReviewServiceTests
 
         await action.Should().ThrowAsync<InvalidOperationException>()
             .WithMessage("*completing an approved booking*");
-        bookingRepository.Verify(x => x.GetByUserIdAsync(
+        bookingRepository.Verify(x => x.HasCompletedApprovedBookingAsync(
             userId,
+            hotelId,
+            It.IsAny<DateTime>(),
             It.IsAny<CancellationToken>()), Times.Once);
         reviewRepository.Verify(x => x.ExistsAsync(
             It.IsAny<Guid>(),
@@ -249,26 +227,12 @@ public sealed class HotelReviewServiceTests
                 hotelId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(CreateHotel(hotelId));
-        bookingRepository.Setup(x => x.GetByUserIdAsync(
+        bookingRepository.Setup(x => x.HasCompletedApprovedBookingAsync(
                 userId,
+                hotelId,
+                It.IsAny<DateTime>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<Booking>
-            {
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    HotelId = hotelId,
-                    CheckOut = DateTime.UtcNow.AddDays(1),
-                    Status = BookingStatus.Approved
-                },
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    HotelId = hotelId,
-                    CheckOut = DateTime.UtcNow.AddDays(-1),
-                    Status = BookingStatus.Submitted
-                }
-            });
+            .ReturnsAsync(false);
 
         var canReview = await service.CanReviewHotelAsync(hotelId, userId);
 
@@ -291,10 +255,12 @@ public sealed class HotelReviewServiceTests
                 userId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
-        bookingRepository.Setup(x => x.GetByUserIdAsync(
+        bookingRepository.Setup(x => x.HasCompletedApprovedBookingAsync(
                 userId,
+                hotelId,
+                It.IsAny<DateTime>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(CompletedBooking(hotelId));
+            .ReturnsAsync(true);
 
         var canReview = await service.CanReviewHotelAsync(hotelId, userId);
 
@@ -303,8 +269,10 @@ public sealed class HotelReviewServiceTests
             hotelId,
             userId,
             It.IsAny<CancellationToken>()), Times.Once);
-        bookingRepository.Verify(x => x.GetByUserIdAsync(
+        bookingRepository.Verify(x => x.HasCompletedApprovedBookingAsync(
             userId,
+            hotelId,
+            It.IsAny<DateTime>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -328,8 +296,10 @@ public sealed class HotelReviewServiceTests
         var canReview = await service.CanReviewHotelAsync(hotelId, userId);
 
         canReview.Should().BeFalse();
-        bookingRepository.Verify(x => x.GetByUserIdAsync(
+        bookingRepository.Verify(x => x.HasCompletedApprovedBookingAsync(
             It.IsAny<Guid>(),
+            It.IsAny<Guid>(),
+            It.IsAny<DateTime>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -352,8 +322,10 @@ public sealed class HotelReviewServiceTests
             It.IsAny<Guid>(),
             It.IsAny<Guid>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        bookingRepository.Verify(x => x.GetByUserIdAsync(
+        bookingRepository.Verify(x => x.HasCompletedApprovedBookingAsync(
             It.IsAny<Guid>(),
+            It.IsAny<Guid>(),
+            It.IsAny<DateTime>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -373,16 +345,20 @@ public sealed class HotelReviewServiceTests
                 userId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
-        bookingRepository.Setup(x => x.GetByUserIdAsync(
+        bookingRepository.Setup(x => x.HasCompletedApprovedBookingAsync(
                 userId,
+                hotelId,
+                It.IsAny<DateTime>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(CompletedBooking(Guid.NewGuid()));
+            .ReturnsAsync(false);
 
         var canReview = await service.CanReviewHotelAsync(hotelId, userId);
 
         canReview.Should().BeFalse();
-        bookingRepository.Verify(x => x.GetByUserIdAsync(
+        bookingRepository.Verify(x => x.HasCompletedApprovedBookingAsync(
             userId,
+            hotelId,
+            It.IsAny<DateTime>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -551,18 +527,6 @@ public sealed class HotelReviewServiceTests
             new Mock<IUserRepository>().Object);
         return (service, reviewRepository, hotelRepository, bookingRepository);
     }
-
-    private static List<Booking> CompletedBooking(Guid hotelId) =>
-        new()
-        {
-            new Booking
-            {
-                Id = Guid.NewGuid(),
-                HotelId = hotelId,
-                CheckOut = DateTime.UtcNow.AddDays(-1),
-                Status = BookingStatus.Approved
-            }
-        };
 
     private static Hotel CreateHotel(Guid id) => new()
     {

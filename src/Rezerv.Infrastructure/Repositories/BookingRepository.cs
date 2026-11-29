@@ -100,6 +100,21 @@ public class BookingRepository : IBookingRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<bool> HasCompletedApprovedBookingAsync(
+        Guid userId,
+        Guid hotelId,
+        DateTime checkOutBeforeOrAt,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Bookings.AnyAsync(
+            booking =>
+                booking.UserId == userId &&
+                booking.HotelId == hotelId &&
+                booking.Status == BookingStatus.Approved &&
+                booking.CheckOut <= checkOutBeforeOrAt,
+            cancellationToken);
+    }
+
     public async Task<bool> IsRoomBookedAsync(
         Guid roomId,
         DateTime checkIn,
