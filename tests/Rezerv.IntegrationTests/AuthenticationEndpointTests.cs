@@ -63,4 +63,25 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
         invalidLogin.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         anonymousCurrentUser.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task StateChangingAuthRequest_RejectsDisallowedOrigin()
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/auth/register");
+        request.Headers.TryAddWithoutValidation(
+            "Origin",
+            "https://evil.example.com");
+        request.Content = JsonContent.Create(new
+        {
+            FullName = "Blocked Customer",
+            Email = $"blocked-{Guid.NewGuid():N}@rezerv.test",
+            Password = "Customer!Test123"
+        });
+
+        var response = await Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
 }

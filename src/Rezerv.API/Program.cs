@@ -190,6 +190,7 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
 app.UseRateLimiter();
+app.UseMiddleware<OriginProtectionMiddleware>(allowedOrigins);
 
 app.UseStaticFiles();
 

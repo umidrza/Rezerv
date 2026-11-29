@@ -178,6 +178,10 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
             AllowAutoRedirect = false
         });
 
+        client.DefaultRequestHeaders.TryAddWithoutValidation(
+            "Origin",
+            "https://localhost");
+
         if (cookie is not null)
             client.DefaultRequestHeaders.Add("Cookie", cookie);
 
