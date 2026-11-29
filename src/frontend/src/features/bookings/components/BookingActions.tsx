@@ -8,6 +8,7 @@ interface BookingActionsProps {
   disabled?: boolean;
   loading?: boolean;
   loadingAction?: "approve" | "reject" | "cancel";
+  approveLabel?: string;
 }
 
 export default function BookingActions({
@@ -19,6 +20,7 @@ export default function BookingActions({
   disabled = false,
   loading = false,
   loadingAction,
+  approveLabel = "Approve",
 }: BookingActionsProps) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -32,7 +34,7 @@ export default function BookingActions({
           >
             {loading && loadingAction === "approve"
               ? "Approving..."
-              : "Approve"}
+              : approveLabel}
           </button>
 
           <button

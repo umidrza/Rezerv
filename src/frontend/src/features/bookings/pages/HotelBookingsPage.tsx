@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { useParams } from "react-router";
 
 import { useHotelBookings } from "../hooks/useHotelBookings";
@@ -14,8 +15,11 @@ import BookingPriceSummary from "../components/BookingPriceSummary";
 import BookingActions from "../components/BookingActions";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
+import SuccessMessage from "../../../components/SuccessMessage";
+import { getStatusLabel } from "../utils/bookingUtils";
 
 export default function HotelBookingsPage() {
+    const [successMessage, setSuccessMessage] = useState("");
     const { hotelId } = useParams<{ hotelId: string }>();
     const {
         bookings,
@@ -37,6 +41,14 @@ export default function HotelBookingsPage() {
     ) {
         if (processingBookingId !== null) return;
 
+        if (
+            action === "reject" &&
+            !window.confirm("Are you sure you want to reject this booking?")
+        ) {
+            return;
+        }
+
+        setSuccessMessage("");
         const success = await executeAction(bookingId, action);
 
         if (success) {
@@ -52,6 +64,9 @@ export default function HotelBookingsPage() {
                         : booking
                 )
             );
+            setSuccessMessage(action === "approve"
+                ? "Booking accepted successfully."
+                : "Booking rejected successfully.");
         }
     }
 
@@ -68,6 +83,10 @@ export default function HotelBookingsPage() {
 
             <div className="mb-6">
                 <ErrorMessage message={loadingError || actionError} />
+            </div>
+
+            <div className="mb-3">
+                <SuccessMessage message={successMessage} />
             </div>
 
             {bookings.length === 0 ? (
@@ -107,11 +126,12 @@ export default function HotelBookingsPage() {
                                     totalPrice={booking.totalPrice}
                                 />
 
-                                {booking.status === "Submitted" && (
+                                {getStatusLabel(booking.status) === "Submitted" && (
                                     <BookingActions
                                         onApprove={() => handleAction(booking.id, "approve")}
                                         onReject={() => handleAction(booking.id, "reject")}
                                         showApproveReject
+                                        approveLabel="Accept"
                                         disabled={processingBookingId !== null}
                                         loading={processingBookingId === booking.id}
                                         loadingAction={
