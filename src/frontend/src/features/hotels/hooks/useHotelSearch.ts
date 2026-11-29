@@ -4,15 +4,30 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { searchHotels } from "../../../services/hotelService";
 import type { Hotel } from "../../../types/hotel";
 
+export interface SearchFilters {
+    city: string;
+    country: string;
+    checkIn: string;
+    checkOut: string;
+    guests: string;
+    starRating: string;
+    minimumAverageRating: string;
+    sortBy: string;
+}
+
+const initialFilters: SearchFilters = {
+    city: "",
+    country: "",
+    checkIn: "",
+    checkOut: "",
+    guests: "",
+    starRating: "",
+    minimumAverageRating: "",
+    sortBy: "Name",
+};
+
 export function useHotelSearch() {
-    const [city, setCityState] = useState("");
-    const [country, setCountryState] = useState("");
-    const [checkIn, setCheckInState] = useState("");
-    const [checkOut, setCheckOutState] = useState("");
-    const [guests, setGuestsState] = useState("");
-    const [starRating, setStarRatingState] = useState("");
-    const [minimumAverageRating, setMinimumAverageRatingState] = useState("");
-    const [sortBy, setSortByState] = useState("Name");
+    const [filters, setFilters] = useState<SearchFilters>(initialFilters);
 
     const [hotels, setHotels] = useState<Hotel[]>([]);
     const [page, setPage] = useState(1);
@@ -24,49 +39,32 @@ export function useHotelSearch() {
 
     const requestIdRef = useRef(0);
     const activeControllerRef = useRef<AbortController | null>(null);
-    const filtersRef = useRef({
-        city,
-        country,
-        checkIn,
-        checkOut,
-        guests,
-        starRating,
-        minimumAverageRating,
-        sortBy,
-    });
+    const filtersRef = useRef<SearchFilters>(initialFilters);
 
-    const setCity = (value: string) => {
-        filtersRef.current.city = value;
-        setCityState(value);
-    };
-    const setCountry = (value: string) => {
-        filtersRef.current.country = value;
-        setCountryState(value);
-    };
-    const setCheckIn = (value: string) => {
-        filtersRef.current.checkIn = value;
-        setCheckInState(value);
-    };
-    const setCheckOut = (value: string) => {
-        filtersRef.current.checkOut = value;
-        setCheckOutState(value);
-    };
-    const setGuests = (value: string) => {
-        filtersRef.current.guests = value;
-        setGuestsState(value);
-    };
-    const setStarRating = (value: string) => {
-        filtersRef.current.starRating = value;
-        setStarRatingState(value);
-    };
-    const setMinimumAverageRating = (value: string) => {
-        filtersRef.current.minimumAverageRating = value;
-        setMinimumAverageRatingState(value);
-    };
-    const setSortBy = (value: string) => {
-        filtersRef.current.sortBy = value;
-        setSortByState(value);
-    };
+    const updateFilter = useCallback(
+        <K extends keyof SearchFilters>(
+            key: K,
+            value: SearchFilters[K],
+        ) => {
+            const nextFilters = {
+                ...filtersRef.current,
+                [key]: value,
+            };
+            filtersRef.current = nextFilters;
+            setFilters(nextFilters);
+        },
+        [],
+    );
+
+    const setCity = (value: string) => updateFilter("city", value);
+    const setCountry = (value: string) => updateFilter("country", value);
+    const setCheckIn = (value: string) => updateFilter("checkIn", value);
+    const setCheckOut = (value: string) => updateFilter("checkOut", value);
+    const setGuests = (value: string) => updateFilter("guests", value);
+    const setStarRating = (value: string) => updateFilter("starRating", value);
+    const setMinimumAverageRating = (value: string) =>
+        updateFilter("minimumAverageRating", value);
+    const setSortBy = (value: string) => updateFilter("sortBy", value);
 
     useEffect(() => () => {
         requestIdRef.current += 1;
@@ -147,21 +145,14 @@ export function useHotelSearch() {
     }, []);
 
     return {
-        city,
+        ...filters,
         setCity,
-        country,
         setCountry,
-        checkIn,
         setCheckIn,
-        checkOut,
         setCheckOut,
-        guests,
         setGuests,
-        starRating,
         setStarRating,
-        minimumAverageRating,
         setMinimumAverageRating,
-        sortBy,
         setSortBy,
         hotels,
         page,

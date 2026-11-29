@@ -116,6 +116,30 @@ describe("useHotelSearch", () => {
         ]);
     });
 
+    it("stores all filter fields in one typed state and updates them independently", () => {
+        const { result } = renderHook(() => useHotelSearch());
+
+        act(() => {
+            result.current.setCity("Paris");
+            result.current.setCountry("France");
+            result.current.setCheckIn("2035-05-10");
+            result.current.setCheckOut("2035-05-12");
+            result.current.setGuests("3");
+            result.current.setStarRating("4");
+            result.current.setMinimumAverageRating("4.5");
+            result.current.setSortBy("AverageRating");
+        });
+
+        expect(result.current.city).toBe("Paris");
+        expect(result.current.country).toBe("France");
+        expect(result.current.checkIn).toBe("2035-05-10");
+        expect(result.current.checkOut).toBe("2035-05-12");
+        expect(result.current.guests).toBe("3");
+        expect(result.current.starRating).toBe("4");
+        expect(result.current.minimumAverageRating).toBe("4.5");
+        expect(result.current.sortBy).toBe("AverageRating");
+    });
+
     it("clears search results and reports non-abort failures", async () => {
         vi.mocked(searchHotels).mockRejectedValue(new Error("Search failed."));
         const { result } = renderHook(() => useHotelSearch());
