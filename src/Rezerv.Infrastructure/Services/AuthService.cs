@@ -48,8 +48,34 @@ public class AuthService : IAuthService
                 string.Join(", ", result.Errors.Select(e => e.Description)));
         }
 
-        await _userManager.AddToRoleAsync(user, "Customer");
+        var roleResult = await _userManager.AddToRoleAsync(
+            user,
+            "Customer");
         cancellationToken.ThrowIfCancellationRequested();
+
+        if (!roleResult.Succeeded)
+        {
+            var roleErrors = string.Join(
+                ", ",
+                roleResult.Errors.Select(error => error.Description));
+
+            var deleteResult = await _userManager.DeleteAsync(user);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!deleteResult.Succeeded)
+            {
+                var rollbackErrors = string.Join(
+                    ", ",
+                    deleteResult.Errors.Select(error => error.Description));
+
+                throw new InvalidOperationException(
+                    $"Customer role could not be assigned: {roleErrors}. " +
+                    $"Rollback failed: {rollbackErrors}");
+            }
+
+            throw new InvalidOperationException(
+                $"Customer role could not be assigned: {roleErrors}");
+        }
 
         return await GenerateTokenAsync(user, cancellationToken);
     }

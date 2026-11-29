@@ -103,6 +103,101 @@ public sealed class AuthServiceTests
             It.IsAny<string>()), Times.Never);
     }
 
+    [Fact]
+    public async Task RegisterAsync_RollsBackUserWhenCustomerRoleAssignmentFails()
+    {
+        var (service, userManager, _) = CreateService();
+        var userId = Guid.NewGuid();
+        ApplicationUser? createdUser = null;
+
+        userManager.Setup(x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                "secure-password"))
+            .Callback<ApplicationUser, string>((user, _) =>
+            {
+                user.Id = userId;
+                createdUser = user;
+            })
+            .ReturnsAsync(IdentityResult.Success);
+        userManager.Setup(x => x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                "Customer"))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError
+            {
+                Code = "RoleAssignmentFailed",
+                Description = "Customer role assignment failed."
+            }));
+        userManager.Setup(x => x.DeleteAsync(It.IsAny<ApplicationUser>()))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var action = () => service.RegisterAsync(new RegisterDto
+        {
+            Email = "guest@example.com",
+            Password = "secure-password",
+            FullName = "Guest User"
+        });
+
+        await action.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("*Customer role could not be assigned*");
+
+        createdUser.Should().NotBeNull();
+        userManager.Verify(x => x.DeleteAsync(createdUser!), Times.Once);
+        userManager.Verify(x => x.GetRolesAsync(
+            It.IsAny<ApplicationUser>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_ReportsRollbackFailureWhenRoleAssignmentFails()
+    {
+        var (service, userManager, _) = CreateService();
+        var createdUser = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            Email = "guest@example.com",
+            UserName = "guest@example.com",
+            FullName = "Guest User"
+        };
+
+        userManager.Setup(x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                "secure-password"))
+            .Callback<ApplicationUser, string>((user, _) =>
+            {
+                user.Id = createdUser.Id;
+            })
+            .ReturnsAsync(IdentityResult.Success);
+        userManager.Setup(x => x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                "Customer"))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError
+            {
+                Code = "RoleAssignmentFailed",
+                Description = "Customer role assignment failed."
+            }));
+        userManager.Setup(x => x.DeleteAsync(It.IsAny<ApplicationUser>()))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError
+            {
+                Code = "RollbackFailed",
+                Description = "User deletion failed."
+            }));
+
+        var action = () => service.RegisterAsync(new RegisterDto
+        {
+            Email = createdUser.Email,
+            Password = "secure-password",
+            FullName = createdUser.FullName
+        });
+
+        await action.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("*Customer role could not be assigned*")
+            .WithMessage("*Rollback failed*");
+
+        userManager.Verify(x => x.DeleteAsync(
+            It.IsAny<ApplicationUser>()), Times.Once);
+        userManager.Verify(x => x.GetRolesAsync(
+            It.IsAny<ApplicationUser>()), Times.Never);
+    }
+
     [Theory]
     [InlineData("not-an-email", "strong-password", "Invalid email address.")]
     [InlineData("guest@example.com", "weak", "Password is too short.")]
