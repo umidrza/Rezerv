@@ -27,7 +27,8 @@ public static class AdminSeeder
             {
                 UserName = email,
                 Email = email,
-                FullName = fullName ?? "Rezerv Admin"
+                FullName = fullName ?? "Rezerv Admin",
+                EmailConfirmed = true
             };
 
             var result = await userManager.CreateAsync(user, password);
@@ -36,6 +37,19 @@ public static class AdminSeeder
             {
                 throw new InvalidOperationException(
                     string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+        }
+
+        if (!user.EmailConfirmed)
+        {
+            user.EmailConfirmed = true;
+            var confirmResult = await userManager.UpdateAsync(user);
+            if (!confirmResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join(
+                        ", ",
+                        confirmResult.Errors.Select(error => error.Description)));
             }
         }
 

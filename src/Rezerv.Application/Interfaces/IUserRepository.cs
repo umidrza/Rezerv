@@ -6,4 +6,7 @@ public interface IUserRepository
     Task<Dictionary<Guid, string>> GetFullNamesByIdsAsync(
         IEnumerable<Guid> userIds,
         CancellationToken cancellationToken = default);
+    Task<string?> GetEmailByIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
 }

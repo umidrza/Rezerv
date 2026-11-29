@@ -77,6 +77,15 @@ export default function LoginPage() {
                     />
                 </FormField>
 
+                <div className="text-right">
+                    <Link
+                        to="/forgot-password"
+                        className="text-sm font-medium text-orange-600 hover:text-orange-700"
+                    >
+                        Forgot password?
+                    </Link>
+                </div>
+
                 <FormField
                     label="Password"
                     htmlFor="password"

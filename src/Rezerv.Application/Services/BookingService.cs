@@ -19,15 +19,18 @@ public class BookingService : IBookingService
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
     private readonly IHotelManagerRepository _hotelManagerRepository;
+    private readonly IBookingNotificationService? _bookingNotificationService;
 
     public BookingService(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
-        IHotelManagerRepository hotelManagerRepository)
+        IHotelManagerRepository hotelManagerRepository,
+        IBookingNotificationService? bookingNotificationService = null)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
         _hotelManagerRepository = hotelManagerRepository;
+        _bookingNotificationService = bookingNotificationService;
     }
 
     public async Task<BookingDto> CreateBookingAsync(
@@ -144,9 +147,21 @@ public class BookingService : IBookingService
         if (booking.Status != BookingStatus.Submitted)
             return false;
 
-        return await _bookingRepository.ApproveAsync(
+        var approved = await _bookingRepository.ApproveAsync(
             bookingId,
             cancellationToken);
+
+        if (approved && _bookingNotificationService is not null)
+        {
+            await _bookingNotificationService.SendStatusChangedAsync(
+                booking.UserId,
+                booking.Id,
+                booking.Hotel.Name,
+                BookingStatus.Approved,
+                cancellationToken);
+        }
+
+        return approved;
     }
 
     public async Task<bool> RejectBookingAsync(
@@ -175,6 +190,16 @@ public class BookingService : IBookingService
         booking.Status = BookingStatus.Rejected;
 
         await _bookingRepository.UpdateAsync(booking, cancellationToken);
+
+        if (_bookingNotificationService is not null)
+        {
+            await _bookingNotificationService.SendStatusChangedAsync(
+                booking.UserId,
+                booking.Id,
+                booking.Hotel.Name,
+                BookingStatus.Rejected,
+                cancellationToken);
+        }
 
         return true;
     }
@@ -233,6 +258,16 @@ public class BookingService : IBookingService
         booking.Status = BookingStatus.Cancelled;
 
         await _bookingRepository.UpdateAsync(booking, cancellationToken);
+
+        if (_bookingNotificationService is not null)
+        {
+            await _bookingNotificationService.SendStatusChangedAsync(
+                booking.UserId,
+                booking.Id,
+                booking.Hotel.Name,
+                BookingStatus.Cancelled,
+                cancellationToken);
+        }
     }
 
     public async Task<int> CompleteExpiredApprovedBookingsAsync(

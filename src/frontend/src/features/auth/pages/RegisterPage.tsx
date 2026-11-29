@@ -8,10 +8,8 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import { registerUser } from "../../../services/authService";
-import { useAuth } from "../hooks/useAuth";
 
 export default function RegisterPage() {
-    const { login } = useAuth();
     const navigate = useNavigate();
 
     const [fullName, setFullName] = useState("");
@@ -34,10 +32,8 @@ export default function RegisterPage() {
         setLoading(true);
 
         try {
-            const result = await registerUser(fullName, email, password);
-
-            login(result);
-            navigate("/");
+            await registerUser(fullName, email, password);
+            navigate(`/verify-email?email=${encodeURIComponent(email)}&sent=1`);
         } catch (err) {
             setError(
                 err instanceof Error

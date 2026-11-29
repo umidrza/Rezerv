@@ -126,6 +126,18 @@ public static class DevelopmentDataSeeder
                         result.Errors.Select(e => e.Description)));
             }
         }
+        else if (!user.EmailConfirmed)
+        {
+            user.EmailConfirmed = true;
+            var confirmResult = await userManager.UpdateAsync(user);
+            if (!confirmResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join(
+                        ", ",
+                        confirmResult.Errors.Select(error => error.Description)));
+            }
+        }
 
         if (!await userManager.IsInRoleAsync(user, role))
         {

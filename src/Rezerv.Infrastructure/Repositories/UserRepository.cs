@@ -32,4 +32,17 @@ public class UserRepository : IUserRepository
                 user => user.FullName,
                 cancellationToken);
     }
+
+    public async Task<string?> GetEmailByIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.Users
+            .AsNoTracking()
+            .Where(candidate => candidate.Id == userId)
+            .Select(candidate => candidate.Email)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return user;
+    }
 }

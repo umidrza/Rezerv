@@ -24,3 +24,34 @@ export function getCurrentUser(): Promise<AuthUser> {
 export function logoutUser(): Promise<void> {
   return postJson<void>("/auth/logout");
 }
+
+export function verifyEmail(
+  email: string,
+  token: string,
+): Promise<{ message: string }> {
+  return postJson<{ message: string }>("/auth/verify-email", { email, token });
+}
+
+export function resendEmailVerification(
+  email: string,
+): Promise<{ message: string }> {
+  return postJson<{ message: string }>("/auth/resend-verification", { email });
+}
+
+export function forgotPassword(
+  email: string,
+): Promise<{ message: string }> {
+  return postJson<{ message: string }>("/auth/forgot-password", { email });
+}
+
+export function resetPassword(
+  email: string,
+  token: string,
+  newPassword: string,
+): Promise<{ message: string }> {
+  return postJson<{ message: string }>("/auth/reset-password", {
+    email,
+    token,
+    newPassword,
+  });
+}

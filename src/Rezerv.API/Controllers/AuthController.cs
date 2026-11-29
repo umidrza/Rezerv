@@ -89,6 +89,70 @@ public class AuthController : ApiControllerBase
         return NoContent();
     }
 
+    [HttpPost("verify-email")]
+    [EnableRateLimiting("Auth")]
+    public async Task<IActionResult> VerifyEmail(
+        VerifyEmailDto dto,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _authService.VerifyEmailAsync(dto, cancellationToken);
+            return Ok(new { message = "Email verified successfully." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return ValidationProblem(ModelState);
+        }
+    }
+
+    [HttpPost("resend-verification")]
+    [EnableRateLimiting("Auth")]
+    public async Task<IActionResult> ResendEmailVerification(
+        ResendEmailVerificationDto dto,
+        CancellationToken cancellationToken)
+    {
+        await _authService.ResendEmailVerificationAsync(
+            dto,
+            cancellationToken);
+        return Ok(new
+        {
+            message = "If that account exists and is unverified, a verification email has been sent."
+        });
+    }
+
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting("Auth")]
+    public async Task<IActionResult> ForgotPassword(
+        ForgotPasswordDto dto,
+        CancellationToken cancellationToken)
+    {
+        await _authService.ForgotPasswordAsync(dto, cancellationToken);
+        return Ok(new
+        {
+            message = "If that account exists, password reset instructions have been sent."
+        });
+    }
+
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("Auth")]
+    public async Task<IActionResult> ResetPassword(
+        ResetPasswordDto dto,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _authService.ResetPasswordAsync(dto, cancellationToken);
+            return Ok(new { message = "Password reset successfully." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return ValidationProblem(ModelState);
+        }
+    }
+
     private void SetAuthCookie(string token)
     {
         Response.Cookies.Append(AuthCookieDefaults.Name, token, new CookieOptions

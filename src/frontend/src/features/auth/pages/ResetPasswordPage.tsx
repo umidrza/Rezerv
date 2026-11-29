@@ -1,0 +1,96 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { Link, useSearchParams } from "react-router";
+
+import AuthLayout from "../components/AuthLayout";
+import ErrorMessage from "../../../components/ErrorMessage";
+import FormField from "../../../components/FormField";
+import FormInput from "../../../components/FormInput";
+import SuccessMessage from "../../../components/SuccessMessage";
+import { resetPassword } from "../../../services/authService";
+
+export default function ResetPasswordPage() {
+    const [params] = useSearchParams();
+    const [email, setEmail] = useState(params.get("email") ?? "");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setError("");
+        setMessage("");
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match.");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const result = await resetPassword(
+                email,
+                params.get("token") ?? "",
+                password,
+            );
+            setMessage(result.message);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Unable to reset password.");
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    return (
+        <AuthLayout
+            title="Choose a new password"
+            description="Enter and confirm a secure replacement password."
+            footer={<Link to="/login" className="font-semibold text-orange-600">Sign in</Link>}
+        >
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <FormField label="Email address" htmlFor="reset-email">
+                    <FormInput
+                        id="reset-email"
+                        type="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        required
+                    />
+                </FormField>
+                <FormField label="New password" htmlFor="reset-password">
+                    <FormInput
+                        id="reset-password"
+                        type="password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        required
+                        minLength={8}
+                        autoComplete="new-password"
+                    />
+                </FormField>
+                <FormField label="Confirm password" htmlFor="reset-confirm-password">
+                    <FormInput
+                        id="reset-confirm-password"
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        required
+                        minLength={8}
+                        autoComplete="new-password"
+                    />
+                </FormField>
+                {error && <ErrorMessage message={error} />}
+                {message && <SuccessMessage message={message} />}
+                <button
+                    type="submit"
+                    disabled={loading || !params.get("token")}
+                    className="w-full rounded-lg bg-orange-500 py-3 font-semibold text-white disabled:opacity-60"
+                >
+                    {loading ? "Resetting..." : "Reset password"}
+                </button>
+            </form>
+        </AuthLayout>
+    );
+}

@@ -16,15 +16,21 @@ public class AuthService : IAuthService
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly JwtSettings _jwtSettings;
+    private readonly IEmailSender? _emailSender;
+    private readonly EmailSettings _emailSettings;
 
     public AuthService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        IOptions<JwtSettings> jwtOptions)
+        IOptions<JwtSettings> jwtOptions,
+        IEmailSender? emailSender = null,
+        IOptions<EmailSettings>? emailOptions = null)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _jwtSettings = jwtOptions.Value;
+        _emailSender = emailSender;
+        _emailSettings = emailOptions?.Value ?? new EmailSettings();
     }
 
     public async Task<AuthResponseDto> RegisterAsync(
@@ -77,6 +83,8 @@ public class AuthService : IAuthService
                 $"Customer role could not be assigned: {roleErrors}");
         }
 
+        await SendEmailVerificationAsync(user, cancellationToken);
+
         return await GenerateTokenAsync(user, cancellationToken);
     }
 
@@ -91,6 +99,12 @@ public class AuthService : IAuthService
         if (user == null)
         {
             throw new UnauthorizedAccessException("Invalid email or password.");
+        }
+
+        if (!user.EmailConfirmed)
+        {
+            throw new UnauthorizedAccessException(
+                "Please verify your email address before signing in.");
         }
 
         var result = await _signInManager.CheckPasswordSignInAsync(
@@ -122,6 +136,124 @@ public class AuthService : IAuthService
             user.Email ?? string.Empty,
             user.FullName,
             roles.ToArray());
+    }
+
+    public async Task VerifyEmailAsync(
+        VerifyEmailDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (user is null)
+            throw new InvalidOperationException("Email verification failed.");
+
+        var result = await _userManager.ConfirmEmailAsync(user, dto.Token);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!result.Succeeded)
+            throw new InvalidOperationException("Email verification failed.");
+    }
+
+    public async Task ResendEmailVerificationAsync(
+        ResendEmailVerificationDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (user is null || user.EmailConfirmed)
+            return;
+
+        await SendEmailVerificationAsync(user, cancellationToken);
+    }
+
+    public async Task ForgotPasswordAsync(
+        ForgotPasswordDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (user is null || user.Email is null)
+            return;
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        cancellationToken.ThrowIfCancellationRequested();
+        var link = BuildFrontendLink(
+            "/reset-password",
+            ("email", user.Email),
+            ("token", token));
+
+        if (_emailSender is not null)
+        {
+            await _emailSender.SendAsync(
+                user.Email,
+                "Reset your Rezerv password",
+                $"<p>We received a request to reset your Rezerv password.</p>" +
+                $"<p><a href=\"{link}\">Reset password</a></p>" +
+                "<p>If you did not request this, you can ignore this email.</p>",
+                cancellationToken);
+        }
+    }
+
+    public async Task ResetPasswordAsync(
+        ResetPasswordDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (user is null)
+            throw new InvalidOperationException("Password reset failed.");
+
+        var result = await _userManager.ResetPasswordAsync(
+            user,
+            dto.Token,
+            dto.NewPassword);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                string.Join(
+                    ", ",
+                    result.Errors.Select(error => error.Description)));
+        }
+    }
+
+    private async Task SendEmailVerificationAsync(
+        ApplicationUser user,
+        CancellationToken cancellationToken)
+    {
+        if (_emailSender is null ||
+            string.IsNullOrWhiteSpace(user.Email))
+        {
+            return;
+        }
+
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        cancellationToken.ThrowIfCancellationRequested();
+        var link = BuildFrontendLink(
+            "/verify-email",
+            ("email", user.Email),
+            ("token", token));
+
+        await _emailSender.SendAsync(
+            user.Email,
+            "Verify your Rezerv email",
+            $"<p>Welcome to Rezerv, {System.Net.WebUtility.HtmlEncode(user.FullName)}.</p>" +
+            $"<p><a href=\"{link}\">Verify email address</a></p>" +
+            "<p>If you did not create an account, you can ignore this email.</p>",
+            cancellationToken);
+    }
+
+    private string BuildFrontendLink(
+        string path,
+        params (string Key, string Value)[] parameters)
+    {
+        var baseUrl = _emailSettings.FrontendBaseUrl.TrimEnd('/');
+        var query = string.Join(
+            "&",
+            parameters.Select(parameter =>
+                $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}"));
+
+        return $"{baseUrl}{path}?{query}";
     }
 
     private async Task<AuthResponseDto> GenerateTokenAsync(

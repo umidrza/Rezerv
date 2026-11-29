@@ -11,6 +11,7 @@ import { useAuth } from "../hooks/useAuth";
 import { createTestUser } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { renderWithProviders } from "../../../test/test-utils";
+import VerifyEmailPage from "./VerifyEmailPage";
 
 describe("login page", () => {
     it("renders required credentials and prevents submitting an empty form", async () => {
@@ -202,7 +203,7 @@ describe("registration page", () => {
         await user.type(screen.getByLabelText("Confirm password"), "password123");
         await user.click(screen.getByRole("button", { name: "Create account" }));
 
-        expect(await screen.findByRole("heading", { name: "Welcome, New Guest" }))
+        expect(await screen.findByRole("heading", { name: "Verify your email" }))
             .toBeInTheDocument();
         expect(submittedRegistration).toEqual({
             fullName: "New Guest",
@@ -242,6 +243,7 @@ function AuthPagesRoutes() {
         <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/" element={<AuthenticatedHome />} />
             <Route element={<ProtectedRoute allowedRoles={["Customer"]} />}>
                 <Route path="/dashboard" element={<AuthenticatedHome />} />

@@ -69,6 +69,7 @@ builder.Services
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.AllowedForNewUsers = true;
+        options.SignIn.RequireConfirmedEmail = true;
     })
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -79,6 +80,11 @@ builder.Services
     .AddOptions<JwtSettings>()
     .Bind(builder.Configuration.GetSection(JwtSettings.SectionName))
     .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services
+    .AddOptions<EmailSettings>()
+    .Bind(builder.Configuration.GetSection(EmailSettings.SectionName))
     .ValidateOnStart();
 
 builder.Services
@@ -188,6 +194,8 @@ builder.Services.AddScoped<IHotelReviewRepository, HotelReviewRepository>();
 builder.Services.AddScoped<IHotelReviewService, HotelReviewService>();
 builder.Services.AddScoped<IHotelFavoriteRepository, HotelFavoriteRepository>();
 builder.Services.AddScoped<IHotelFavoriteService, HotelFavoriteService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<IBookingNotificationService, BookingNotificationService>();
 
 builder.Services.AddHostedService<BookingCompletionWorker>();
 

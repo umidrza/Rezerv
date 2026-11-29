@@ -19,6 +19,9 @@ import MyFavoritesPage from "./features/hotels/pages/MyFavoritesPage";
 
 import NotFoundPage from "./pages/NotFoundPage";
 import DashboardPage from "./pages/DashboardPage";
+import ForgotPasswordPage from "./features/auth/pages/ForgotPasswordPage";
+import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
+import VerifyEmailPage from "./features/auth/pages/VerifyEmailPage";
 
 export default function App() {
   return (
@@ -32,6 +35,9 @@ export default function App() {
               <Route path="/hotels" element={<HotelsPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="/hotels/:id" element={<HotelDetailsPage />} />
 
               {/* Authenticated users */}

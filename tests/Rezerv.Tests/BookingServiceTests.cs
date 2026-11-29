@@ -32,6 +32,44 @@ public sealed class BookingServiceTests
     }
 
     [Fact]
+    public async Task CancelBookingAsync_SendsCancelledStatusNotification()
+    {
+        var repository = new Mock<IBookingRepository>();
+        var notifications = new Mock<IBookingNotificationService>();
+        var booking = CreateBooking(BookingStatus.Submitted);
+        booking.Hotel = new Hotel
+        {
+            Id = booking.HotelId,
+            Name = "Harbor Hotel",
+            Address = "1 Bay Road",
+            City = "Port",
+            Country = "Example"
+        };
+        repository.Setup(x => x.GetByIdAsync(
+                booking.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(booking);
+        repository.Setup(x => x.UpdateAsync(
+                booking,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var service = new BookingService(
+            repository.Object,
+            new Mock<IRoomRepository>().Object,
+            new Mock<IHotelManagerRepository>().Object,
+            notifications.Object);
+
+        await service.CancelBookingAsync(booking.Id, booking.UserId);
+
+        notifications.Verify(x => x.SendStatusChangedAsync(
+            booking.UserId,
+            booking.Id,
+            "Harbor Hotel",
+            BookingStatus.Cancelled,
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task CompleteExpiredApprovedBookingsAsync_DelegatesToRepository()
     {
         var (service, repository) = CreateService();

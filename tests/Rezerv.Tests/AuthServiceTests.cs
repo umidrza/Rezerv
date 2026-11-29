@@ -9,6 +9,7 @@ using Rezerv.Application.DTOs.Auth;
 using Rezerv.Infrastructure.Identity;
 using Rezerv.Infrastructure.Services;
 using Rezerv.Infrastructure.Settings;
+using Rezerv.Application.Interfaces;
 
 namespace Rezerv.Tests;
 
@@ -101,6 +102,79 @@ public sealed class AuthServiceTests
         userManager.Verify(x => x.AddToRoleAsync(
             It.IsAny<ApplicationUser>(),
             It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task VerifyEmailAsync_ConfirmsUserWithIdentityToken()
+    {
+        var (service, userManager, _) = CreateService();
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            Email = "guest@example.com",
+            FullName = "Guest User"
+        };
+        userManager.Setup(x => x.FindByEmailAsync(user.Email))
+            .ReturnsAsync(user);
+        userManager.Setup(x => x.ConfirmEmailAsync(user, "verification-token"))
+            .ReturnsAsync(IdentityResult.Success);
+
+        await service.VerifyEmailAsync(new VerifyEmailDto
+        {
+            Email = user.Email,
+            Token = "verification-token"
+        });
+
+        userManager.Verify(x => x.ConfirmEmailAsync(
+            user,
+            "verification-token"), Times.Once);
+    }
+
+    [Fact]
+    public async Task ResetPasswordAsync_UsesIdentityPasswordReset()
+    {
+        var (service, userManager, _) = CreateService();
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            Email = "guest@example.com",
+            FullName = "Guest User"
+        };
+        userManager.Setup(x => x.FindByEmailAsync(user.Email))
+            .ReturnsAsync(user);
+        userManager.Setup(x => x.ResetPasswordAsync(
+                user,
+                "reset-token",
+                "NewSecurePassword123!"))
+            .ReturnsAsync(IdentityResult.Success);
+
+        await service.ResetPasswordAsync(new ResetPasswordDto
+        {
+            Email = user.Email,
+            Token = "reset-token",
+            NewPassword = "NewSecurePassword123!"
+        });
+
+        userManager.Verify(x => x.ResetPasswordAsync(
+            user,
+            "reset-token",
+            "NewSecurePassword123!"), Times.Once);
+    }
+
+    [Fact]
+    public async Task ForgotPasswordAsync_DoesNotRevealUnknownAccount()
+    {
+        var (service, userManager, _) = CreateService();
+        userManager.Setup(x => x.FindByEmailAsync("missing@example.com"))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        await service.ForgotPasswordAsync(new ForgotPasswordDto
+        {
+            Email = "missing@example.com"
+        });
+
+        userManager.Verify(x => x.GeneratePasswordResetTokenAsync(
+            It.IsAny<ApplicationUser>()), Times.Never);
     }
 
     [Fact]
@@ -243,7 +317,8 @@ public sealed class AuthServiceTests
             Id = Guid.NewGuid(),
             Email = "guest@example.com",
             UserName = "guest@example.com",
-            FullName = "Guest User"
+            FullName = "Guest User",
+            EmailConfirmed = true
         };
         userManager.Setup(x => x.FindByEmailAsync(user.Email))
             .ReturnsAsync(user);
@@ -275,6 +350,35 @@ public sealed class AuthServiceTests
     }
 
     [Fact]
+    public async Task LoginAsync_RejectsUnverifiedEmail()
+    {
+        var (service, userManager, signInManager) = CreateService();
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            Email = "guest@example.com",
+            UserName = "guest@example.com",
+            FullName = "Guest User",
+            EmailConfirmed = false
+        };
+        userManager.Setup(x => x.FindByEmailAsync(user.Email))
+            .ReturnsAsync(user);
+
+        var action = () => service.LoginAsync(new LoginDto
+        {
+            Email = user.Email,
+            Password = "correct-password"
+        });
+
+        await action.Should().ThrowAsync<UnauthorizedAccessException>()
+            .WithMessage("*verify*");
+        signInManager.Verify(x => x.CheckPasswordSignInAsync(
+            It.IsAny<ApplicationUser>(),
+            It.IsAny<string>(),
+            It.IsAny<bool>()), Times.Never);
+    }
+
+    [Fact]
     public async Task LoginAsync_RejectsIncorrectPassword()
     {
         var (service, userManager, signInManager) = CreateService();
@@ -282,7 +386,8 @@ public sealed class AuthServiceTests
         {
             Id = Guid.NewGuid(),
             Email = "guest@example.com",
-            UserName = "guest@example.com"
+            UserName = "guest@example.com",
+            EmailConfirmed = true
         };
         userManager.Setup(x => x.FindByEmailAsync(user.Email))
             .ReturnsAsync(user);
@@ -310,7 +415,8 @@ public sealed class AuthServiceTests
         {
             Id = Guid.NewGuid(),
             Email = "guest@example.com",
-            UserName = "guest@example.com"
+            UserName = "guest@example.com",
+            EmailConfirmed = true
         };
         userManager.Setup(x => x.FindByEmailAsync(user.Email))
             .ReturnsAsync(user);
