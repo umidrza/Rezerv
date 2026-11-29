@@ -35,3 +35,12 @@ Thumbs.db
 
 # Configuration files
 **/appsettings.Development.json
+
+# Frontend test coverage reports
+src/frontend/coverage/
+
+# Runtime hotel uploads
+src/Rezerv.API/wwwroot/uploads/
+
+# Build check
+.build-check/
