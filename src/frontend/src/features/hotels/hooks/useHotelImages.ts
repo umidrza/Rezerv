@@ -28,7 +28,6 @@ export function useHotelImages(
         load: loadImages,
     } = useAsyncData({
         fetchData: fetchImages,
-        dependencies: [fetchImages],
         fallbackError: "Failed to load hotel images.",
         initialData: [] as HotelImage[],
         enabled: Boolean(hotelId),

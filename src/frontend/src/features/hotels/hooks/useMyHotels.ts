@@ -36,7 +36,6 @@ export function useMyHotels(): UseMyHotelsResult {
         setError,
     } = useAsyncData({
         fetchData: fetchHotels,
-        dependencies: [fetchHotels],
         fallbackError: "Failed to load hotels.",
         initialData: [] as Hotel[],
     });

@@ -150,6 +150,10 @@ public class HotelService : IHotelService
             dto.CheckOut = DateTime.SpecifyKind(dto.CheckOut!.Value, DateTimeKind.Utc);
         }
 
+        // Paginated items and total count use the same hotel predicate.
+        // Ratings are fetched separately only for the returned page.
+        // Database query-plan review should precede any denormalization or
+        // extra indexes for hotel, review, room, booking, and status fields.
         var hotels = await _hotelRepository.SearchAsync(dto, cancellationToken);
         var totalCount = await _hotelRepository.CountSearchResultsAsync(
             dto,

@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
 interface UseAsyncDataOptions<T> {
-    fetchData: () => Promise<T>;
-    dependencies: unknown[];
+    fetchData: (signal: AbortSignal) => Promise<T>;
     fallbackError: string;
     initialData: T;
     enabled?: boolean;
@@ -11,7 +10,6 @@ interface UseAsyncDataOptions<T> {
 
 export function useAsyncData<T>({
     fetchData,
-    dependencies,
     fallbackError,
     initialData,
     enabled = true,
@@ -19,43 +17,78 @@ export function useAsyncData<T>({
     const [data, setData] = useState<T>(initialData);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const activeControllerRef = useRef<AbortController | null>(null);
+    const generationRef = useRef(0);
 
-    const runLoad = useCallback(async (isActive: () => boolean) => {
+    const runLoad = useCallback(async (
+        controller: AbortController,
+        generation: number,
+    ) => {
         try {
             setLoading(true);
             setError("");
 
-            const result = await fetchData();
+            const result = await fetchData(controller.signal);
 
-            if (isActive()) setData(result);
+            if (
+                !controller.signal.aborted &&
+                generation === generationRef.current
+            ) {
+                setData(result);
+            }
         } catch (err) {
-            if (isActive()) setError(getErrorMessage(err, fallbackError));
+            if (
+                !controller.signal.aborted &&
+                generation === generationRef.current
+            ) {
+                setError(getErrorMessage(err, fallbackError));
+            }
         } finally {
-            if (isActive()) setLoading(false);
+            if (
+                !controller.signal.aborted &&
+                generation === generationRef.current
+            ) {
+                setLoading(false);
+            }
         }
     }, [fetchData, fallbackError]);
 
-    const load = useCallback(() => runLoad(() => true), [runLoad]);
+    const load = useCallback(() => {
+        activeControllerRef.current?.abort();
+
+        const controller = new AbortController();
+        const generation = ++generationRef.current;
+        activeControllerRef.current = controller;
+
+        return runLoad(controller, generation).finally(() => {
+            if (activeControllerRef.current === controller) {
+                activeControllerRef.current = null;
+            }
+        });
+    }, [runLoad]);
 
     useEffect(() => {
-        let isActive = true;
-
         if (!enabled) {
-            return () => {
-                isActive = false;
-            };
+            activeControllerRef.current?.abort();
+            setLoading(false);
+            setError("");
+            return;
         }
 
-        void Promise.resolve().then(() => {
-            if (isActive) return runLoad(() => isActive);
-        });
+        activeControllerRef.current?.abort();
+        const controller = new AbortController();
+        const generation = ++generationRef.current;
+        activeControllerRef.current = controller;
+        void runLoad(controller, generation);
 
         return () => {
-            isActive = false;
+            controller.abort();
+            generationRef.current += 1;
+            if (activeControllerRef.current === controller) {
+                activeControllerRef.current = null;
+            }
         };
-        // Dependencies are supplied by the caller.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, dependencies);
+    }, [enabled, runLoad]);
 
     return { data, setData, loading: enabled && loading, error, setError, load };
 }

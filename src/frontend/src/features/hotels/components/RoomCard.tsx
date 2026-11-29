@@ -21,7 +21,6 @@ export default function RoomCard({
     }, [roomTypeId]);
     const { data: rooms, loading, error } = useAsyncData({
         fetchData: fetchRooms,
-        dependencies: [fetchRooms],
         fallbackError: "Failed to load rooms.",
         initialData: [] as Room[],
     });

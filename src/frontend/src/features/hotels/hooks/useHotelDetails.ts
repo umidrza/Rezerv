@@ -26,7 +26,6 @@ export function useHotelDetails(id: string | undefined) {
 
   const { data, loading, error } = useAsyncData({
     fetchData: fetchHotelDetails,
-    dependencies: [fetchHotelDetails],
     fallbackError: "Failed to load hotel details.",
     initialData: {
       hotel: null as Hotel | null,

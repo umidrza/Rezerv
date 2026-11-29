@@ -29,7 +29,6 @@ export function useRoomManagement(roomTypeId: string) {
         load: loadRooms,
     } = useAsyncData({
         fetchData: fetchRooms,
-        dependencies: [fetchRooms],
         fallbackError: "Failed to load rooms.",
         initialData: [] as Room[],
     });

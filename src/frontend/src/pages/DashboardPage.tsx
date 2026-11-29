@@ -41,7 +41,6 @@ export default function DashboardPage() {
         error,
     } = useAsyncData<Dashboard | null>({
         fetchData: fetchDashboard,
-        dependencies: [fetchDashboard],
         fallbackError: "Failed to load dashboard.",
         initialData: null,
     });

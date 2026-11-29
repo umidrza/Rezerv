@@ -70,12 +70,19 @@ public class HotelRepository : IHotelRepository
 
         if (!string.IsNullOrWhiteSpace(dto.City))
         {
+            // Translation depends on the PostgreSQL/database collation.
+            // Normalize city input and add a CITEXT/generated normalized
+            // column plus an index only if case-insensitive search plans
+            // show a real need as catalog size grows.
             query = query.Where(h =>
                 h.City.ToLower() == dto.City.ToLower());
         }
 
         if (!string.IsNullOrWhiteSpace(dto.Country))
         {
+            // Keep this filter aligned with city normalization if/when
+            // indexes are added; the current approach avoids a premature
+            // schema migration and serves small-to-medium catalogs.
             query = query.Where(h =>
                 h.Country.ToLower() == dto.Country.ToLower());
         }

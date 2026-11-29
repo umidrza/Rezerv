@@ -21,7 +21,6 @@ export default function MyFavoritesPage() {
     setError,
   } = useAsyncData({
     fetchData: getMyFavorites,
-    dependencies: [],
     fallbackError: "Failed to load favorites.",
     initialData: [] as Hotel[],
   });

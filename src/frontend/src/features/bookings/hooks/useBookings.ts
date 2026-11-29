@@ -18,7 +18,6 @@ export function useBookings({
     load: loadBookings,
   } = useAsyncData({
     fetchData: fetchBookings,
-    dependencies: [fetchBookings],
     fallbackError,
     initialData: [] as Booking[],
   });
