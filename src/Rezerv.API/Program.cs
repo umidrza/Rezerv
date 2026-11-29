@@ -20,6 +20,7 @@ using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Rezerv.API.Health;
 using Rezerv.API.BackgroundServices;
+using Rezerv.API.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +58,11 @@ foreach (var origin in allowedOrigins)
             $"Cors:AllowedOrigins contains an invalid origin: '{origin}'.");
     }
 }
+
+builder.Services.Configure<OriginProtectionOptions>(options =>
+{
+    options.AllowedOrigins = allowedOrigins;
+});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(
@@ -214,7 +220,7 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
 app.UseRateLimiter();
-app.UseMiddleware<OriginProtectionMiddleware>(allowedOrigins);
+app.UseMiddleware<OriginProtectionMiddleware>();
 
 app.UseStaticFiles();
 

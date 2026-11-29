@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Rezerv.API.Settings;
+using Microsoft.Extensions.Options;
 
 namespace Rezerv.API.Middleware;
 
@@ -8,11 +10,12 @@ public sealed class OriginProtectionMiddleware
     private readonly Uri[] _allowedOrigins;
 
     public OriginProtectionMiddleware(
-        RequestDelegate next,
-        IEnumerable<string> allowedOrigins)
+       RequestDelegate next,
+       IOptions<OriginProtectionOptions> options)
     {
         _next = next;
-        _allowedOrigins = allowedOrigins
+
+        _allowedOrigins = options.Value.AllowedOrigins
             .Select(origin => new Uri(origin, UriKind.Absolute))
             .ToArray();
     }

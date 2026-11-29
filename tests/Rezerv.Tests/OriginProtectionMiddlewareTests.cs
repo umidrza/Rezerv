@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Rezerv.API.Middleware;
+using Microsoft.Extensions.Options;
+using Rezerv.API.Settings;
 
 namespace Rezerv.Tests;
 
@@ -24,7 +26,10 @@ public sealed class OriginProtectionMiddlewareTests
                 nextCalled = true;
                 return Task.CompletedTask;
             },
-            ["https://app.example.com"]);
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
 
         await middleware.InvokeAsync(context);
 
@@ -46,7 +51,10 @@ public sealed class OriginProtectionMiddlewareTests
                 nextCalled = true;
                 return Task.CompletedTask;
             },
-            ["https://app.example.com"]);
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
 
         await middleware.InvokeAsync(context);
 
@@ -68,7 +76,10 @@ public sealed class OriginProtectionMiddlewareTests
                 nextCalled = true;
                 return Task.CompletedTask;
             },
-            ["https://app.example.com", "https://admin.example.com"]);
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com", "https://admin.example.com"]
+            }));
 
         await middleware.InvokeAsync(context);
 
@@ -91,7 +102,10 @@ public sealed class OriginProtectionMiddlewareTests
                 nextCalled = true;
                 return Task.CompletedTask;
             },
-            ["https://app.example.com"]);
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
 
         await middleware.InvokeAsync(context);
 
@@ -114,7 +128,10 @@ public sealed class OriginProtectionMiddlewareTests
                 nextCalled = true;
                 return Task.CompletedTask;
             },
-            ["https://app.example.com"]);
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
 
         await middleware.InvokeAsync(context);
 
@@ -136,7 +153,10 @@ public sealed class OriginProtectionMiddlewareTests
                 nextCalled = true;
                 return Task.CompletedTask;
             },
-            ["https://app.example.com"]);
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
 
         await middleware.InvokeAsync(context);
 
@@ -158,7 +178,10 @@ public sealed class OriginProtectionMiddlewareTests
                 nextCalled = true;
                 return Task.CompletedTask;
             },
-            ["https://app.example.com"]);
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
 
         await middleware.InvokeAsync(context);
 
