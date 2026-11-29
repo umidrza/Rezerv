@@ -156,6 +156,22 @@ export default function HotelsPage() {
           Discover hotels
         </h2>
 
+        <p
+          className="sr-only"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {search.loading
+            ? "Searching hotels."
+            : search.error
+              ? "Hotel search failed."
+              : `${search.totalCount} ${search.totalCount === 1 ? "hotel" : "hotels"} found.${
+                  search.totalPages > 0
+                    ? ` Page ${search.page} of ${search.totalPages}.`
+                    : ""
+                }`}
+        </p>
+
         {(search.error || favoriteError) && (
           <ErrorMessage
             message={search.error || favoriteError}
@@ -191,7 +207,11 @@ export default function HotelsPage() {
               Previous
             </button>
 
-            <span className="text-slate-600">
+            <span
+              className="text-slate-600"
+              aria-live="polite"
+              aria-atomic="true"
+            >
               Page {search.page} of {search.totalPages}
             </span>
 

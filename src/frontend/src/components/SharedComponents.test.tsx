@@ -7,6 +7,9 @@ import LoadingState from "./LoadingState";
 import BookingActions from "../features/bookings/components/BookingActions";
 import BookingPriceSummary from "../features/bookings/components/BookingPriceSummary";
 import BookingStatusBadge from "../features/bookings/components/BookingStatusBadge";
+import FormField from "./FormField";
+import ModalShell from "./ModalShell";
+import { useState } from "react";
 
 describe("shared components", () => {
     it("renders no error alert for an empty message", () => {
@@ -83,10 +86,73 @@ describe("shared components", () => {
                 value=""
                 onChange={vi.fn()}
                 placeholder="Choose check-in"
+                id="check-in"
+                ariaLabelledBy="check-in-label"
             />
         );
         expect(screen.getByRole("button", { name: "Choose check-in" }))
             .toBeInTheDocument();
+    });
+
+    it("associates a date picker trigger with a visible field label", () => {
+        render(
+            <FormField
+                label="Check-in"
+                htmlFor="check-in"
+            >
+                <DatePicker
+                    id="check-in"
+                    ariaLabelledBy="check-in-label"
+                    value=""
+                    onChange={vi.fn()}
+                    placeholder="Select check-in"
+                />
+            </FormField>
+        );
+
+        expect(document.querySelector("label")?.getAttribute("for"))
+            .toBe("check-in");
+        expect(screen.getByRole("button", { name: "Select check-in" }))
+            .toHaveAttribute("aria-describedby", "check-in-label");
+    });
+
+    it("restores focus to the trigger after a modal closes", async () => {
+        const user = userEvent.setup();
+
+        function ModalExample() {
+            const [open, setOpen] = useState(false);
+
+            return (
+                <>
+                    <button type="button" onClick={() => setOpen(true)}>
+                        Open dialog
+                    </button>
+                    {open && (
+                        <ModalShell
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="modal-title"
+                        >
+                            <div>
+                                <h2 id="modal-title">Example dialog</h2>
+                                <button type="button" onClick={() => setOpen(false)}>
+                                    Close
+                                </button>
+                            </div>
+                        </ModalShell>
+                    )}
+                </>
+            );
+        }
+
+        render(<ModalExample />);
+        const trigger = screen.getByRole("button", { name: "Open dialog" });
+        await user.click(trigger);
+        expect(screen.getByRole("dialog", { name: "Example dialog" }))
+            .toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Close" }));
+        expect(trigger).toHaveFocus();
     });
 
     it("selects an available date and emits a date-only value", async () => {

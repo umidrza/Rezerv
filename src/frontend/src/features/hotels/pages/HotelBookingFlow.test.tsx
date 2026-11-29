@@ -64,6 +64,14 @@ describe("hotel booking flow", () => {
             name: "Confirm your booking",
         })).toBeInTheDocument();
 
+        await user.click(screen.getByRole("button", { name: "Go back" }));
+        expect(screen.getByRole("button", { name: "Request booking" }))
+            .toHaveFocus();
+        await user.click(screen.getByRole("button", { name: "Request booking" }));
+        expect(await screen.findByRole("dialog", {
+            name: "Confirm your booking",
+        })).toBeInTheDocument();
+
         await user.click(screen.getByRole("button", { name: "Confirm booking" }));
 
         expect(await screen.findByText("My bookings page"))

@@ -53,9 +53,12 @@ export default function BookingPanel({
             <div className="mt-5 space-y-4">
                 <FormField
                     label="Check-in"
+                    htmlFor="booking-check-in"
                     labelClassName="mb-2 block text-sm font-medium text-slate-700"
                 >
                     <DatePicker
+                        id="booking-check-in"
+                        ariaLabelledBy="booking-check-in-label"
                         value={checkIn}
                         onChange={handleCheckInChange}
                         placeholder="Select check-in date"
@@ -64,9 +67,12 @@ export default function BookingPanel({
 
                 <FormField
                     label="Check-out"
+                    htmlFor="booking-check-out"
                     labelClassName="mb-2 block text-sm font-medium text-slate-700"
                 >
                     <DatePicker
+                        id="booking-check-out"
+                        ariaLabelledBy="booking-check-out-label"
                         value={checkOut}
                         onChange={setCheckOut}
                         placeholder="Select check-in date"

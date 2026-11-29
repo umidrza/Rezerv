@@ -110,6 +110,7 @@ describe("useHotelSearch", () => {
 
         expect(result.current.page).toBe(2);
         expect(result.current.totalPages).toBe(1);
+        expect(result.current.totalCount).toBe(1);
         expect(result.current.hotels.map((hotel) => hotel.id)).toEqual([
             "filtered",
         ]);

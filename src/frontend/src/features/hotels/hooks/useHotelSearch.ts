@@ -17,6 +17,7 @@ export function useHotelSearch() {
     const [hotels, setHotels] = useState<Hotel[]>([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
+    const [totalCount, setTotalCount] = useState(0);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -116,6 +117,7 @@ export function useHotelSearch() {
             if (controller.signal.aborted || requestId !== requestIdRef.current) return;
             setHotels(result.items);
             setTotalPages(result.totalPages);
+            setTotalCount(result.totalCount);
             setPage(pageNumber);
         } catch (err) {
             if (
@@ -131,6 +133,7 @@ export function useHotelSearch() {
             );
             setHotels([]);
             setTotalPages(0);
+            setTotalCount(0);
         } finally {
             signal?.removeEventListener("abort", abortFromCaller);
             if (activeControllerRef.current === controller) {
@@ -163,6 +166,7 @@ export function useHotelSearch() {
         hotels,
         page,
         totalPages,
+        totalCount,
         loading,
         error,
         loadHotels,

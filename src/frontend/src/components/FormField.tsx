@@ -17,7 +17,11 @@ export default function FormField({
 }: FormFieldProps) {
     return (
         <div className={className}>
-            <label htmlFor={htmlFor} className={labelClassName}>
+            <label
+                id={htmlFor ? `${htmlFor}-label` : undefined}
+                htmlFor={htmlFor}
+                className={labelClassName}
+            >
                 {label}
             </label>
             {children}

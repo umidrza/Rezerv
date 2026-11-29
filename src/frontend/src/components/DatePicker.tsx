@@ -16,6 +16,8 @@ interface DatePickerProps {
     onChange: (value: string) => void;
     placeholder: string;
     minDate?: Date;
+    id?: string;
+    ariaLabelledBy?: string;
 }
 
 export default function DatePicker({
@@ -23,6 +25,8 @@ export default function DatePicker({
     onChange,
     placeholder,
     minDate,
+    id,
+    ariaLabelledBy,
 }: DatePickerProps) {
     const [open, setOpen] = useState(false);
 
@@ -43,6 +47,14 @@ export default function DatePicker({
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <Button
+                    id={id}
+                    aria-label={
+                        selectedDate
+                            ? format(selectedDate, "dd MMM yyyy")
+                            : placeholder
+                    }
+                    aria-describedby={ariaLabelledBy}
+                    aria-haspopup="dialog"
                     variant="outline"
                     className="h-12 w-full justify-start rounded-lg border border-slate-300 bg-white px-3 text-left font-normal text-slate-700 shadow-none hover:bg-white focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-100"
                 >

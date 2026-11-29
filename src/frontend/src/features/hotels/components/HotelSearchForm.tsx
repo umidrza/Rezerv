@@ -89,16 +89,26 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField label="Check-in">
+      <FormField
+        label="Check-in"
+        htmlFor="hotel-search-check-in"
+      >
         <DatePicker
+          id="hotel-search-check-in"
+          ariaLabelledBy="hotel-search-check-in-label"
           value={checkIn}
           onChange={handleCheckInChange}
           placeholder="Select check-in"
         />
       </FormField>
 
-      <FormField label="Check-out">
+      <FormField
+        label="Check-out"
+        htmlFor="hotel-search-check-out"
+      >
         <DatePicker
+          id="hotel-search-check-out"
+          ariaLabelledBy="hotel-search-check-out-label"
           value={checkOut}
           onChange={setCheckOut}
           placeholder="Select check-out"
