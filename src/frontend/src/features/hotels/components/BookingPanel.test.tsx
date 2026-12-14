@@ -12,9 +12,12 @@ describe("BookingPanel", () => {
 
         expect(screen.getByRole("heading", { name: "Request a booking" }))
             .toBeInTheDocument();
-        expect(screen.getAllByRole("button", {
+        expect(screen.getByRole("button", {
             name: "Select check-in date",
-        })).toHaveLength(2);
+        })).toBeInTheDocument();
+        expect(screen.getByRole("button", {
+            name: "Select check-out date",
+        })).toBeInTheDocument();
         expect(screen.getByRole("spinbutton")).toHaveValue(1);
         expect(screen.getByRole("button", { name: "Check availability" }))
             .toBeEnabled();
@@ -29,8 +32,8 @@ describe("BookingPanel", () => {
 
         render(<BookingPanelHarness />);
 
-        await selectDate(user, 0, checkIn);
-        await selectDate(user, 0, checkOut);
+        await selectDate(user, "Select check-in date", checkIn);
+        await selectDate(user, "Select check-out date", checkOut);
 
         expect(screen.getByLabelText("Selected dates"))
             .toHaveTextContent(
@@ -68,7 +71,7 @@ describe("BookingPanel", () => {
         expect(screen.getByLabelText("Selected dates"))
             .toHaveTextContent(`${format(laterCheckIn, "yyyy-MM-dd")} /`);
         expect(screen.getByRole("button", {
-            name: "Select check-in date",
+            name: "Select check-out date",
         })).toBeInTheDocument();
     });
 
@@ -147,12 +150,10 @@ describe("BookingPanel", () => {
 
 async function selectDate(
     user: ReturnType<typeof userEvent.setup>,
-    triggerIndex: number,
+    triggerName: string,
     date: Date
 ) {
-    await user.click(screen.getAllByRole("button", {
-        name: "Select check-in date",
-    })[triggerIndex]);
+    await user.click(screen.getByRole("button", { name: triggerName }));
     await user.click(getCalendarDayButton(date));
 }
 

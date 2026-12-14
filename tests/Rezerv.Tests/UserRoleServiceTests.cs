@@ -30,6 +30,31 @@ public sealed class UserRoleServiceTests
     }
 
     [Fact]
+    public async Task AssignRoleAsync_RemovesCustomerRoleWhenPromotingToHotelManager()
+    {
+        var userManager = IdentityTestDoubles.CreateUserManager();
+        var userId = Guid.NewGuid();
+        var user = new ApplicationUser { Id = userId };
+        userManager.Setup(x => x.FindByIdAsync(userId.ToString()))
+            .ReturnsAsync(user);
+        userManager.Setup(x => x.IsInRoleAsync(user, "HotelManager"))
+            .ReturnsAsync(false);
+        userManager.Setup(x => x.AddToRoleAsync(user, "HotelManager"))
+            .ReturnsAsync(IdentityResult.Success);
+        userManager.Setup(x => x.IsInRoleAsync(user, "Customer"))
+            .ReturnsAsync(true);
+        userManager.Setup(x => x.RemoveFromRoleAsync(user, "Customer"))
+            .ReturnsAsync(IdentityResult.Success);
+        var service = new UserRoleService(userManager.Object);
+
+        await service.AssignRoleAsync(userId, "HotelManager");
+
+        userManager.Verify(x => x.RemoveFromRoleAsync(
+            user,
+            "Customer"), Times.Once);
+    }
+
+    [Fact]
     public async Task AssignRoleAsync_DoesNotAddRoleWhenUserAlreadyHasIt()
     {
         var userManager = IdentityTestDoubles.CreateUserManager();

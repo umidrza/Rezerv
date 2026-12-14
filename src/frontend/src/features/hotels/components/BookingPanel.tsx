@@ -75,7 +75,7 @@ export default function BookingPanel({
                         ariaLabelledBy="booking-check-out-label"
                         value={checkOut}
                         onChange={setCheckOut}
-                        placeholder="Select check-in date"
+                        placeholder="Select check-out date"
                         minDate={
                             checkIn
                                 ? new Date(`${checkIn}T00:00:00`)

@@ -232,7 +232,7 @@ describe("HotelBookingsPage", () => {
         expect(screen.getAllByText("City Hotel")).toHaveLength(2);
         expect(screen.getByText("Submitted")).toBeInTheDocument();
         expect(screen.getByText("Approved")).toBeInTheDocument();
-        expect(screen.getAllByRole("button", { name: "Approve" }))
+        expect(screen.getAllByRole("button", { name: "Accept" }))
             .toHaveLength(1);
         expect(screen.getAllByRole("button", { name: "Reject" }))
             .toHaveLength(1);
@@ -254,11 +254,11 @@ describe("HotelBookingsPage", () => {
         const user = userEvent.setup();
 
         renderHotelBookings();
-        await user.click(await screen.findByRole("button", { name: "Approve" }));
+        await user.click(await screen.findByRole("button", { name: "Accept" }));
 
         expect(approvalUrl).toContain("/bookings/pending/approve");
         expect(await screen.findByText("Approved")).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Approve" }))
+        expect(screen.queryByRole("button", { name: "Accept" }))
             .not.toBeInTheDocument();
     });
 
@@ -278,6 +278,7 @@ describe("HotelBookingsPage", () => {
         const user = userEvent.setup();
 
         renderHotelBookings();
+        vi.spyOn(window, "confirm").mockReturnValue(true);
         await user.click(await screen.findByRole("button", { name: "Reject" }));
 
         expect(rejectionUrl).toContain("/bookings/pending/reject");

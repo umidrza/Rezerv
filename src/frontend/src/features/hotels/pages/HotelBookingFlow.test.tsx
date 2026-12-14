@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { addDays, format, startOfDay } from "date-fns";
 import { Route, Routes } from "react-router";
@@ -38,6 +38,7 @@ describe("hotel booking flow", () => {
     it("selects a room and dates, checks availability, and submits a booking", async () => {
         configureHotelApi();
         let submittedBooking: Record<string, unknown> | undefined;
+        let checkoutRequested = false;
         server.use(
             http.get(`${API_BASE_URL}/bookings/check-availability`, () =>
                 HttpResponse.json({ isAvailable: true })
@@ -49,6 +50,13 @@ describe("hotel booking flow", () => {
                     hotelId: hotel.id,
                     roomId: room.id,
                 }));
+            }),
+            http.post(`${API_BASE_URL}/payments/bookings/new-booking/checkout`, () => {
+                checkoutRequested = true;
+                return HttpResponse.json({
+                    checkoutUrl: "https://checkout.example.com/session",
+                    paymentIntentId: "pi_test",
+                });
             })
         );
         const user = userEvent.setup();
@@ -74,8 +82,7 @@ describe("hotel booking flow", () => {
 
         await user.click(screen.getByRole("button", { name: "Confirm booking" }));
 
-        expect(await screen.findByText("My bookings page"))
-            .toBeInTheDocument();
+        await waitFor(() => expect(checkoutRequested).toBe(true));
         expect(submittedBooking).toMatchObject({
             hotelId: hotel.id,
             roomId: room.id,
@@ -211,7 +218,7 @@ async function selectRoomDatesAndAvailability(user: ReturnType<typeof userEvent.
     })[0]);
     await user.click(getCalendarDayButton(checkIn));
     await user.click(screen.getByRole("button", {
-        name: "Select check-in date",
+        name: "Select check-out date",
     }));
     await user.click(getCalendarDayButton(checkOut));
 

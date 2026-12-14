@@ -24,44 +24,9 @@ using Rezerv.API.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var allowedOrigins = builder.Configuration
-    .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>()?
-    .Select(origin => origin?.Trim() ?? string.Empty)
-    .ToArray() ?? [];
-
-if (allowedOrigins.Length == 0 ||
-    allowedOrigins.Any(string.IsNullOrWhiteSpace))
-{
-    throw new InvalidOperationException(
-        "Cors:AllowedOrigins must contain at least one non-empty origin.");
-}
-
-if (allowedOrigins.Contains("*", StringComparer.Ordinal))
-{
-    throw new InvalidOperationException(
-        "Cors:AllowedOrigins cannot contain '*' when credentialed cookie authentication is enabled.");
-}
-
-foreach (var origin in allowedOrigins)
-{
-    if (!Uri.TryCreate(origin, UriKind.Absolute, out var parsedOrigin) ||
-        parsedOrigin is null ||
-        (parsedOrigin.Scheme != Uri.UriSchemeHttp &&
-         parsedOrigin.Scheme != Uri.UriSchemeHttps) ||
-        parsedOrigin.AbsolutePath != "/" ||
-        !string.IsNullOrEmpty(parsedOrigin.Query) ||
-        !string.IsNullOrEmpty(parsedOrigin.Fragment) ||
-        !string.IsNullOrEmpty(parsedOrigin.UserInfo))
-    {
-        throw new InvalidOperationException(
-            $"Cors:AllowedOrigins contains an invalid origin: '{origin}'.");
-    }
-}
-
 builder.Services.Configure<OriginProtectionOptions>(options =>
 {
-    options.AllowedOrigins = allowedOrigins;
+    options.AllowedOrigins = GetAllowedOrigins(builder.Configuration);
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -170,17 +135,7 @@ builder.Services.AddHealthChecks()
         "postgresql",
         tags: ["ready"]);
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("Frontend", policy =>
-    {
-        policy
-            .WithOrigins(allowedOrigins)
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
-    });
-});
+builder.Services.AddCors();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
@@ -213,12 +168,20 @@ builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddHostedService<BookingCompletionWorker>();
 
 var app = builder.Build();
+var allowedOrigins = GetAllowedOrigins(app.Configuration);
 
 _ = app.Services.GetRequiredService<IOptions<JwtSettings>>().Value;
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
-app.UseCors("Frontend");
+app.UseCors(policy =>
+{
+    policy
+        .WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
+});
 app.UseRateLimiter();
 app.UseMiddleware<OriginProtectionMiddleware>();
 
@@ -271,17 +234,56 @@ using (var scope = app.Services.CreateScope())
         userManager,
         app.Configuration);
 
-    // Sample data is seeded only in Development
-    // if (app.Environment.IsDevelopment())
-    // {
+    if (app.Environment.IsDevelopment())
+    {
         await DevelopmentDataSeeder.SeedAsync(
             dbContext,
             userManager,
             app.Configuration);
-    // }
+    }
 }
 
 
 app.Run();
+
+static string[] GetAllowedOrigins(IConfiguration configuration)
+{
+    var allowedOrigins = configuration
+        .GetSection("Cors:AllowedOrigins")
+        .Get<string[]>()?
+        .Select(origin => origin?.Trim() ?? string.Empty)
+        .ToArray() ?? [];
+
+    if (allowedOrigins.Length == 0 ||
+        allowedOrigins.Any(string.IsNullOrWhiteSpace))
+    {
+        throw new InvalidOperationException(
+            "Cors:AllowedOrigins must contain at least one non-empty origin.");
+    }
+
+    if (allowedOrigins.Contains("*", StringComparer.Ordinal))
+    {
+        throw new InvalidOperationException(
+            "Cors:AllowedOrigins cannot contain '*' when credentialed cookie authentication is enabled.");
+    }
+
+    foreach (var origin in allowedOrigins)
+    {
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var parsedOrigin) ||
+            parsedOrigin is null ||
+            (parsedOrigin.Scheme != Uri.UriSchemeHttp &&
+             parsedOrigin.Scheme != Uri.UriSchemeHttps) ||
+            parsedOrigin.AbsolutePath != "/" ||
+            !string.IsNullOrEmpty(parsedOrigin.Query) ||
+            !string.IsNullOrEmpty(parsedOrigin.Fragment) ||
+            !string.IsNullOrEmpty(parsedOrigin.UserInfo))
+        {
+            throw new InvalidOperationException(
+                $"Cors:AllowedOrigins contains an invalid origin: '{origin}'.");
+        }
+    }
+
+    return allowedOrigins;
+}
 
 public partial class Program { }

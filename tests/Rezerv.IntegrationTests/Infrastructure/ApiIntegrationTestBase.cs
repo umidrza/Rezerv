@@ -7,8 +7,10 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Rezerv.Application.DTOs.Auth;
@@ -16,6 +18,7 @@ using Rezerv.Application.DTOs.Booking;
 using Rezerv.Application.DTOs.Hotel;
 using Rezerv.Application.DTOs.Room;
 using Rezerv.Application.DTOs.RoomType;
+using Rezerv.Application.Interfaces;
 using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
 using Rezerv.Infrastructure.Data;
@@ -121,11 +124,18 @@ internal sealed class RezervApiFactory(string connectionString)
                 ["Admin:Password"] = AdminPassword,
                 ["Admin:FullName"] = "Integration Admin"
             }));
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IPaymentGateway>();
+            services.AddSingleton<IPaymentGateway, IntegrationTestPaymentGateway>();
+        });
     }
 }
 
 public abstract class ApiIntegrationTestBase : IAsyncLifetime
 {
+    private const string CustomerPassword = "Customer!Test123";
+
     private static readonly JsonSerializerOptions JsonOptions =
         new(JsonSerializerDefaults.Web);
 
@@ -192,11 +202,11 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
     protected async Task<TestSession> RegisterCustomerAsync(string? email = null)
     {
         email ??= $"customer-{Guid.NewGuid():N}@rezerv.test";
-        var response = await Client.PostAsJsonAsync("/api/auth/register", new
+        var response = await CreateClient().PostAsJsonAsync("/api/auth/register", new
         {
             FullName = "Integration Customer",
             Email = email,
-            Password = "Customer!Test123"
+            Password = CustomerPassword
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -216,7 +226,7 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
             await userManager.UpdateAsync(user);
         }
 
-        var response = await Client.PostAsJsonAsync("/api/auth/login", new
+        var response = await CreateClient().PostAsJsonAsync("/api/auth/login", new
         {
             Email = email,
             Password = password
@@ -224,6 +234,17 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         return await CreateSessionAsync(response);
+    }
+
+    protected async Task MarkBookingAsPaidAsync(Guid bookingId)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var booking = await context.Bookings.FindAsync(bookingId);
+        booking.Should().NotBeNull();
+        booking!.PaymentStatus = PaymentStatus.Paid;
+        booking.PaymentIntentId = $"pi_integration_{Guid.NewGuid():N}";
+        await context.SaveChangesAsync();
     }
 
     protected Task<TestSession> LoginAdminAsync() =>
@@ -315,7 +336,7 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
             new { UserId = manager.User.Id, HotelId = hotelId });
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        return manager;
+        return await LoginAsync(manager.User.Email, CustomerPassword);
     }
 
     protected async Task<BookingDto> CreateBookingAsync(
@@ -409,6 +430,33 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
 
         return new TestSession(user, cookie, CreateClient(cookie));
     }
+}
+
+internal sealed class IntegrationTestPaymentGateway : IPaymentGateway
+{
+    public Task<PaymentCheckoutResult> CreateCheckoutAsync(
+        PaymentCheckoutRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(new PaymentCheckoutResult(
+            $"pi_integration_{request.BookingId:N}",
+            "https://checkout.example.test/session"));
+    }
+
+    public Task<PaymentRefundResult> RefundAsync(
+        string paymentIntentId,
+        decimal amount,
+        string currency,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(new PaymentRefundResult(
+            $"re_integration_{Guid.NewGuid():N}",
+            amount));
+    }
+
+    public bool VerifyWebhook(string payload, string? signature) => true;
 }
 
 public sealed record TestSession(

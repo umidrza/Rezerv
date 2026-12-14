@@ -39,5 +39,19 @@ public class UserRoleService : IUserRoleService
                     string.Join(", ", result.Errors.Select(e => e.Description)));
             }
         }
+
+        if (role == "HotelManager" &&
+            await _userManager.IsInRoleAsync(user, "Customer"))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = await _userManager.RemoveFromRoleAsync(user, "Customer");
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+        }
     }
 }

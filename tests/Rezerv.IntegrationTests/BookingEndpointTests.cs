@@ -80,6 +80,7 @@ public sealed class BookingEndpointTests : ApiIntegrationTestBase
             customer.Client,
             hotel.Id,
             firstRoom.Id);
+        await MarkBookingAsPaidAsync(bookingToApprove.Id);
 
         var forbiddenApproval = await customer.Client.PutAsync(
             $"/api/bookings/{bookingToApprove.Id}/approve",
@@ -99,7 +100,13 @@ public sealed class BookingEndpointTests : ApiIntegrationTestBase
         var approvedCancelResponse = await customer.Client.PutAsync(
             $"/api/bookings/{bookingToApprove.Id}/cancel",
             content: null);
-        approvedCancelResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        approvedCancelResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var cancelledApprovedBooking = await customer.Client.GetAsync(
+            $"/api/bookings/{bookingToApprove.Id}");
+        var cancelledBooking = await ReadJsonAsync<BookingDto>(
+            cancelledApprovedBooking);
+        cancelledBooking.Status.Should().Be(BookingStatus.Cancelled);
+        cancelledBooking.PaymentStatus.Should().Be(PaymentStatus.Refunded);
 
         var bookingToReject = await CreateBookingAsync(
             customer.Client,
@@ -229,6 +236,7 @@ public sealed class BookingEndpointTests : ApiIntegrationTestBase
             customer.Client,
             hotel.Id,
             room.Id);
+        await MarkBookingAsPaidAsync(booking.Id);
 
         var response = await admin.Client.PutAsync(
             $"/api/bookings/{booking.Id}/approve",

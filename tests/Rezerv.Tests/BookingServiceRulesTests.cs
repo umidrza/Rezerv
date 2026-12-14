@@ -305,6 +305,7 @@ public sealed class BookingServiceRulesTests
     {
         var (service, repository, _) = CreateService();
         var booking = CreateBooking();
+        booking.PaymentStatus = PaymentStatus.Paid;
         repository.Setup(x => x.GetByIdAsync(
                 booking.Id,
                 It.IsAny<CancellationToken>()))

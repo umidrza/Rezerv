@@ -4,7 +4,7 @@ import { useAsyncData } from "./useAsyncData";
 
 describe("useAsyncData", () => {
     it("reloads when a stable fetch callback identity changes", async () => {
-        const fetchData = vi.fn(async (_signal: AbortSignal) => "loaded");
+        const fetchData = vi.fn(async () => "loaded");
         const { result, rerender } = renderHook(
             ({ fetchData }) =>
                 useAsyncData({
@@ -20,7 +20,7 @@ describe("useAsyncData", () => {
             expect(result.current.data).toBe("loaded");
         });
 
-        const replacementFetch = vi.fn(async (_signal: AbortSignal) => "reloaded");
+        const replacementFetch = vi.fn(async () => "reloaded");
         rerender({ fetchData: replacementFetch });
 
         await waitFor(() => {
@@ -58,7 +58,7 @@ describe("useAsyncData", () => {
         let resolveSecond!: (value: string) => void;
         let callCount = 0;
         const fetchData = vi.fn(
-            (_signal: AbortSignal) =>
+            () =>
                 new Promise<string>((resolve) => {
                     callCount += 1;
                     if (callCount === 1) resolveFirst = resolve;

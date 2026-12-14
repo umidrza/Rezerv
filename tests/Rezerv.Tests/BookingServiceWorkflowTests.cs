@@ -14,6 +14,7 @@ public sealed class BookingServiceWorkflowTests
     {
         var (service, bookings, managers) = CreateService();
         var booking = CreateBooking(BookingStatus.Submitted);
+        booking.PaymentStatus = PaymentStatus.Paid;
         var managerId = Guid.NewGuid();
         bookings.Setup(x => x.GetByIdAsync(
                 booking.Id,
