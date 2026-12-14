@@ -267,3 +267,12 @@ When instructions conflict, follow this priority:
 2. Existing project architecture and conventions.
 3. These project instructions.
 4. General programming best practices.
+
+# Security Rules
+
+- NEVER read, open, inspect, or modify `.env` files.
+- NEVER access `.env.local`, `.env.production`, or other environment files.
+- NEVER read files containing credentials, API keys, passwords, tokens, or secrets.
+- NEVER print, expose, or include secrets in terminal output.
+- If configuration is required, ask the user to provide sanitized values.
+- Use `.env.example` for configuration structure.

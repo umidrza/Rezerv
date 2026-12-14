@@ -1,0 +1,14 @@
+.git
+.vs
+.vscode
+**/bin
+**/obj
+**/node_modules
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+src/Rezerv.API/wwwroot/uploads
+**/*.user
+**/*.suo
+*.log

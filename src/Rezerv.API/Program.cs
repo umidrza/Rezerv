@@ -272,13 +272,13 @@ using (var scope = app.Services.CreateScope())
         app.Configuration);
 
     // Sample data is seeded only in Development
-    if (app.Environment.IsDevelopment())
-    {
+    // if (app.Environment.IsDevelopment())
+    // {
         await DevelopmentDataSeeder.SeedAsync(
             dbContext,
             userManager,
             app.Configuration);
-    }
+    // }
 }
 
 

@@ -42,6 +42,61 @@ Rezerv is a hotel reservation platform for guests, hotel managers, and administr
 
 ## Getting Started
 
+## Run with Docker Compose
+
+Docker Compose starts PostgreSQL, the API, and the production frontend.
+
+### Prerequisites
+
+- Docker Desktop (or Docker Engine) with the Compose plugin
+
+### Configure and start
+
+From the repository root, create a local environment file and edit its passwords:
+
+```bash
+cp .env.example .env
+```
+
+Set `POSTGRES_PASSWORD` and `JWT_SECRET` in `.env` to private values. The JWT secret must be at least 32 characters. To create an administrator at startup, set `ADMIN_EMAIL` and `ADMIN_PASSWORD`; otherwise the existing admin seeder skips account creation. Email and Stripe settings are optional unless those features are being used.
+
+Build and start all services:
+
+```bash
+docker compose up --build
+```
+
+Open the frontend at [http://localhost:8080](http://localhost:8080). Nginx serves the frontend and forwards `/api` and `/uploads` requests to the API. The API is also available directly at [http://localhost:5218](http://localhost:5218). PostgreSQL is reachable by the other containers at `db:5432` and is not published on the host.
+
+The API waits for PostgreSQL's health check, then applies the existing EF Core migrations and seeds roles plus the optional administrator. This Compose setup uses the Production environment, so the development-only sample data seeder does not run.
+
+### Manage the containers
+
+```bash
+# Stop and remove containers (named data volumes remain)
+docker compose down
+
+# Follow service logs
+docker compose logs -f
+docker compose logs -f backend
+
+# Rebuild images after changing application code or Docker configuration
+docker compose up --build
+```
+
+PostgreSQL data persists in the `postgres_data` named volume. Uploaded hotel images persist in `hotel_uploads`, mounted at the API's existing `wwwroot/uploads` directory and served through the `/uploads` Nginx route. `docker compose down -v` removes these volumes and their data.
+
+To add a schema change, create a migration from the repository root using the installed .NET 10 SDK and EF tool:
+
+```bash
+dotnet ef migrations add MigrationName --project src/Rezerv.Infrastructure --startup-project src/Rezerv.API
+docker compose up --build
+```
+
+The API applies the new migration on startup. Keep existing migration files; do not reset the PostgreSQL volume to apply schema updates.
+
+Compose environment variable names and descriptions are documented in `.env.example`. Do not commit `.env`.
+
 ### Prerequisites
 
 - .NET SDK 10

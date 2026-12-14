@@ -1,0 +1,76 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build:
+      context: .
+      dockerfile: src/Rezerv.API/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password="${POSTGRES_PASSWORD}"
+      JwtSettings__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JwtSettings__Issuer: ${JWT_ISSUER:-Rezerv.API}
+      JwtSettings__Audience: ${JWT_AUDIENCE:-Rezerv.Client}
+      JwtSettings__ExpirationInMinutes: ${JWT_EXPIRATION_MINUTES:-60}
+      Cors__AllowedOrigins__0: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      Admin__Email: ${ADMIN_EMAIL:-}
+      Admin__Password: ${ADMIN_PASSWORD:-}
+      Admin__FullName: ${ADMIN_FULL_NAME:-Rezerv Admin}
+      DevelopmentSeed__Password: ${DEV_SEED_PASSWORD}
+      Email__FrontendBaseUrl: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      Email__Enabled: ${EMAIL_ENABLED:-false}
+      Email__FromAddress: ${EMAIL_FROM_ADDRESS:-noreply@rezerv.local}
+      Email__FromName: ${EMAIL_FROM_NAME:-Rezerv}
+      Email__Host: ${EMAIL_HOST:-}
+      Email__Port: ${EMAIL_PORT:-587}
+      Email__Username: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__EnableSsl: ${EMAIL_ENABLE_SSL:-true}
+      Payments__Provider: ${PAYMENTS_PROVIDER:-Stripe}
+      Payments__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Payments__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Payments__Currency: ${PAYMENTS_CURRENCY:-usd}
+    volumes:
+      - hotel_uploads:/app/wwwroot/uploads
+    ports:
+      - "5218:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  hotel_uploads:
