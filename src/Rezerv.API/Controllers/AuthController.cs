@@ -15,13 +15,16 @@ public class AuthController : ApiControllerBase
 {
     private readonly IAuthService _authService;
     private readonly JwtSettings _jwtSettings;
+    private readonly IHostEnvironment _environment;
 
     public AuthController(
         IAuthService authService,
-        IOptions<JwtSettings> jwtOptions)
+        IOptions<JwtSettings> jwtOptions,
+        IHostEnvironment environment)
     {
         _authService = authService;
         _jwtSettings = jwtOptions.Value;
+        _environment = environment;
     }
 
     [HttpPost("register")]
@@ -81,7 +84,7 @@ public class AuthController : ApiControllerBase
         Response.Cookies.Delete(AuthCookieDefaults.Name, new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
+            Secure = ShouldUseSecureCookie(),
             SameSite = SameSiteMode.Lax,
             Path = AuthCookieDefaults.Path
         });
@@ -158,11 +161,14 @@ public class AuthController : ApiControllerBase
         Response.Cookies.Append(AuthCookieDefaults.Name, token, new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
+            Secure = ShouldUseSecureCookie(),
             SameSite = SameSiteMode.Lax,
             Path = AuthCookieDefaults.Path,
             Expires = DateTimeOffset.UtcNow.AddMinutes(
                 _jwtSettings.ExpirationInMinutes)
         });
     }
+
+    private bool ShouldUseSecureCookie() =>
+        !_environment.IsDevelopment() || Request.IsHttps;
 }

@@ -37,6 +37,51 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
     }
 
     [Fact]
+    public async Task AuthenticationCookie_IsSecureHttpOnlyAndPersistsAcrossRequests()
+    {
+        var response = await Client.PostAsJsonAsync("/api/auth/register", new
+        {
+            FullName = "Cookie Customer",
+            Email = $"cookie-{Guid.NewGuid():N}@rezerv.test",
+            Password = "Customer!Test123"
+        });
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var setCookie = response.Headers.GetValues("Set-Cookie")
+            .Single(value => value.StartsWith("rezerv.auth=", StringComparison.Ordinal));
+        var normalizedCookie = setCookie.ToLowerInvariant();
+        normalizedCookie.Should().Contain("secure");
+        normalizedCookie.Should().Contain("httponly");
+        normalizedCookie.Should().Contain("samesite=lax");
+        normalizedCookie.Should().Contain("path=/api");
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        request.Headers.TryAddWithoutValidation(
+            "Cookie", setCookie.Split(';', 2)[0]);
+        var currentUserResponse = await Client.SendAsync(request);
+
+        currentUserResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Cors_PreflightAllowsConfiguredOriginAndCredentials()
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Options, "/api/auth/login");
+        request.Headers.TryAddWithoutValidation(
+            "Access-Control-Request-Method", "POST");
+        request.Headers.TryAddWithoutValidation(
+            "Access-Control-Request-Headers", "content-type");
+
+        var response = await Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        response.Headers.GetValues("Access-Control-Allow-Origin")
+            .Should().ContainSingle().Which.Should().Be("https://localhost");
+        response.Headers.GetValues("Access-Control-Allow-Credentials")
+            .Should().ContainSingle().Which.Should().Be("true");
+    }
+
+    [Fact]
     public async Task Login_ReturnsValidJwtForRegisteredCustomer()
     {
         var registration = await RegisterCustomerAsync();

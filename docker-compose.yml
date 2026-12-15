@@ -2,6 +2,8 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    networks:
+      rezerv:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
@@ -25,6 +27,7 @@ services:
       dockerfile: src/Rezerv.API/Dockerfile
     restart: unless-stopped
     environment:
+      ForwardedHeaders__KnownProxies__0: 172.30.0.20
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password="${POSTGRES_PASSWORD}"
@@ -51,8 +54,11 @@ services:
       Payments__Currency: ${PAYMENTS_CURRENCY:-usd}
     volumes:
       - hotel_uploads:/app/wwwroot/uploads
-    ports:
-      - "5218:8080"
+    expose:
+      - "8080"
+    networks:
+      rezerv:
+        ipv4_address: 172.30.0.10
     depends_on:
       db:
         condition: service_healthy
@@ -65,7 +71,10 @@ services:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
+    networks:
+      rezerv:
+        ipv4_address: 172.30.0.20
     depends_on:
       backend:
         condition: service_started
@@ -73,3 +82,9 @@ services:
 volumes:
   postgres_data:
   hotel_uploads:
+
+networks:
+  rezerv:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

@@ -66,7 +66,15 @@ Build and start all services:
 docker compose up --build
 ```
 
-Open the frontend at [http://localhost:8080](http://localhost:8080). Nginx serves the frontend and forwards `/api` and `/uploads` requests to the API. The API is also available directly at [http://localhost:5218](http://localhost:5218). PostgreSQL is reachable by the other containers at `db:5432` and is not published on the host.
+For local development, open the frontend at [http://localhost:8080](http://localhost:8080). Nginx forwards `/api` and `/uploads` requests to the API. The frontend port is bound to loopback, and the API has no published host port. PostgreSQL is reachable by the other containers at `db:5432` and is not published on the host.
+
+### Production HTTPS and authentication cookies
+
+The production topology uses an external reverse proxy as the TLS edge. Configure it to terminate TLS, redirect HTTP to HTTPS, and proxy requests to `http://127.0.0.1:8080`. It must overwrite `X-Forwarded-Proto` with `https` for TLS requests and forward the original `Host`. Do not expose the frontend's port publicly without this TLS proxy. Compose binds it to loopback for this reason.
+
+The frontend Nginx forwards the edge protocol to the API. The API trusts forwarded headers only from the frontend container at `172.30.0.20` on the private Compose network; the API itself is not published to the host. Keep this network and address aligned if you change the Compose network configuration. The API accepts one forwarded hop.
+
+Set `FRONTEND_ORIGIN` to the public HTTPS origin (for example, `https://rezerv.example.com`) in the production environment file so CORS and origin protection match the site. Authentication cookies remain `HttpOnly`, use `SameSite=Lax`, and are always `Secure` outside Development. Local Development uses the request's HTTPS state, so local HTTP remains functional.
 
 The API waits for PostgreSQL's health check, then applies the existing EF Core migrations and seeds roles plus the optional administrator. This Compose setup uses the Production environment, so the development-only sample data seeder does not run.
 

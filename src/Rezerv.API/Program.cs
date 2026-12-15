@@ -18,6 +18,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Rezerv.API.Authentication;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Net;
 using Rezerv.API.Health;
 using Rezerv.API.BackgroundServices;
 using Rezerv.API.Settings;
@@ -27,6 +29,27 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<OriginProtectionOptions>(options =>
 {
     options.AllowedOrigins = GetAllowedOrigins(builder.Configuration);
+});
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownProxies.Clear();
+    options.KnownIPNetworks.Clear();
+
+    var knownProxies = builder.Configuration
+        .GetSection("ForwardedHeaders:KnownProxies")
+        .Get<string[]>() ?? [];
+    foreach (var proxy in knownProxies)
+    {
+        if (!IPAddress.TryParse(proxy, out var address))
+            throw new InvalidOperationException(
+                $"ForwardedHeaders:KnownProxies contains an invalid IP address: '{proxy}'.");
+
+        options.KnownProxies.Add(address);
+    }
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -172,6 +195,7 @@ var allowedOrigins = GetAllowedOrigins(app.Configuration);
 
 _ = app.Services.GetRequiredService<IOptions<JwtSettings>>().Value;
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseCors(policy =>
