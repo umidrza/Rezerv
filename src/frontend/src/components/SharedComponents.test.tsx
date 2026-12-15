@@ -129,9 +129,8 @@ describe("shared components", () => {
                     </button>
                     {open && (
                         <ModalShell
-                            role="dialog"
-                            aria-modal="true"
                             aria-labelledby="modal-title"
+                            onEscapeKeyDown={() => setOpen(false)}
                         >
                             <div>
                                 <h2 id="modal-title">Example dialog</h2>
@@ -152,6 +151,47 @@ describe("shared components", () => {
             .toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Close" }));
+        expect(trigger).toHaveFocus();
+    });
+
+    it("traps keyboard focus, closes on Escape, and prevents outside interaction", async () => {
+        const user = userEvent.setup();
+        function ModalExample() {
+            const [open, setOpen] = useState(false);
+            return (
+                <>
+                    <button type="button" onClick={() => setOpen(true)}>Open dialog</button>
+                    {open && (
+                        <ModalShell aria-labelledby="keyboard-dialog-title" onEscapeKeyDown={() => setOpen(false)}>
+                            <section>
+                                <h2 id="keyboard-dialog-title">Keyboard dialog</h2>
+                                <button type="button">First action</button>
+                                <button type="button">Last action</button>
+                            </section>
+                        </ModalShell>
+                    )}
+                </>
+            );
+        }
+
+        render(<ModalExample />);
+        const trigger = screen.getByRole("button", { name: "Open dialog" });
+        await user.click(trigger);
+        const dialog = screen.getByRole("dialog", { name: "Keyboard dialog" });
+        const first = screen.getByRole("button", { name: "First action" });
+        const last = screen.getByRole("button", { name: "Last action" });
+        expect(dialog).toHaveAttribute("aria-modal", "true");
+        expect(first).toHaveFocus();
+
+        await user.tab({ shift: true });
+        expect(last).toHaveFocus();
+        await user.tab();
+        expect(first).toHaveFocus();
+        expect(document.body).toHaveStyle({ pointerEvents: "none" });
+        expect(screen.getByRole("dialog", { name: "Keyboard dialog" })).toBeInTheDocument();
+
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(trigger).toHaveFocus();
     });
 

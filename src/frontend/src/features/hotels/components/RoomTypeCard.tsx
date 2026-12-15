@@ -3,6 +3,7 @@ import { useAuth } from "../../auth/hooks/useAuth";
 
 import type { RoomType } from "../../../types/roomType";
 import RoomCard from "./RoomCard";
+import { formatCurrency } from "../../../utils/formatCurrency";
 
 interface RoomTypeCardProps {
     roomType: RoomType;
@@ -38,7 +39,7 @@ export default function RoomTypeCard({
 
                 <div className="text-right">
                     <p className="text-xl font-bold text-orange-600">
-                        ${roomType.pricePerNight.toFixed(2)}
+                        {formatCurrency(roomType.pricePerNight)}
                     </p>
                     <p className="text-sm text-slate-500">per night</p>
                 </div>

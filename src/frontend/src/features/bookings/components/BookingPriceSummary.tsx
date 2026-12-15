@@ -1,12 +1,16 @@
 
+import { formatCurrency, PAYMENT_CURRENCY } from "../../../utils/formatCurrency";
+
 interface BookingPriceSummaryProps {
   pricePerNight?: number;
   totalPrice: number;
+  currency?: string;
 }
 
 export default function BookingPriceSummary({
   pricePerNight,
   totalPrice,
+  currency = PAYMENT_CURRENCY,
 }: BookingPriceSummaryProps) {
   return (
     <div className="space-y-4">
@@ -14,7 +18,7 @@ export default function BookingPriceSummary({
         <div className="flex justify-between gap-4">
           <span className="text-slate-500">Price per night</span>
           <span className="font-medium">
-            ${pricePerNight.toFixed(2)}
+            {formatCurrency(pricePerNight, currency)}
           </span>
         </div>
       )}
@@ -25,7 +29,7 @@ export default function BookingPriceSummary({
         </span>
 
         <span className="text-xl font-bold text-orange-600">
-          ${totalPrice.toFixed(2)}
+          {formatCurrency(totalPrice, currency)}
         </span>
       </div>
     </div>

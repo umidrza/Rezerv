@@ -78,9 +78,12 @@ function RoomForm({
   const labelClass = "mb-1 block text-sm font-medium text-slate-700";
 
   return (
-    <ModalShell>
+    <ModalShell
+      aria-labelledby="room-form-title"
+      onEscapeKeyDown={onClose}
+    >
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <h2 className="text-xl font-semibold text-slate-900">
+        <h2 id="room-form-title" className="text-xl font-semibold text-slate-900">
           {isEditing ? "Edit Room" : "Add Room"}
         </h2>
 

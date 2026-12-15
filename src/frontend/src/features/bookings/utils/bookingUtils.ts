@@ -62,7 +62,10 @@ export function canCancelBooking(status: string | number): boolean {
 }
 
 export function formatBookingDate(date: string): string {
-    return new Date(date).toLocaleDateString();
+    const [year, month, day] = date.slice(0, 10).split("-").map(Number);
+    if (!year || !month || !day) return new Date(date).toLocaleDateString();
+
+    return new Date(year, month - 1, day).toLocaleDateString();
 }
 
 export function calculateNights(checkIn: string, checkOut: string): number {

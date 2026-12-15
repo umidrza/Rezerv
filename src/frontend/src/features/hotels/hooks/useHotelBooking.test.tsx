@@ -57,7 +57,7 @@ describe("useHotelBooking", () => {
             result.current.setCheckIn("2035-05-12");
             result.current.setCheckOut("2035-05-10");
         });
-        act(() => result.current.handleBookingClick());
+        await act(async () => result.current.handleBookingClick());
 
         expect(result.current.error)
             .toBe(getDateError("2035-05-12", "2035-05-10"));
@@ -93,7 +93,7 @@ describe("useHotelBooking", () => {
         }
     );
 
-    it("creates a booking after availability confirmation", async () => {
+    it("creates a server-priced booking before showing confirmation and then starts checkout", async () => {
         let submittedRequest: Record<string, unknown> | undefined;
         server.use(
             http.get(`${API_BASE_URL}/bookings/check-availability`, () =>
@@ -119,8 +119,9 @@ describe("useHotelBooking", () => {
 
         act(() => setStay(result.current));
         await act(async () => result.current.handleCheckAvailability());
-        act(() => result.current.handleBookingClick());
+        await act(async () => result.current.handleBookingClick());
         expect(result.current.showConfirmation).toBe(true);
+        expect(result.current.confirmationBooking?.totalPrice).toBe(240);
 
         await act(async () => result.current.handleConfirmBooking());
 
@@ -134,7 +135,7 @@ describe("useHotelBooking", () => {
         expect(result.current.showConfirmation).toBe(false);
     });
 
-    it("shows failed booking requests and closes the confirmation dialog", async () => {
+    it("shows failed booking requests without opening confirmation", async () => {
         server.use(
             http.get(`${API_BASE_URL}/bookings/check-availability`, () =>
                 HttpResponse.json({ isAvailable: true })
@@ -150,8 +151,7 @@ describe("useHotelBooking", () => {
 
         act(() => setStay(result.current));
         await act(async () => result.current.handleCheckAvailability());
-        act(() => result.current.handleBookingClick());
-        await act(async () => result.current.handleConfirmBooking());
+        await act(async () => result.current.handleBookingClick());
 
         expect(result.current.error).toBe("The room is no longer available.");
         expect(result.current.showConfirmation).toBe(false);
@@ -159,13 +159,19 @@ describe("useHotelBooking", () => {
 
     it("passes the booking draft to login when the user is unauthenticated", async () => {
         const onLoginRequired = vi.fn();
+        server.use(
+            http.get(`${API_BASE_URL}/bookings/check-availability`, () =>
+                HttpResponse.json({ isAvailable: true })
+            )
+        );
         const { result } = renderHook(() => useHotelBooking(createProps({
             isAuthenticated: false,
             onLoginRequired,
         })));
 
         act(() => setStay(result.current));
-        await act(async () => result.current.handleConfirmBooking());
+        await act(async () => result.current.handleCheckAvailability());
+        await act(async () => result.current.handleBookingClick());
 
         expect(onLoginRequired).toHaveBeenCalledWith({
             hotelId: hotel.id,
@@ -174,6 +180,32 @@ describe("useHotelBooking", () => {
             checkOut: "2035-05-12",
             numberOfGuests: 2,
         } satisfies BookingDraft);
+    });
+
+    it("cancels the unpaid booking request when confirmation is dismissed", async () => {
+        let cancellationRequested = false;
+        server.use(
+            http.get(`${API_BASE_URL}/bookings/check-availability`, () =>
+                HttpResponse.json({ isAvailable: true })
+            ),
+            http.post(`${API_BASE_URL}/bookings`, () =>
+                HttpResponse.json(createTestBooking({ id: "booking-to-cancel" }))
+            ),
+            http.put(`${API_BASE_URL}/bookings/booking-to-cancel/cancel`, () => {
+                cancellationRequested = true;
+                return new HttpResponse(null, { status: 204 });
+            })
+        );
+        const { result } = renderHook(() => useHotelBooking(createProps()));
+
+        act(() => setStay(result.current));
+        await act(async () => result.current.handleCheckAvailability());
+        await act(async () => result.current.handleBookingClick());
+        await act(async () => result.current.handleCloseConfirmation());
+
+        expect(cancellationRequested).toBe(true);
+        expect(result.current.confirmationBooking).toBeNull();
+        expect(result.current.showConfirmation).toBe(false);
     });
 
     it("restores and consumes a saved booking draft after authentication", async () => {

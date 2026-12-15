@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     checkRoomAvailability,
+    cancelBooking,
     createBooking,
     createPaymentCheckout,
 } from "../../../services/bookingService";
 import type { Hotel } from "../../../types/hotel";
 import type {
+    Booking,
     BookingDraft,
-    CreateBookingRequest,
 } from "../../../types/booking";
 
 interface UseHotelBookingProps {
@@ -42,6 +43,8 @@ export function useHotelBooking({
     const [availabilityMessage, setAvailabilityMessage] = useState("");
 
     const [bookingLoading, setBookingLoading] = useState(false);
+    const [confirmationBooking, setConfirmationBooking] = useState<Booking | null>(null);
+    const confirmationTrigger = useRef<HTMLElement | null>(null);
     const [error, setError] = useState("");
     const [showConfirmation, setShowConfirmation] = useState(false);
 
@@ -73,6 +76,17 @@ export function useHotelBooking({
         setAvailabilityConfirmed(false);
         setAvailabilityMessage("");
     }, [selectedRoomId, checkIn, checkOut, numberOfGuests]);
+
+    useEffect(() => {
+        if (showConfirmation || confirmationBooking) return;
+        const trigger = confirmationTrigger.current;
+        if (!trigger?.isConnected) return;
+
+        const frame = requestAnimationFrame(() => {
+            if (!trigger.hasAttribute("disabled")) trigger.focus();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [showConfirmation, confirmationBooking]);
 
     function validateDates(): boolean {
         const dateError = getDateError(checkIn, checkOut);
@@ -122,7 +136,7 @@ export function useHotelBooking({
         }
     }
 
-    function handleBookingClick() {
+    async function handleBookingClick() {
         setError("");
 
         if (!selectedRoomId) {
@@ -144,10 +158,6 @@ export function useHotelBooking({
             return;
         }
 
-        setShowConfirmation(true);
-    }
-
-    async function handleConfirmBooking() {
         if (!hotel || !selectedRoomId) return;
 
         if (!isAuthenticated) {
@@ -161,34 +171,93 @@ export function useHotelBooking({
             return;
         }
 
-        const request: CreateBookingRequest = {
-            hotelId: hotel.id,
-            roomId: selectedRoomId,
-            checkIn,
-            checkOut,
-            numberOfGuests,
-        };
+        if (confirmationBooking) {
+            setShowConfirmation(true);
+            return;
+        }
 
+        confirmationTrigger.current = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
         try {
             setBookingLoading(true);
-            setError("");
-
-            const booking = await createBooking(request);
-            setShowConfirmation(false);
-            const origin = window.location.origin;
-            const checkout = await createPaymentCheckout(
-                booking.id,
-                `${origin}/my-bookings?payment=success&bookingId=${booking.id}`,
-                `${origin}/hotels/${hotel.id}?payment=cancelled&bookingId=${booking.id}`,
-            );
-            window.location.assign(checkout.checkoutUrl);
+            const booking = await createBooking({
+                hotelId: hotel.id,
+                roomId: selectedRoomId,
+                checkIn,
+                checkOut,
+                numberOfGuests,
+            });
+            setConfirmationBooking(booking);
+            setShowConfirmation(true);
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
                     : "Failed to submit booking."
             );
+        } finally {
+            setBookingLoading(false);
+        }
+    }
+
+    async function handleConfirmBooking() {
+        if (!hotel || !confirmationBooking) return;
+
+        if (!isAuthenticated) {
+            onLoginRequired({
+                hotelId: hotel.id,
+                roomId: confirmationBooking.roomId,
+                checkIn: confirmationBooking.checkIn.slice(0, 10),
+                checkOut: confirmationBooking.checkOut.slice(0, 10),
+                numberOfGuests: confirmationBooking.numberOfGuests,
+            });
+            return;
+        }
+
+        try {
+            setBookingLoading(true);
+            setError("");
+
+            const origin = window.location.origin;
+            const checkout = await createPaymentCheckout(
+                confirmationBooking.id,
+                `${origin}/my-bookings?payment=success&bookingId=${confirmationBooking.id}`,
+                `${origin}/hotels/${hotel.id}?payment=cancelled&bookingId=${confirmationBooking.id}`,
+            );
             setShowConfirmation(false);
+            window.location.assign(checkout.checkoutUrl);
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Failed to start payment checkout."
+            );
+        } finally {
+            setBookingLoading(false);
+        }
+    }
+
+    async function handleCloseConfirmation() {
+        if (!confirmationBooking) {
+            setShowConfirmation(false);
+            return;
+        }
+
+        try {
+            setBookingLoading(true);
+            setError("");
+            await cancelBooking(confirmationBooking.id);
+            setConfirmationBooking(null);
+            setShowConfirmation(false);
+            setAvailabilityConfirmed(false);
+            setAvailabilityMessage("");
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Failed to cancel the booking request."
+            );
         } finally {
             setBookingLoading(false);
         }
@@ -207,11 +276,13 @@ export function useHotelBooking({
         availabilityConfirmed,
         availabilityMessage,
         bookingLoading,
+        confirmationBooking,
         error,
         showConfirmation,
         setShowConfirmation,
         handleCheckAvailability,
         handleBookingClick,
         handleConfirmBooking,
+        handleCloseConfirmation,
     };
 }

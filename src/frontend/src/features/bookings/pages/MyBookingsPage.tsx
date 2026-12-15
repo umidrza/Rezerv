@@ -65,7 +65,7 @@ export default function MyBookingsPage() {
 
       {searchParams.get("payment") === "success" && (
         <SuccessMessage
-          message="Payment completed successfully. Your reservation is confirmed."
+          message="Checkout completed. Your booking request remains submitted and awaits hotel manager approval."
           className="mb-6 rounded-lg bg-green-100 p-4 text-green-700"
         />
       )}

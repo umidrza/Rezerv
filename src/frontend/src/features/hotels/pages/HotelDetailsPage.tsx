@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { useAuth } from "../../auth/hooks/useAuth";
 
@@ -23,11 +23,13 @@ import HotelImageGallery from "../components/HotelImageGallery";
 import HotelReviewsList from "../components/HotelReviewsList";
 import HotelReviewForm from "../components/HotelReviewForm";
 import { usePageMetadata } from "../../../hooks/usePageMetadata";
+import { PAYMENT_CURRENCY } from "../../../utils/formatCurrency";
 
 export default function HotelDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
 
   const { isAuthenticated, isCustomer } = useAuth();
 
@@ -115,6 +117,7 @@ export default function HotelDetailsPage() {
         >
           Back to hotels
         </Link>
+
       </div>
     );
   }
@@ -128,6 +131,17 @@ export default function HotelDetailsPage() {
         >
           ← Back to hotels
         </Link>
+
+        {searchParams.get("payment") === "cancelled" && (
+          <div
+            role="status"
+            className="mb-6 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900"
+          >
+            Checkout was cancelled. Your booking request remains submitted and
+            unpaid; it expires after 30 minutes. You can cancel it from My
+            Bookings.
+          </div>
+        )}
 
         <HotelImageGallery
           hotelId={hotel.id}
@@ -188,12 +202,11 @@ export default function HotelDetailsPage() {
       <BookingConfirmationModal
         isOpen={booking.showConfirmation}
         hotelName={hotel.name}
-        roomId={booking.selectedRoomId ?? ""}
-        checkIn={booking.checkIn}
-        checkOut={booking.checkOut}
-        numberOfGuests={booking.numberOfGuests}
+        booking={booking.confirmationBooking}
+        currency={PAYMENT_CURRENCY}
         loading={booking.bookingLoading}
-        onClose={() => booking.setShowConfirmation(false)}
+        error={booking.error}
+        onClose={booking.handleCloseConfirmation}
         onConfirm={booking.handleConfirmBooking}
       />
     </>

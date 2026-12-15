@@ -75,12 +75,16 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
   const labelClass = "mb-1 block text-sm font-medium";
 
   return (
-    <ModalShell className="overflow-y-auto">
+    <ModalShell
+      className="overflow-y-auto"
+      aria-labelledby="edit-hotel-title"
+      onEscapeKeyDown={onClose}
+    >
       <form
         onSubmit={handleSubmit}
         className="my-8 w-full max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-xl"
       >
-        <h2 className="text-2xl font-bold text-slate-900">Edit Hotel</h2>
+        <h2 id="edit-hotel-title" className="text-2xl font-bold text-slate-900">Edit Hotel</h2>
 
         <FormField label="Hotel Name" labelClassName={labelClass}>
           <FormInput

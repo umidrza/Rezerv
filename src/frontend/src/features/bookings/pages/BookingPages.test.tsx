@@ -14,6 +14,20 @@ import MyBookingsPage from "./MyBookingsPage";
 import { formatBookingDate } from "../utils/bookingUtils";
 
 describe("MyBookingsPage", () => {
+    it("says payment does not automatically approve the booking", async () => {
+        server.use(
+            http.get(`${API_BASE_URL}/bookings/my-bookings`, () =>
+                HttpResponse.json([createTestBooking({ status: "Submitted" })])
+            )
+        );
+
+        renderMyBookings("/my-bookings?payment=success&bookingId=booking-1");
+
+        expect(await screen.findByText(
+            "Checkout completed. Your booking request remains submitted and awaits hotel manager approval."
+        )).toBeInTheDocument();
+    });
+
     it("lists bookings, statuses, and details links, with cancellation only when supported", async () => {
         server.use(
             http.get(`${API_BASE_URL}/bookings/my-bookings`, () =>
@@ -322,8 +336,9 @@ describe("HotelBookingsPage", () => {
     });
 });
 
-function renderMyBookings() {
+function renderMyBookings(route = "/my-bookings") {
     return renderWithProviders(<MyBookingsPage />, {
+        route,
         user: createTestUser({ roles: ["Customer"] }),
     });
 }

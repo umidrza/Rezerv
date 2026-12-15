@@ -35,6 +35,22 @@ const room = createTestRoom({
 describe("hotel booking flow", () => {
     beforeEach(() => sessionStorage.clear());
 
+    it("explains the unpaid booking lifecycle after checkout cancellation", async () => {
+        configureHotelApi();
+
+        renderBookingFlow(
+            createTestUser(),
+            `/hotels/${hotel.id}?payment=cancelled&bookingId=booking-cancelled`
+        );
+
+        expect(await screen.findByText(
+            "Checkout was cancelled. Your booking request remains submitted and unpaid; it expires after 30 minutes. You can cancel it from My Bookings."
+        ))
+            .toHaveTextContent(
+                "Checkout was cancelled. Your booking request remains submitted and unpaid; it expires after 30 minutes. You can cancel it from My Bookings."
+            );
+    });
+
     it("selects a room and dates, checks availability, and submits a booking", async () => {
         configureHotelApi();
         let submittedBooking: Record<string, unknown> | undefined;
@@ -57,7 +73,10 @@ describe("hotel booking flow", () => {
                     checkoutUrl: "https://checkout.example.com/session",
                     paymentIntentId: "pi_test",
                 });
-            })
+            }),
+            http.put(`${API_BASE_URL}/bookings/new-booking/cancel`, () =>
+                new HttpResponse(null, { status: 204 })
+            )
         );
         const user = userEvent.setup();
 
@@ -69,18 +88,24 @@ describe("hotel booking flow", () => {
         )).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Request booking" }));
         expect(await screen.findByRole("dialog", {
-            name: "Confirm your booking",
+            name: "Review your booking",
         })).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Go back" }));
-        expect(screen.getByRole("button", { name: "Request booking" }))
-            .toHaveFocus();
+        expect(screen.getByText("$240.00")).toBeInTheDocument();
+        expect(screen.getByText("Nights").parentElement).toHaveTextContent("2");
+
+        await user.click(screen.getByRole("button", { name: "Cancel request" }));
+        await waitFor(() =>
+            expect(screen.getByRole("button", { name: "Request booking" }))
+                .toHaveFocus()
+        );
+        await user.click(screen.getByRole("button", { name: "Check availability" }));
         await user.click(screen.getByRole("button", { name: "Request booking" }));
         expect(await screen.findByRole("dialog", {
-            name: "Confirm your booking",
+            name: "Review your booking",
         })).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Confirm booking" }));
+        await user.click(screen.getByRole("button", { name: "Continue to payment" }));
 
         await waitFor(() => expect(checkoutRequested).toBe(true));
         expect(submittedBooking).toMatchObject({
@@ -113,9 +138,6 @@ describe("hotel booking flow", () => {
             "This room is available for your selected dates."
         )).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Request booking" }));
-        await user.click(await screen.findByRole("button", {
-            name: "Confirm booking",
-        }));
 
         expect(await screen.findByRole("heading", { name: "Welcome back" }))
             .toBeInTheDocument();
@@ -170,7 +192,7 @@ describe("hotel booking flow", () => {
         expect(screen.getByText("Please check room availability first."))
             .toHaveTextContent("Please check room availability first.");
         expect(screen.queryByRole("dialog", {
-            name: "Confirm your booking",
+            name: "Review your booking",
         })).not.toBeInTheDocument();
         expect(bookingRequestCount).toBe(0);
     });
@@ -197,9 +219,6 @@ describe("hotel booking flow", () => {
             "This room is available for your selected dates."
         )).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Request booking" }));
-        await user.click(await screen.findByRole("button", {
-            name: "Confirm booking",
-        }));
 
         expect(await screen.findByRole("alert"))
             .toHaveTextContent("The selected room was just booked.");
@@ -272,7 +291,10 @@ function configureHotelApi() {
     );
 }
 
-function renderBookingFlow(user?: ReturnType<typeof createTestUser>) {
+function renderBookingFlow(
+    user?: ReturnType<typeof createTestUser>,
+    route = `/hotels/${hotel.id}`
+) {
     return renderWithProviders(
         <Routes>
             <Route path="/hotels/:id" element={<HotelDetailsPage />} />
@@ -280,7 +302,7 @@ function renderBookingFlow(user?: ReturnType<typeof createTestUser>) {
             <Route path="/my-bookings" element={<p>My bookings page</p>} />
         </Routes>,
         {
-            route: `/hotels/${hotel.id}`,
+            route,
             ...(user ? { user } : {}),
         }
     );
