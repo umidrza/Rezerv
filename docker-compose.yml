@@ -36,7 +36,6 @@ services:
       Admin__Email: ${ADMIN_EMAIL:-}
       Admin__Password: ${ADMIN_PASSWORD:-}
       Admin__FullName: ${ADMIN_FULL_NAME:-Rezerv Admin}
-      DevelopmentSeed__Password: ${DEV_SEED_PASSWORD}
       Email__FrontendBaseUrl: ${FRONTEND_ORIGIN:-http://localhost:8080}
       Email__Enabled: ${EMAIL_ENABLED:-false}
       Email__FromAddress: ${EMAIL_FROM_ADDRESS:-noreply@rezerv.local}

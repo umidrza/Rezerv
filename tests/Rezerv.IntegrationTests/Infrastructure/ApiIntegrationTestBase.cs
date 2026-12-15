@@ -98,7 +98,10 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
         $"\"{identifier.Replace("\"", "\"\"")}\"";
 }
 
-internal sealed class RezervApiFactory(string connectionString)
+internal sealed class RezervApiFactory(
+    string connectionString,
+    string environment = "Testing",
+    string? developmentSeedPassword = null)
     : WebApplicationFactory<Program>
 {
     internal const string JwtSecret =
@@ -110,7 +113,7 @@ internal sealed class RezervApiFactory(string connectionString)
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(environment);
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -122,7 +125,8 @@ internal sealed class RezervApiFactory(string connectionString)
                 ["Cors:AllowedOrigins:0"] = "https://localhost",
                 ["Admin:Email"] = AdminEmail,
                 ["Admin:Password"] = AdminPassword,
-                ["Admin:FullName"] = "Integration Admin"
+                ["Admin:FullName"] = "Integration Admin",
+                ["DevelopmentSeed:Password"] = developmentSeedPassword
             }));
         builder.ConfigureTestServices(services =>
         {
