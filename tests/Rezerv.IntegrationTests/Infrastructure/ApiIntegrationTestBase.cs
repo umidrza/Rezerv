@@ -444,6 +444,7 @@ internal sealed class IntegrationTestPaymentGateway : IPaymentGateway
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(new PaymentCheckoutResult(
+            $"cs_integration_{request.BookingId:N}",
             $"pi_integration_{request.BookingId:N}",
             "https://checkout.example.test/session"));
     }

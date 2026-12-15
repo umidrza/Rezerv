@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Net;
 using Microsoft.Extensions.Options;
+using Rezerv.Application.Interfaces;
 using Moq;
 using Rezerv.Infrastructure.Services;
 using Rezerv.Infrastructure.Settings;
@@ -10,6 +12,29 @@ namespace Rezerv.Tests;
 public sealed class StripePaymentGatewayTests
 {
     private const string WebhookSecret = "whsec_test_secret";
+
+    [Fact]
+    public async Task CreateCheckout_SendsStableIdempotencyKeyAndAttemptMetadata()
+    {
+        var handler = new RecordingHandler();
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(clientFactory => clientFactory.CreateClient("Stripe"))
+            .Returns(new HttpClient(handler));
+        var gateway = new StripePaymentGateway(
+            Options.Create(new PaymentSettings { SecretKey = "sk_test" }), factory.Object);
+        var attemptId = Guid.NewGuid();
+        var bookingId = Guid.NewGuid();
+
+        var result = await gateway.CreateCheckoutAsync(new PaymentCheckoutRequest(
+            attemptId, bookingId, 50, "usd", "https://ok.test", "https://cancel.test",
+            "stable-attempt-key"));
+
+        Assert.Equal("stable-attempt-key", handler.IdempotencyKey);
+        Assert.Contains($"metadata%5BpaymentAttemptId%5D={attemptId}", handler.FormBody);
+        Assert.Contains($"metadata%5BbookingId%5D={bookingId}", handler.FormBody);
+        Assert.Equal("cs_test", result.CheckoutSessionId);
+        Assert.Equal("pi_test", result.PaymentIntentId);
+    }
 
     [Fact]
     public void VerifyWebhook_AcceptsMatchingSignatureAmongMultipleV1Values()
@@ -87,5 +112,24 @@ public sealed class StripePaymentGatewayTests
         var signedPayload = Encoding.UTF8.GetBytes($"{timestamp}.{payload}");
         return Convert.ToHexString(hmac.ComputeHash(signedPayload))
             .ToLowerInvariant();
+    }
+
+    private sealed class RecordingHandler : HttpMessageHandler
+    {
+        public string? IdempotencyKey { get; private set; }
+        public string FormBody { get; private set; } = string.Empty;
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            IdempotencyKey = request.Headers.GetValues("Idempotency-Key").Single();
+            FormBody = await request.Content!.ReadAsStringAsync(cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    "{\"id\":\"cs_test\",\"url\":\"https://checkout.test/session\",\"payment_intent\":\"pi_test\"}")
+            };
+        }
     }
 }

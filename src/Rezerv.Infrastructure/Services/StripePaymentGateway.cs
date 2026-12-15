@@ -30,13 +30,14 @@ public sealed class StripePaymentGateway(
         using var content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["mode"] = "payment",
+            ["metadata[bookingId]"] = request.BookingId.ToString(),
+            ["metadata[paymentAttemptId]"] = request.AttemptId.ToString(),
             ["success_url"] = request.SuccessUrl,
             ["cancel_url"] = request.CancelUrl,
             ["line_items[0][quantity]"] = "1",
             ["line_items[0][price_data][currency]"] = request.Currency,
             ["line_items[0][price_data][unit_amount]"] = amount.ToString(CultureInfo.InvariantCulture),
             ["line_items[0][price_data][product_data][name]"] = "Rezerv hotel stay",
-            ["metadata[bookingId]"] = request.BookingId.ToString()
         });
 
         using var httpRequest = new HttpRequestMessage(
@@ -49,6 +50,9 @@ public sealed class StripePaymentGateway(
             new AuthenticationHeaderValue(
                 "Bearer",
                 _settings.SecretKey);
+        httpRequest.Headers.TryAddWithoutValidation(
+            "Idempotency-Key",
+            request.IdempotencyKey);
 
         using var client = httpClientFactory.CreateClient("Stripe");
         using var response = await client.SendAsync(
@@ -70,9 +74,7 @@ public sealed class StripePaymentGateway(
             ? paymentIntentElement.GetString()
             : null;
 
-        return new PaymentCheckoutResult(
-            paymentIntent ?? sessionId,
-            url);
+        return new PaymentCheckoutResult(sessionId, paymentIntent, url);
     }
 
     public async Task<PaymentRefundResult> RefundAsync(

@@ -1,14 +1,17 @@
 namespace Rezerv.Application.Interfaces;
 
 public sealed record PaymentCheckoutRequest(
+    Guid AttemptId,
     Guid BookingId,
     decimal Amount,
     string Currency,
     string SuccessUrl,
-    string CancelUrl);
+    string CancelUrl,
+    string IdempotencyKey);
 
 public sealed record PaymentCheckoutResult(
-    string PaymentIntentId,
+    string CheckoutSessionId,
+    string? PaymentIntentId,
     string CheckoutUrl);
 
 public sealed record PaymentRefundResult(

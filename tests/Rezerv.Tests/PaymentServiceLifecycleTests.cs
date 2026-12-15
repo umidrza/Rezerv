@@ -14,6 +14,115 @@ namespace Rezerv.Tests;
 public sealed class PaymentServiceLifecycleTests
 {
     [Fact]
+    public async Task CheckoutCreation_IsPersistedAndRepeatedRequestReusesSession()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+
+        var first = await service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+        var second = await service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+
+        Assert.Equal(first.CheckoutUrl, second.CheckoutUrl);
+        Assert.Single(gateway.CheckoutRequests);
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(gateway.CheckoutRequests[0].IdempotencyKey,
+            (await database.Context.PaymentAttempts.SingleAsync()).IdempotencyKey);
+        Assert.Equal("cs_checkout", (await database.Context.PaymentAttempts.SingleAsync()).CheckoutSessionId);
+        Assert.Equal("pi_checkout", (await database.Context.PaymentAttempts.SingleAsync()).PaymentIntentId);
+        Assert.Equal(PaymentStatus.Processing,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+    }
+
+    [Fact]
+    public async Task CheckoutRetryAfterProviderFailure_ReusesAttemptAndIdempotencyKey()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway { FailNextCheckout = true };
+        var service = CreateService(database.Context, gateway);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test"));
+        var savedKey = (await database.Context.PaymentAttempts.SingleAsync()).IdempotencyKey;
+        var checkout = await service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+
+        Assert.Equal("https://checkout.test/session", checkout.CheckoutUrl);
+        Assert.Equal(2, gateway.CheckoutRequests.Count);
+        Assert.All(gateway.CheckoutRequests, request => Assert.Equal(savedKey, request.IdempotencyKey));
+        Assert.Single(await database.Context.PaymentAttempts.ToListAsync());
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_RejectsExpiredBookingBeforeCallingProvider()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-31), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test"));
+
+        Assert.Empty(gateway.CheckoutRequests);
+        Assert.Empty(await database.Context.PaymentAttempts.ToListAsync());
+    }
+
+    [Fact]
+    public async Task CheckoutRetryAfterPersistenceFailure_ReusesStripeSessionKey()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+        await database.Context.Database.ExecuteSqlRawAsync(
+            "CREATE TRIGGER FailAttemptUpdate BEFORE UPDATE ON PaymentAttempts " +
+            "BEGIN SELECT RAISE(FAIL, 'simulated database failure'); END;");
+
+        await Assert.ThrowsAsync<SqliteException>(() => service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test"));
+        var originalKey = (await database.Context.PaymentAttempts.AsNoTracking().SingleAsync()).IdempotencyKey;
+        await database.Context.Database.ExecuteSqlRawAsync("DROP TRIGGER FailAttemptUpdate;");
+        var recovered = await service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+
+        Assert.Equal("https://checkout.test/session", recovered.CheckoutUrl);
+        Assert.Equal(2, gateway.CheckoutRequests.Count);
+        Assert.All(gateway.CheckoutRequests, request => Assert.Equal(originalKey, request.IdempotencyKey));
+    }
+
+    [Fact]
+    public async Task Database_AllowsOnlyOneActiveAttemptPerBooking()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        database.Context.PaymentAttempts.AddRange(
+            CreateAttempt(booking.Id, PaymentAttemptStatus.Pending),
+            CreateAttempt(booking.Id, PaymentAttemptStatus.Ready));
+
+        await Assert.ThrowsAsync<DbUpdateException>(() =>
+            database.Context.SaveChangesAsync());
+    }
+
+    private static PaymentAttempt CreateAttempt(
+        Guid bookingId,
+        PaymentAttemptStatus status) => new()
+    {
+        Id = Guid.NewGuid(), BookingId = bookingId,
+        IdempotencyKey = Guid.NewGuid().ToString("N"), Status = status,
+        CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
+    };
+
+    [Fact]
     public async Task PaidCheckout_LeavesBookingSubmittedForManagerApproval()
     {
         await using var database = await TestDatabase.CreateAsync();
@@ -91,6 +200,35 @@ public sealed class PaymentServiceLifecycleTests
                 Assert.Equal(booking.TotalPrice, refund.Amount);
                 Assert.Equal("late-booking-payment:pi_test", refund.IdempotencyKey);
             });
+    }
+
+    [Fact]
+    public async Task LatePaymentForExpiredAttempt_IsRefundedWithoutRevivingBooking()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-31), BookingStatus.Cancelled, PaymentStatus.Processing);
+        var attempt = new PaymentAttempt
+        {
+            Id = Guid.NewGuid(), BookingId = booking.Id, IdempotencyKey = "expired-attempt",
+            Status = PaymentAttemptStatus.Expired, CheckoutSessionId = "cs_test",
+            PaymentIntentId = "pi_test", CheckoutUrl = "https://checkout.test/session",
+            CreatedAt = DateTime.UtcNow.AddMinutes(-31), UpdatedAt = DateTime.UtcNow
+        };
+        await database.Context.PaymentAttempts.AddAsync(attempt);
+        await database.Context.SaveChangesAsync();
+        var gateway = new FakePaymentGateway();
+
+        await CreateService(database.Context, gateway).HandleWebhookAsync(
+            CreateWebhook(booking.Id, attemptId: attempt.Id), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        var updatedBooking = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(BookingStatus.Cancelled, updatedBooking.Status);
+        Assert.Equal(PaymentStatus.Refunded, updatedBooking.PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Expired,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+        Assert.Single(gateway.Refunds);
     }
 
     [Fact]
@@ -196,6 +334,33 @@ public sealed class PaymentServiceLifecycleTests
     }
 
     [Fact]
+    public async Task SuccessfulWebhook_ReconcilesAttemptAndBookingByAttemptId()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = new PaymentAttempt
+        {
+            Id = Guid.NewGuid(), BookingId = booking.Id, IdempotencyKey = "attempt-key",
+            Status = PaymentAttemptStatus.Ready, CheckoutSessionId = "cs_test",
+            PaymentIntentId = "pi_test", CheckoutUrl = "https://checkout.test/session",
+            CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
+        };
+        await database.Context.PaymentAttempts.AddAsync(attempt);
+        await database.Context.SaveChangesAsync();
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await service.HandleWebhookAsync(
+            CreateWebhook(booking.Id, attemptId: attempt.Id), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentAttemptStatus.Succeeded,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+        Assert.Equal(PaymentStatus.Paid,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+    }
+
+    [Fact]
     public async Task InvalidWebhookSignature_IsRejectedBeforeEventPersistence()
     {
         await using var database = await TestDatabase.CreateAsync();
@@ -227,7 +392,8 @@ public sealed class PaymentServiceLifecycleTests
         long amountTotal = 25000,
         string currency = "usd",
         string sessionId = "cs_test",
-        string eventType = "checkout.session.completed")
+        string eventType = "checkout.session.completed",
+        Guid? attemptId = null)
     {
         return JsonSerializer.Serialize(new
         {
@@ -242,7 +408,16 @@ public sealed class PaymentServiceLifecycleTests
                     amount_total = amountTotal,
                     currency,
                     payment_intent = "pi_test",
-                    metadata = new { bookingId = bookingId.ToString() }
+                    metadata = attemptId.HasValue
+                        ? new Dictionary<string, string>
+                        {
+                            ["bookingId"] = bookingId.ToString(),
+                            ["paymentAttemptId"] = attemptId.Value.ToString()
+                        }
+                        : new Dictionary<string, string>
+                        {
+                            ["bookingId"] = bookingId.ToString()
+                        }
                 }
             }
         });
@@ -251,11 +426,22 @@ public sealed class PaymentServiceLifecycleTests
     private sealed class FakePaymentGateway : IPaymentGateway
     {
         public List<RefundRequest> Refunds { get; } = [];
+        public List<PaymentCheckoutRequest> CheckoutRequests { get; } = [];
+        public bool FailNextCheckout { get; set; }
 
         public Task<PaymentCheckoutResult> CreateCheckoutAsync(
             PaymentCheckoutRequest request,
-            CancellationToken cancellationToken = default) =>
-            throw new NotImplementedException();
+            CancellationToken cancellationToken = default)
+        {
+            CheckoutRequests.Add(request);
+            if (FailNextCheckout)
+            {
+                FailNextCheckout = false;
+                throw new InvalidOperationException("Provider unavailable");
+            }
+            return Task.FromResult(new PaymentCheckoutResult(
+                "cs_checkout", "pi_checkout", "https://checkout.test/session"));
+        }
 
         public Task<PaymentRefundResult> RefundAsync(
             string paymentIntentId,

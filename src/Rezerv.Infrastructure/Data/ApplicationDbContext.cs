@@ -22,6 +22,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<HotelReview> HotelReviews { get; set; }
     public DbSet<HotelFavorite> HotelFavorites { get; set; }
     public DbSet<PaymentWebhookEvent> PaymentWebhookEvents { get; set; }
+    public DbSet<PaymentAttempt> PaymentAttempts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -139,6 +140,27 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
             entity.HasKey(webhook => webhook.Id);
             entity.HasIndex(webhook => new { webhook.Provider, webhook.EventId })
                 .IsUnique();
+        });
+
+        modelBuilder.Entity<PaymentAttempt>(entity =>
+        {
+            entity.HasKey(attempt => attempt.Id);
+            entity.Property(attempt => attempt.IdempotencyKey)
+                .HasMaxLength(255)
+                .IsRequired();
+            entity.Property(attempt => attempt.CheckoutSessionId).HasMaxLength(255);
+            entity.Property(attempt => attempt.PaymentIntentId).HasMaxLength(255);
+            entity.Property(attempt => attempt.CheckoutUrl).HasMaxLength(2048);
+            entity.Property(attempt => attempt.Version).IsConcurrencyToken();
+            entity.HasOne(attempt => attempt.Booking)
+                .WithMany()
+                .HasForeignKey(attempt => attempt.BookingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(attempt => new { attempt.BookingId, attempt.IdempotencyKey })
+                .IsUnique();
+            entity.HasIndex(attempt => attempt.BookingId)
+                .IsUnique()
+                .HasFilter("\"Status\" IN (0, 1)");
         });
     }
 }

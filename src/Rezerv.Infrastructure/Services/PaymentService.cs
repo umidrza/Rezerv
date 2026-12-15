@@ -29,41 +29,156 @@ public sealed class PaymentService(
         CancellationToken cancellationToken = default)
     {
         var booking = await dbContext.Bookings
-            .Include(candidate => candidate.Hotel)
-            .FirstOrDefaultAsync(
-                candidate =>
-                    candidate.Id == bookingId &&
-                    candidate.UserId == userId,
+            .FirstOrDefaultAsync(candidate =>
+                candidate.Id == bookingId && candidate.UserId == userId,
                 cancellationToken)
             ?? throw new KeyNotFoundException("Booking not found.");
 
-        if (booking.Status != BookingStatus.Submitted &&
-            booking.Status != BookingStatus.Approved)
-            throw new InvalidOperationException(
-                "Payment checkout is not available for this booking.");
+        EnsureCheckoutAllowed(booking);
 
-        if (booking.PaymentStatus == PaymentStatus.Paid)
-            throw new InvalidOperationException("This booking is already paid.");
+        var attempt = await dbContext.PaymentAttempts
+            .AsNoTracking()
+            .Where(candidate => candidate.BookingId == bookingId &&
+                (candidate.Status == PaymentAttemptStatus.Pending ||
+                 candidate.Status == PaymentAttemptStatus.Ready))
+            .OrderByDescending(candidate => candidate.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
 
+        if (attempt is null)
+        {
+            attempt = new PaymentAttempt
+            {
+                Id = Guid.NewGuid(),
+                BookingId = bookingId,
+                IdempotencyKey = $"rezerv-checkout-{Guid.NewGuid():N}",
+                Status = PaymentAttemptStatus.Pending,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            dbContext.PaymentAttempts.Add(attempt);
+            try
+            {
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException)
+            {
+                dbContext.Entry(attempt).State = EntityState.Detached;
+                var activeAttempt = await dbContext.PaymentAttempts
+                    .SingleOrDefaultAsync(candidate =>
+                        candidate.BookingId == bookingId &&
+                        (candidate.Status == PaymentAttemptStatus.Pending ||
+                         candidate.Status == PaymentAttemptStatus.Ready),
+                        cancellationToken);
+                if (activeAttempt is null)
+                    throw;
+                attempt = activeAttempt;
+            }
+        }
+
+        if (attempt.Status == PaymentAttemptStatus.Ready &&
+            !string.IsNullOrWhiteSpace(attempt.CheckoutUrl))
+            return ToCheckoutDto(attempt);
+
+        EnsureCheckoutAllowed(booking);
         var result = await paymentGateway.CreateCheckoutAsync(
             new PaymentCheckoutRequest(
+                attempt.Id,
                 booking.Id,
                 booking.TotalPrice,
                 _paymentSettings.Currency,
                 successUrl,
-                cancelUrl),
+                cancelUrl,
+                attempt.IdempotencyKey),
             cancellationToken);
 
-        booking.PaymentStatus = PaymentStatus.Processing;
-        booking.PaymentIntentId = result.PaymentIntentId;
-        booking.PaymentProviderReference = result.PaymentIntentId;
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await using var transaction = await dbContext.Database
+            .BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+        var now = DateTime.UtcNow;
+        var bookingUpdated = await dbContext.Bookings
+            .Where(candidate => candidate.Id == booking.Id &&
+                (candidate.Status == BookingStatus.Submitted ||
+                 candidate.Status == BookingStatus.Approved) &&
+                candidate.PaymentStatus != PaymentStatus.Paid &&
+                candidate.PaymentStatus != PaymentStatus.Refunded &&
+                candidate.PaymentStatus != PaymentStatus.PartiallyRefunded &&
+                (candidate.Status == BookingStatus.Approved ||
+                 candidate.CreatedAt > now - UnpaidBookingLifetime))
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(candidate => candidate.PaymentStatus, PaymentStatus.Processing)
+                .SetProperty(candidate => candidate.PaymentIntentId,
+                    result.PaymentIntentId ?? result.CheckoutSessionId)
+                .SetProperty(candidate => candidate.PaymentProviderReference,
+                    result.CheckoutSessionId), cancellationToken);
+
+        var targetStatus = bookingUpdated > 0
+            ? PaymentAttemptStatus.Ready
+            : PaymentAttemptStatus.Expired;
+        var attemptUpdated = await dbContext.PaymentAttempts
+            .Where(candidate => candidate.Id == attempt.Id &&
+                (candidate.Status == PaymentAttemptStatus.Pending ||
+                 candidate.Status == PaymentAttemptStatus.Expired))
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(candidate => candidate.Status, targetStatus)
+                .SetProperty(candidate => candidate.CheckoutSessionId, result.CheckoutSessionId)
+                .SetProperty(candidate => candidate.PaymentIntentId, result.PaymentIntentId)
+                .SetProperty(candidate => candidate.CheckoutUrl, result.CheckoutUrl)
+                .SetProperty(candidate => candidate.UpdatedAt, now)
+                .SetProperty(candidate => candidate.Version, candidate => candidate.Version + 1),
+                cancellationToken);
+
+        if (attemptUpdated == 0)
+        {
+            var latestAttempt = await dbContext.PaymentAttempts.AsNoTracking()
+                .FirstOrDefaultAsync(candidate => candidate.Id == attempt.Id, cancellationToken);
+            if (latestAttempt?.Status == PaymentAttemptStatus.Ready)
+            {
+                await transaction.CommitAsync(cancellationToken);
+                return ToCheckoutDto(latestAttempt);
+            }
+        }
+
+        if (bookingUpdated == 0)
+        {
+            await dbContext.Bookings
+                .Where(candidate => candidate.Id == booking.Id)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(candidate => candidate.PaymentIntentId,
+                        result.PaymentIntentId ?? result.CheckoutSessionId)
+                    .SetProperty(candidate => candidate.PaymentProviderReference,
+                        result.CheckoutSessionId), cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        if (bookingUpdated == 0)
+            throw new InvalidOperationException(
+                "This booking expired or became unavailable while checkout was being created.");
 
         return new PaymentCheckoutDto
         {
             CheckoutUrl = result.CheckoutUrl,
-            PaymentIntentId = result.PaymentIntentId
+            PaymentIntentId = result.PaymentIntentId ?? result.CheckoutSessionId
         };
+    }
+
+    private static PaymentCheckoutDto ToCheckoutDto(PaymentAttempt attempt) => new()
+    {
+        CheckoutUrl = attempt.CheckoutUrl!,
+        PaymentIntentId = attempt.PaymentIntentId ?? attempt.CheckoutSessionId ?? string.Empty
+    };
+
+    private static void EnsureCheckoutAllowed(Booking booking)
+    {
+        if (booking.Status != BookingStatus.Submitted &&
+            booking.Status != BookingStatus.Approved)
+            throw new InvalidOperationException(
+                "Payment checkout is not available for this booking.");
+        if (booking.PaymentStatus == PaymentStatus.Paid ||
+            booking.PaymentStatus == PaymentStatus.Refunded ||
+            booking.PaymentStatus == PaymentStatus.PartiallyRefunded)
+            throw new InvalidOperationException("This booking is already paid.");
+        if (booking.Status == BookingStatus.Submitted &&
+            booking.CreatedAt <= DateTime.UtcNow - UnpaidBookingLifetime)
+            throw new InvalidOperationException("This unpaid booking has expired.");
     }
 
     public async Task HandleWebhookAsync(
@@ -165,7 +280,25 @@ public sealed class PaymentService(
             ?? throw new InvalidOperationException(
                 "Paid checkout event refers to an unknown booking.");
 
-        if (!MatchesCheckoutSession(booking, sessionId, paymentIntent))
+        var attemptId = metadata.TryGetProperty("paymentAttemptId", out var attemptElement) &&
+                        Guid.TryParse(attemptElement.GetString(), out var parsedAttemptId)
+            ? parsedAttemptId
+            : (Guid?)null;
+        var paymentAttempt = attemptId.HasValue
+            ? await dbContext.PaymentAttempts.AsNoTracking().FirstOrDefaultAsync(
+                candidate => candidate.Id == attemptId.Value &&
+                             candidate.BookingId == bookingId,
+                cancellationToken)
+            : null;
+        if (attemptId.HasValue && paymentAttempt is null)
+            throw new InvalidOperationException(
+                "Paid checkout event refers to an unknown payment attempt.");
+        var matchesAttempt = paymentAttempt is not null &&
+            paymentAttempt.CheckoutSessionId == sessionId &&
+            (paymentAttempt.PaymentIntentId is null ||
+             paymentAttempt.PaymentIntentId == paymentIntent);
+        if (attemptId.HasValue ? !matchesAttempt :
+            !MatchesCheckoutSession(booking, sessionId, paymentIntent))
             throw new InvalidOperationException(
                 "Paid checkout event does not match the booking payment reference.");
 
@@ -223,6 +356,17 @@ public sealed class PaymentService(
                     .SetProperty(booking => booking.PaymentProviderReference, paymentIntent),
                 cancellationToken);
 
+        if (paidBookingCount > 0 && paymentAttempt is not null)
+        {
+            await dbContext.PaymentAttempts
+                .Where(candidate => candidate.Id == paymentAttempt.Id)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(candidate => candidate.Status, PaymentAttemptStatus.Succeeded)
+                    .SetProperty(candidate => candidate.PaymentIntentId, paymentIntent)
+                    .SetProperty(candidate => candidate.UpdatedAt, now)
+                    .SetProperty(candidate => candidate.Version, candidate => candidate.Version + 1),
+                    cancellationToken);
+        }
         if (paidBookingCount > 0)
             return;
 
@@ -271,6 +415,18 @@ public sealed class PaymentService(
             _paymentSettings.Currency,
             cancellationToken,
             $"late-booking-payment:{paymentIntent}");
+
+        if (paymentAttempt is not null)
+        {
+            await dbContext.PaymentAttempts
+                .Where(candidate => candidate.Id == paymentAttempt.Id)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(candidate => candidate.Status, PaymentAttemptStatus.Expired)
+                    .SetProperty(candidate => candidate.PaymentIntentId, paymentIntent)
+                    .SetProperty(candidate => candidate.UpdatedAt, DateTime.UtcNow)
+                    .SetProperty(candidate => candidate.Version, candidate => candidate.Version + 1),
+                    cancellationToken);
+        }
 
         await dbContext.Bookings
             .Where(candidate =>

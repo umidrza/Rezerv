@@ -134,16 +134,50 @@ public class BookingRepository : IBookingRepository
         DateTime expirationCutoff,
         CancellationToken cancellationToken = default)
     {
-        return _context.Bookings
+        return ExpireUnpaidBookingsAndAttemptsAsync(expirationCutoff, cancellationToken);
+    }
+
+    private async Task<int> ExpireUnpaidBookingsAndAttemptsAsync(
+        DateTime expirationCutoff,
+        CancellationToken cancellationToken)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            cancellationToken);
+        var expiredIds = await _context.Bookings
             .Where(booking =>
                 booking.Status == BookingStatus.Submitted &&
                 booking.PaymentStatus != PaymentStatus.Paid &&
                 booking.CreatedAt <= expirationCutoff)
+            .Select(booking => booking.Id)
+            .ToListAsync(cancellationToken);
+        var count = await _context.Bookings
+            .Where(booking => expiredIds.Contains(booking.Id) &&
+                booking.Status == BookingStatus.Submitted &&
+                booking.PaymentStatus != PaymentStatus.Paid)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(
                     booking => booking.Status,
                     BookingStatus.Cancelled),
                 cancellationToken);
+
+        if (expiredIds.Count > 0)
+        {
+            await _context.PaymentAttempts
+                .Where(attempt => expiredIds.Contains(attempt.BookingId) &&
+                    attempt.Booking.Status == BookingStatus.Cancelled &&
+                    attempt.Booking.PaymentStatus != PaymentStatus.Paid &&
+                    (attempt.Status == PaymentAttemptStatus.Pending ||
+                     attempt.Status == PaymentAttemptStatus.Ready))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(attempt => attempt.Status, PaymentAttemptStatus.Expired)
+                    .SetProperty(attempt => attempt.UpdatedAt, DateTime.UtcNow)
+                    .SetProperty(attempt => attempt.Version, attempt => attempt.Version + 1),
+                    cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return count;
     }
 
     public async Task<bool> IsRoomBookedAsync(
