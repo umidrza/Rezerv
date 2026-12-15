@@ -79,7 +79,8 @@ public sealed class StripePaymentGateway(
         string paymentIntentId,
         decimal amount,
         string currency,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? idempotencyKey = null)
     {
         if (string.IsNullOrWhiteSpace(_settings.SecretKey))
             throw new InvalidOperationException("Payments:SecretKey is not configured.");
@@ -102,6 +103,12 @@ public sealed class StripePaymentGateway(
         };
         httpRequest.Headers.Authorization =
             new AuthenticationHeaderValue("Bearer", _settings.SecretKey);
+        if (!string.IsNullOrWhiteSpace(idempotencyKey))
+        {
+            httpRequest.Headers.TryAddWithoutValidation(
+                "Idempotency-Key",
+                idempotencyKey);
+        }
 
         using var client = httpClientFactory.CreateClient("Stripe");
         using var response = await client.SendAsync(

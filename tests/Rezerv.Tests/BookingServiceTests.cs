@@ -127,6 +127,28 @@ public sealed class BookingServiceTests
     }
 
     [Fact]
+    public async Task ExpireUnpaidBookingsAsync_UsesThirtyMinuteUtcCutoff()
+    {
+        var repository = new Mock<IBookingRepository>();
+        repository.Setup(x => x.ExpireUnpaidSubmittedBookingsAsync(
+                It.IsAny<DateTime>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(2);
+        var service = new BookingService(
+            repository.Object,
+            new Mock<IRoomRepository>().Object,
+            new Mock<IHotelManagerRepository>().Object);
+        var now = new DateTime(2035, 5, 20, 12, 0, 0, DateTimeKind.Utc);
+
+        var expiredCount = await service.ExpireUnpaidBookingsAsync(now);
+
+        Assert.Equal(2, expiredCount);
+        repository.Verify(x => x.ExpireUnpaidSubmittedBookingsAsync(
+            now.AddMinutes(-30),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task CancelBookingAsync_RejectsAnotherUsersBooking()
     {
         var (service, repository) = CreateService();

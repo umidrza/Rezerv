@@ -95,6 +95,73 @@ public sealed class BookingRepositoryTests
                 .Status);
     }
 
+    [Fact]
+    public async Task ExpireUnpaidSubmittedBookingsAsync_ExpiresOnlyUnpaidBookingsAtCutoffAndIsRetrySafe()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var (hotel, room) = await SeedRoomAsync(database.Context);
+        var now = new DateTime(2035, 5, 20, 12, 0, 0, DateTimeKind.Utc);
+        var expired = CreateBooking(
+            hotel,
+            room,
+            BookingStatus.Submitted,
+            now.AddDays(10),
+            now.AddDays(12));
+        expired.CreatedAt = now.AddMinutes(-31);
+        var onCutoff = CreateBooking(
+            hotel,
+            room,
+            BookingStatus.Submitted,
+            now.AddDays(13),
+            now.AddDays(15));
+        onCutoff.CreatedAt = now.AddMinutes(-30);
+        var paid = CreateBooking(
+            hotel,
+            room,
+            BookingStatus.Submitted,
+            now.AddDays(16),
+            now.AddDays(18));
+        paid.CreatedAt = now.AddHours(-1);
+        paid.PaymentStatus = PaymentStatus.Paid;
+        var recent = CreateBooking(
+            hotel,
+            room,
+            BookingStatus.Submitted,
+            now.AddDays(19),
+            now.AddDays(21));
+        recent.CreatedAt = now.AddMinutes(-29);
+        var approved = CreateBooking(
+            hotel,
+            room,
+            BookingStatus.Approved,
+            now.AddDays(22),
+            now.AddDays(24));
+        approved.CreatedAt = now.AddHours(-1);
+        database.Context.Bookings.AddRange(expired, onCutoff, paid, recent, approved);
+        await database.Context.SaveChangesAsync();
+
+        var repository = new BookingRepository(database.Context);
+
+        Assert.Equal(2, await repository.ExpireUnpaidSubmittedBookingsAsync(
+            now.AddMinutes(-30)));
+        Assert.Equal(0, await repository.ExpireUnpaidSubmittedBookingsAsync(
+            now.AddMinutes(-30)));
+
+        database.Context.ChangeTracker.Clear();
+        var bookings = await database.Context.Bookings
+            .ToDictionaryAsync(booking => booking.Id);
+        Assert.Equal(BookingStatus.Cancelled, bookings[expired.Id].Status);
+        Assert.Equal(BookingStatus.Cancelled, bookings[onCutoff.Id].Status);
+        Assert.Equal(BookingStatus.Submitted, bookings[paid.Id].Status);
+        Assert.Equal(PaymentStatus.Paid, bookings[paid.Id].PaymentStatus);
+        Assert.Equal(BookingStatus.Submitted, bookings[recent.Id].Status);
+        Assert.Equal(BookingStatus.Approved, bookings[approved.Id].Status);
+        Assert.True(await new RoomRepository(database.Context).IsRoomAvailableAsync(
+            room.Id,
+            expired.CheckIn,
+            expired.CheckOut));
+    }
+
     [Theory]
     [InlineData(BookingStatus.Submitted)]
     [InlineData(BookingStatus.Approved)]

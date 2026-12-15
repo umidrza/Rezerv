@@ -25,7 +25,8 @@ public interface IPaymentGateway
         string paymentIntentId,
         decimal amount,
         string currency,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        string? idempotencyKey = null);
 
     bool VerifyWebhook(
         string payload,

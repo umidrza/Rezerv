@@ -452,7 +452,8 @@ internal sealed class IntegrationTestPaymentGateway : IPaymentGateway
         string paymentIntentId,
         decimal amount,
         string currency,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? idempotencyKey = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(new PaymentRefundResult(

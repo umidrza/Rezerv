@@ -130,6 +130,22 @@ public class BookingRepository : IBookingRepository
                 cancellationToken);
     }
 
+    public Task<int> ExpireUnpaidSubmittedBookingsAsync(
+        DateTime expirationCutoff,
+        CancellationToken cancellationToken = default)
+    {
+        return _context.Bookings
+            .Where(booking =>
+                booking.Status == BookingStatus.Submitted &&
+                booking.PaymentStatus != PaymentStatus.Paid &&
+                booking.CreatedAt <= expirationCutoff)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    booking => booking.Status,
+                    BookingStatus.Cancelled),
+                cancellationToken);
+    }
+
     public async Task<bool> IsRoomBookedAsync(
         Guid roomId,
         DateTime checkIn,

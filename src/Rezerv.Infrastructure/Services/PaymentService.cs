@@ -1,5 +1,7 @@
 using System.Text.Json;
+using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Rezerv.Application.DTOs.Booking;
 using Rezerv.Application.Interfaces;
 using Rezerv.Domain.Enums;
@@ -12,6 +14,9 @@ public sealed class PaymentService(
     ApplicationDbContext dbContext,
     IPaymentGateway paymentGateway) : IPaymentService
 {
+    private static readonly TimeSpan UnpaidBookingLifetime =
+        TimeSpan.FromMinutes(30);
+
     public async Task<PaymentCheckoutDto> CreateCheckoutAsync(
         Guid bookingId,
         Guid userId,
@@ -72,57 +77,160 @@ public sealed class PaymentService(
         var eventType = root.GetProperty("type").GetString()
             ?? throw new InvalidOperationException("Webhook event type is missing.");
 
-        var existingEvent = await dbContext.PaymentWebhookEvents
-            .FirstOrDefaultAsync(
-                webhook =>
-                    webhook.Provider == "Stripe" &&
-                    webhook.EventId == eventId,
+        await using var transaction = await dbContext.Database
+            .BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+
+        try
+        {
+            var existingEvent = await dbContext.PaymentWebhookEvents
+                .FirstOrDefaultAsync(
+                    webhook =>
+                        webhook.Provider == "Stripe" &&
+                        webhook.EventId == eventId,
+                    cancellationToken);
+            if (existingEvent?.Processed == true)
+            {
+                await transaction.CommitAsync(cancellationToken);
+                return;
+            }
+
+            if (existingEvent is null)
+            {
+                existingEvent = new PaymentWebhookEvent
+                {
+                    Id = Guid.NewGuid(),
+                    Provider = "Stripe",
+                    EventId = eventId,
+                    EventType = eventType
+                };
+                dbContext.PaymentWebhookEvents.Add(existingEvent);
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            if (eventType is "checkout.session.completed" or
+                "checkout.session.async_payment_succeeded")
+            {
+                await ProcessSuccessfulCheckoutAsync(
+                    root.GetProperty("data").GetProperty("object"),
+                    cancellationToken);
+            }
+
+            existingEvent.Processed = true;
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (
+            IsDuplicateWebhookEvent(exception))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+        }
+    }
+
+    private async Task ProcessSuccessfulCheckoutAsync(
+        JsonElement session,
+        CancellationToken cancellationToken)
+    {
+        if (!session.TryGetProperty("payment_status", out var paymentStatus) ||
+            paymentStatus.GetString() != "paid")
+        {
+            return;
+        }
+
+        var paymentIntent = session.TryGetProperty("payment_intent", out var intent)
+            ? intent.GetString()
+            : null;
+        if (string.IsNullOrWhiteSpace(paymentIntent))
+            throw new InvalidOperationException(
+                "Paid checkout event does not contain a payment intent.");
+
+        if (!session.TryGetProperty("metadata", out var metadata) ||
+            !metadata.TryGetProperty("bookingId", out var bookingIdElement) ||
+            !Guid.TryParse(bookingIdElement.GetString(), out var bookingId))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var expirationCutoff = now - UnpaidBookingLifetime;
+        var paidBookingCount = await dbContext.Bookings
+            .Where(booking =>
+                booking.Id == bookingId &&
+                booking.Status == BookingStatus.Submitted &&
+                booking.PaymentStatus != PaymentStatus.Paid &&
+                booking.CreatedAt > expirationCutoff)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(booking => booking.PaymentStatus, PaymentStatus.Paid)
+                    .SetProperty(booking => booking.PaymentIntentId, paymentIntent)
+                    .SetProperty(booking => booking.PaymentProviderReference, paymentIntent),
                 cancellationToken);
-        if (existingEvent?.Processed == true)
+
+        if (paidBookingCount > 0)
             return;
 
-        if (existingEvent is null)
+        var booking = await dbContext.Bookings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(candidate => candidate.Id == bookingId, cancellationToken);
+        if (booking is null || booking.PaymentStatus == PaymentStatus.Paid)
+            return;
+
+        if (booking.Status == BookingStatus.Submitted &&
+            booking.CreatedAt <= expirationCutoff)
         {
-            existingEvent = new Domain.Entities.PaymentWebhookEvent
-            {
-                Id = Guid.NewGuid(),
-                Provider = "Stripe",
-                EventId = eventId,
-                EventType = eventType
-            };
-            dbContext.PaymentWebhookEvents.Add(existingEvent);
+            await dbContext.Bookings
+                .Where(candidate =>
+                    candidate.Id == bookingId &&
+                    candidate.Status == BookingStatus.Submitted &&
+                    candidate.PaymentStatus != PaymentStatus.Paid &&
+                    candidate.CreatedAt <= expirationCutoff)
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(
+                        candidate => candidate.Status,
+                        BookingStatus.Cancelled),
+                    cancellationToken);
+
+            booking = await dbContext.Bookings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(candidate => candidate.Id == bookingId, cancellationToken);
         }
 
-        if (eventType == "checkout.session.completed")
+        if (booking is null ||
+            (booking.Status != BookingStatus.Cancelled &&
+             booking.Status != BookingStatus.Rejected) ||
+            booking.RefundedAmount >= booking.TotalPrice)
         {
-            var session = root.GetProperty("data").GetProperty("object");
-            var paymentIntent = session.TryGetProperty("payment_intent", out var intent)
-                ? intent.GetString()
-                : null;
-            var metadata = session.GetProperty("metadata");
-            var bookingIdValue = metadata.TryGetProperty("bookingId", out var bookingIdElement)
-                ? bookingIdElement.GetString()
-                : null;
-
-            if (!string.IsNullOrWhiteSpace(bookingIdValue) &&
-                Guid.TryParse(bookingIdValue, out var bookingId))
-            {
-                var booking = await dbContext.Bookings
-                    .FirstOrDefaultAsync(
-                        candidate => candidate.Id == bookingId,
-                        cancellationToken);
-
-                if (booking is not null)
-                {
-                    booking.PaymentStatus = PaymentStatus.Paid;
-                    booking.PaymentIntentId = paymentIntent ?? booking.PaymentIntentId;
-                    booking.Status = BookingStatus.Approved;
-                }
-            }
+            return;
         }
 
-        existingEvent.Processed = true;
-        await dbContext.SaveChangesAsync(cancellationToken);
+        var refund = await paymentGateway.RefundAsync(
+            paymentIntent,
+            booking.TotalPrice - booking.RefundedAmount,
+            "usd",
+            cancellationToken,
+            $"late-booking-payment:{paymentIntent}");
+
+        await dbContext.Bookings
+            .Where(candidate =>
+                candidate.Id == bookingId &&
+                (candidate.Status == BookingStatus.Cancelled ||
+                 candidate.Status == BookingStatus.Rejected))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(candidate => candidate.PaymentStatus, PaymentStatus.Refunded)
+                    .SetProperty(candidate => candidate.PaymentIntentId, paymentIntent)
+                    .SetProperty(candidate => candidate.PaymentProviderReference, paymentIntent)
+                    .SetProperty(candidate => candidate.RefundId, refund.RefundId)
+                    .SetProperty(candidate => candidate.RefundedAmount, booking.TotalPrice),
+                cancellationToken);
+    }
+
+    private static bool IsDuplicateWebhookEvent(DbUpdateException exception)
+    {
+        return exception.GetBaseException() is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_PaymentWebhookEvents_Provider_EventId"
+        };
     }
 
     public async Task RefundAsync(

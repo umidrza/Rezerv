@@ -16,6 +16,9 @@ namespace Rezerv.Application.Services;
 /// </summary>
 public class BookingService : IBookingService
 {
+    private static readonly TimeSpan UnpaidBookingLifetime =
+        TimeSpan.FromMinutes(30);
+
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
     private readonly IHotelManagerRepository _hotelManagerRepository;
@@ -307,6 +310,23 @@ public class BookingService : IBookingService
             .CompleteExpiredApprovedBookingsAsync(
                 now ?? DateTime.UtcNow,
                 cancellationToken);
+    }
+
+    public Task<int> ExpireUnpaidBookingsAsync(
+        DateTime? now = null,
+        CancellationToken cancellationToken = default)
+    {
+        var utcNow = now ?? DateTime.UtcNow;
+        if (utcNow.Kind != DateTimeKind.Utc)
+        {
+            utcNow = utcNow.Kind == DateTimeKind.Local
+                ? utcNow.ToUniversalTime()
+                : DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);
+        }
+
+        return _bookingRepository.ExpireUnpaidSubmittedBookingsAsync(
+            utcNow - UnpaidBookingLifetime,
+            cancellationToken);
     }
 
     public async Task<BookingDto?> GetBookingForUserAsync(

@@ -7,7 +7,7 @@ public sealed class BookingCompletionWorker(
     ILogger<BookingCompletionWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan CompletionInterval =
-        TimeSpan.FromMinutes(15);
+        TimeSpan.FromMinutes(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -37,6 +37,9 @@ public sealed class BookingCompletionWorker(
                 .GetRequiredService<IBookingService>();
 
             await bookingService.CompleteExpiredApprovedBookingsAsync(
+                DateTime.UtcNow,
+                cancellationToken);
+            await bookingService.ExpireUnpaidBookingsAsync(
                 DateTime.UtcNow,
                 cancellationToken);
         }
