@@ -39,6 +39,8 @@ public sealed class PaymentLifecycleEndpointTests(PostgreSqlFixture postgres)
                 .SingleAsync(candidate => candidate.Id == booking.Id);
             storedBooking.CreatedAt = DateTime.UtcNow.AddMinutes(-bookingAgeMinutes);
             storedBooking.PaymentStatus = PaymentStatus.Processing;
+            storedBooking.PaymentIntentId = $"cs_lifecycle_{booking.Id:N}";
+            storedBooking.PaymentProviderReference = storedBooking.PaymentIntentId;
             await context.SaveChangesAsync();
         }
 
@@ -50,7 +52,10 @@ public sealed class PaymentLifecycleEndpointTests(PostgreSqlFixture postgres)
             {
                 @object = new
                 {
+                    id = $"cs_lifecycle_{booking.Id:N}",
                     payment_status = "paid",
+                    amount_total = (long)(booking.TotalPrice * 100m),
+                    currency = "usd",
                     payment_intent = $"pi_late_{booking.Id:N}",
                     metadata = new { bookingId = booking.Id.ToString() }
                 }
@@ -72,6 +77,67 @@ public sealed class PaymentLifecycleEndpointTests(PostgreSqlFixture postgres)
             expectedPaymentStatus == PaymentStatus.Refunded
                 ? booking.TotalPrice
                 : 0);
+    }
+
+    [Fact]
+    public async Task ConcurrentDuplicateSuccessfulWebhook_ProcessesPaymentOnce()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customer = await RegisterCustomerAsync();
+        var booking = await CreateBookingAsync(
+            customer.Client,
+            hotel.Id,
+            room.Id);
+        var sessionId = $"cs_duplicate_{booking.Id:N}";
+
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+            var storedBooking = await context.Bookings
+                .SingleAsync(candidate => candidate.Id == booking.Id);
+            storedBooking.PaymentStatus = PaymentStatus.Processing;
+            storedBooking.PaymentIntentId = sessionId;
+            storedBooking.PaymentProviderReference = sessionId;
+            await context.SaveChangesAsync();
+        }
+
+        var eventId = $"evt_duplicate_{Guid.NewGuid():N}";
+        var webhook = JsonSerializer.Serialize(new
+        {
+            id = eventId,
+            type = "checkout.session.completed",
+            data = new
+            {
+                @object = new
+                {
+                    id = sessionId,
+                    payment_status = "paid",
+                    amount_total = (long)(booking.TotalPrice * 100m),
+                    currency = "usd",
+                    payment_intent = $"pi_duplicate_{booking.Id:N}",
+                    metadata = new { bookingId = booking.Id.ToString() }
+                }
+            }
+        });
+
+        await Task.WhenAll(
+            HandlePaymentWebhookAsync(webhook),
+            HandlePaymentWebhookAsync(webhook));
+
+        await using var resultScope = Services.CreateAsyncScope();
+        var resultContext = resultScope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+        var finalBooking = await resultContext.Bookings
+            .SingleAsync(candidate => candidate.Id == booking.Id);
+        finalBooking.Status.Should().Be(BookingStatus.Submitted);
+        finalBooking.PaymentStatus.Should().Be(PaymentStatus.Paid);
+        (await resultContext.PaymentWebhookEvents.CountAsync(
+            paymentEvent => paymentEvent.EventId == eventId))
+            .Should().Be(1);
     }
 
     private async Task ExpireBookingsAsync()

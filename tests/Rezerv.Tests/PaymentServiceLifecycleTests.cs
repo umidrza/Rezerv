@@ -1,10 +1,12 @@
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Rezerv.Application.Interfaces;
 using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
 using Rezerv.Infrastructure.Data;
+using Rezerv.Infrastructure.Settings;
 using Rezerv.Infrastructure.Services;
 
 namespace Rezerv.Tests;
@@ -20,7 +22,7 @@ public sealed class PaymentServiceLifecycleTests
             BookingStatus.Submitted,
             PaymentStatus.Processing);
         var gateway = new FakePaymentGateway();
-        var service = new PaymentService(database.Context, gateway);
+        var service = CreateService(database.Context, gateway);
 
         await service.HandleWebhookAsync(CreateWebhook(booking.Id), "valid");
 
@@ -41,7 +43,7 @@ public sealed class PaymentServiceLifecycleTests
             BookingStatus.Submitted,
             PaymentStatus.Processing);
         var gateway = new FakePaymentGateway();
-        var service = new PaymentService(database.Context, gateway);
+        var service = CreateService(database.Context, gateway);
 
         await service.HandleWebhookAsync(
             CreateWebhook(booking.Id, paymentStatus: "unpaid"),
@@ -67,7 +69,7 @@ public sealed class PaymentServiceLifecycleTests
             initialStatus,
             PaymentStatus.Processing);
         var gateway = new FakePaymentGateway();
-        var service = new PaymentService(database.Context, gateway);
+        var service = CreateService(database.Context, gateway);
 
         await service.HandleWebhookAsync(CreateWebhook(booking.Id), "valid");
 
@@ -100,7 +102,7 @@ public sealed class PaymentServiceLifecycleTests
             BookingStatus.Submitted,
             PaymentStatus.Processing);
         var gateway = new FakePaymentGateway();
-        var service = new PaymentService(database.Context, gateway);
+        var service = CreateService(database.Context, gateway);
         var webhook = CreateWebhook(booking.Id, eventId: "evt_duplicate");
 
         await service.HandleWebhookAsync(webhook, "valid");
@@ -113,20 +115,132 @@ public sealed class PaymentServiceLifecycleTests
             .SingleAsync());
     }
 
+    [Theory]
+    [InlineData(24000, "usd")]
+    [InlineData(25000, "eur")]
+    public async Task PaidCheckoutWithWrongAmountOrCurrency_IsRejected(
+        long amountTotal,
+        string currency)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5),
+            BookingStatus.Submitted,
+            PaymentStatus.Processing);
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.HandleWebhookAsync(
+                CreateWebhook(booking.Id, amountTotal: amountTotal, currency: currency),
+                "valid"));
+
+        database.Context.ChangeTracker.Clear();
+        var unchanged = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(BookingStatus.Submitted, unchanged.Status);
+        Assert.Equal(PaymentStatus.Processing, unchanged.PaymentStatus);
+        Assert.Empty(await database.Context.PaymentWebhookEvents.ToListAsync());
+    }
+
+    [Fact]
+    public async Task PaidCheckoutWithUnknownBooking_IsRejected()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.HandleWebhookAsync(CreateWebhook(Guid.NewGuid()), "valid"));
+
+        Assert.Empty(await database.Context.PaymentWebhookEvents.ToListAsync());
+    }
+
+    [Fact]
+    public async Task PaidCheckoutWithDifferentSessionReference_IsRejected()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5),
+            BookingStatus.Submitted,
+            PaymentStatus.Processing);
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.HandleWebhookAsync(
+                CreateWebhook(booking.Id, sessionId: "cs_unrelated"),
+                "valid"));
+
+        database.Context.ChangeTracker.Clear();
+        var unchanged = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(PaymentStatus.Processing, unchanged.PaymentStatus);
+    }
+
+    [Fact]
+    public async Task AsyncPaymentSucceededEvent_MarksEligibleBookingPaid()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5),
+            BookingStatus.Submitted,
+            PaymentStatus.Processing);
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await service.HandleWebhookAsync(
+            CreateWebhook(
+                booking.Id,
+                eventType: "checkout.session.async_payment_succeeded"),
+            "valid");
+
+        database.Context.ChangeTracker.Clear();
+        var updated = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(BookingStatus.Submitted, updated.Status);
+        Assert.Equal(PaymentStatus.Paid, updated.PaymentStatus);
+    }
+
+    [Fact]
+    public async Task InvalidWebhookSignature_IsRejectedBeforeEventPersistence()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5),
+            BookingStatus.Submitted,
+            PaymentStatus.Processing);
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.HandleWebhookAsync(CreateWebhook(booking.Id), "invalid"));
+
+        Assert.Empty(await database.Context.PaymentWebhookEvents.ToListAsync());
+    }
+
+    private static PaymentService CreateService(
+        ApplicationDbContext context,
+        IPaymentGateway gateway,
+        string currency = "usd") =>
+        new(
+            context,
+            gateway,
+            Options.Create(new PaymentSettings { Currency = currency }));
+
     private static string CreateWebhook(
         Guid bookingId,
         string paymentStatus = "paid",
-        string eventId = "evt_test")
+        string eventId = "evt_test",
+        long amountTotal = 25000,
+        string currency = "usd",
+        string sessionId = "cs_test",
+        string eventType = "checkout.session.completed")
     {
         return JsonSerializer.Serialize(new
         {
             id = eventId,
-            type = "checkout.session.completed",
+            type = eventType,
             data = new
             {
                 @object = new
                 {
+                    id = sessionId,
                     payment_status = paymentStatus,
+                    amount_total = amountTotal,
+                    currency,
                     payment_intent = "pi_test",
                     metadata = new { bookingId = bookingId.ToString() }
                 }
@@ -233,6 +347,8 @@ public sealed class PaymentServiceLifecycleTests
                 TotalPrice = 250,
                 Status = status,
                 PaymentStatus = paymentStatus,
+                PaymentIntentId = "cs_test",
+                PaymentProviderReference = "cs_test",
                 CreatedAt = createdAt
             };
 

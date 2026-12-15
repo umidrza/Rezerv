@@ -133,37 +133,53 @@ public sealed class StripePaymentGateway(
         if (string.IsNullOrWhiteSpace(signature))
             return false;
 
-        var timestamp = GetSignatureValue(signature, "t");
-        var expected = GetSignatureValue(signature, "v1");
-        if (timestamp is null || expected is null)
+        var timestamp = GetSignatureValues(signature, "t").FirstOrDefault();
+        var expectedSignatures = GetSignatureValues(signature, "v1").ToArray();
+        if (timestamp is null || expectedSignatures.Length == 0)
             return false;
 
-        if (!long.TryParse(timestamp, out var unixTimestamp))
+        if (!long.TryParse(
+                timestamp,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var unixTimestamp))
             return false;
 
-        var eventTime = DateTimeOffset.FromUnixTimeSeconds(unixTimestamp);
+        DateTimeOffset eventTime;
+        try
+        {
+            eventTime = DateTimeOffset.FromUnixTimeSeconds(unixTimestamp);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
+
         if (Math.Abs((DateTimeOffset.UtcNow - eventTime).TotalMinutes) > 5)
             return false;
 
         using var hmac = new HMACSHA256(
             Encoding.UTF8.GetBytes(_settings.WebhookSecret));
         var signedPayload = Encoding.UTF8.GetBytes($"{timestamp}.{payload}");
-        var actual = Convert.ToHexString(
-            hmac.ComputeHash(signedPayload)).ToLowerInvariant();
+        var actual = Encoding.ASCII.GetBytes(Convert.ToHexString(
+            hmac.ComputeHash(signedPayload)).ToLowerInvariant());
 
-        return CryptographicOperations.FixedTimeEquals(
-            Encoding.ASCII.GetBytes(actual),
-            Encoding.ASCII.GetBytes(expected));
+        return expectedSignatures.Any(expected =>
+            CryptographicOperations.FixedTimeEquals(
+                actual,
+                Encoding.ASCII.GetBytes(expected)));
     }
 
-    private static string? GetSignatureValue(
+    private static IEnumerable<string> GetSignatureValues(
         string signature,
         string key)
     {
         return signature.Split(',')
             .Select(part => part.Split('=', 2))
-            .Where(parts => parts.Length == 2 && parts[0] == key)
-            .Select(parts => parts[1])
-            .FirstOrDefault();
+            .Where(parts =>
+                parts.Length == 2 &&
+                parts[0].Trim() == key &&
+                !string.IsNullOrWhiteSpace(parts[1]))
+            .Select(parts => parts[1].Trim());
     }
 }

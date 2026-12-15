@@ -1,21 +1,25 @@
-using System.Text.Json;
 using System.Data;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Npgsql;
 using Rezerv.Application.DTOs.Booking;
 using Rezerv.Application.Interfaces;
 using Rezerv.Domain.Enums;
-using Rezerv.Infrastructure.Data;
 using Rezerv.Domain.Entities;
+using Rezerv.Infrastructure.Data;
+using Rezerv.Infrastructure.Settings;
 
 namespace Rezerv.Infrastructure.Services;
 
 public sealed class PaymentService(
     ApplicationDbContext dbContext,
-    IPaymentGateway paymentGateway) : IPaymentService
+    IPaymentGateway paymentGateway,
+    IOptions<PaymentSettings> paymentOptions) : IPaymentService
 {
     private static readonly TimeSpan UnpaidBookingLifetime =
         TimeSpan.FromMinutes(30);
+    private readonly PaymentSettings _paymentSettings = paymentOptions.Value;
 
     public async Task<PaymentCheckoutDto> CreateCheckoutAsync(
         Guid bookingId,
@@ -45,7 +49,7 @@ public sealed class PaymentService(
             new PaymentCheckoutRequest(
                 booking.Id,
                 booking.TotalPrice,
-                "usd",
+                _paymentSettings.Currency,
                 successUrl,
                 cancelUrl),
             cancellationToken);
@@ -139,13 +143,63 @@ public sealed class PaymentService(
         var paymentIntent = session.TryGetProperty("payment_intent", out var intent)
             ? intent.GetString()
             : null;
-        if (string.IsNullOrWhiteSpace(paymentIntent))
+        var sessionId = session.TryGetProperty("id", out var sessionIdElement)
+            ? sessionIdElement.GetString()
+            : null;
+        if (string.IsNullOrWhiteSpace(paymentIntent) ||
+            string.IsNullOrWhiteSpace(sessionId))
             throw new InvalidOperationException(
-                "Paid checkout event does not contain a payment intent.");
+                "Paid checkout event is missing its session or payment intent ID.");
 
         if (!session.TryGetProperty("metadata", out var metadata) ||
             !metadata.TryGetProperty("bookingId", out var bookingIdElement) ||
             !Guid.TryParse(bookingIdElement.GetString(), out var bookingId))
+        {
+            throw new InvalidOperationException(
+                "Paid checkout event does not contain a valid booking ID.");
+        }
+
+        var booking = await dbContext.Bookings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(candidate => candidate.Id == bookingId, cancellationToken)
+            ?? throw new InvalidOperationException(
+                "Paid checkout event refers to an unknown booking.");
+
+        if (!MatchesCheckoutSession(booking, sessionId, paymentIntent))
+            throw new InvalidOperationException(
+                "Paid checkout event does not match the booking payment reference.");
+
+        if (!session.TryGetProperty("amount_total", out var amountElement) ||
+            !amountElement.TryGetInt64(out var amountTotal) ||
+            !session.TryGetProperty("currency", out var currencyElement) ||
+            string.IsNullOrWhiteSpace(currencyElement.GetString()))
+        {
+            throw new InvalidOperationException(
+                "Paid checkout event is missing its amount or currency.");
+        }
+
+        var expectedAmount = (long)Math.Round(
+            booking.TotalPrice * 100m,
+            0,
+            MidpointRounding.AwayFromZero);
+        if (amountTotal != expectedAmount ||
+            !string.Equals(
+                currencyElement.GetString(),
+                _paymentSettings.Currency,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Paid checkout amount or currency does not match the booking.");
+        }
+
+        if ((booking.Status == BookingStatus.Submitted ||
+             booking.Status == BookingStatus.Approved) &&
+            booking.PaymentStatus == PaymentStatus.Paid)
+        {
+            return;
+        }
+
+        if (booking.RefundedAmount >= booking.TotalPrice)
         {
             return;
         }
@@ -156,8 +210,12 @@ public sealed class PaymentService(
             .Where(booking =>
                 booking.Id == bookingId &&
                 booking.Status == BookingStatus.Submitted &&
-                booking.PaymentStatus != PaymentStatus.Paid &&
-                booking.CreatedAt > expirationCutoff)
+                booking.PaymentStatus == PaymentStatus.Processing &&
+                booking.CreatedAt > expirationCutoff &&
+                (booking.PaymentIntentId == sessionId ||
+                 booking.PaymentIntentId == paymentIntent ||
+                 booking.PaymentProviderReference == sessionId ||
+                 booking.PaymentProviderReference == paymentIntent))
             .ExecuteUpdateAsync(
                 setters => setters
                     .SetProperty(booking => booking.PaymentStatus, PaymentStatus.Paid)
@@ -168,10 +226,14 @@ public sealed class PaymentService(
         if (paidBookingCount > 0)
             return;
 
-        var booking = await dbContext.Bookings
+        booking = await dbContext.Bookings
             .AsNoTracking()
             .FirstOrDefaultAsync(candidate => candidate.Id == bookingId, cancellationToken);
-        if (booking is null || booking.PaymentStatus == PaymentStatus.Paid)
+        if (booking is null ||
+            (booking.PaymentStatus == PaymentStatus.Paid &&
+             (booking.Status == BookingStatus.Submitted ||
+              booking.Status == BookingStatus.Approved)) ||
+            booking.RefundedAmount >= booking.TotalPrice)
             return;
 
         if (booking.Status == BookingStatus.Submitted &&
@@ -181,7 +243,7 @@ public sealed class PaymentService(
                 .Where(candidate =>
                     candidate.Id == bookingId &&
                     candidate.Status == BookingStatus.Submitted &&
-                    candidate.PaymentStatus != PaymentStatus.Paid &&
+                    candidate.PaymentStatus == PaymentStatus.Processing &&
                     candidate.CreatedAt <= expirationCutoff)
                 .ExecuteUpdateAsync(
                     setters => setters.SetProperty(
@@ -196,7 +258,8 @@ public sealed class PaymentService(
 
         if (booking is null ||
             (booking.Status != BookingStatus.Cancelled &&
-             booking.Status != BookingStatus.Rejected) ||
+             booking.Status != BookingStatus.Rejected &&
+             booking.Status != BookingStatus.Completed) ||
             booking.RefundedAmount >= booking.TotalPrice)
         {
             return;
@@ -205,7 +268,7 @@ public sealed class PaymentService(
         var refund = await paymentGateway.RefundAsync(
             paymentIntent,
             booking.TotalPrice - booking.RefundedAmount,
-            "usd",
+            _paymentSettings.Currency,
             cancellationToken,
             $"late-booking-payment:{paymentIntent}");
 
@@ -213,7 +276,8 @@ public sealed class PaymentService(
             .Where(candidate =>
                 candidate.Id == bookingId &&
                 (candidate.Status == BookingStatus.Cancelled ||
-                 candidate.Status == BookingStatus.Rejected))
+                 candidate.Status == BookingStatus.Rejected ||
+                 candidate.Status == BookingStatus.Completed))
             .ExecuteUpdateAsync(
                 setters => setters
                     .SetProperty(candidate => candidate.PaymentStatus, PaymentStatus.Refunded)
@@ -222,6 +286,24 @@ public sealed class PaymentService(
                     .SetProperty(candidate => candidate.RefundId, refund.RefundId)
                     .SetProperty(candidate => candidate.RefundedAmount, booking.TotalPrice),
                 cancellationToken);
+    }
+
+    private static bool MatchesCheckoutSession(
+        Booking booking,
+        string sessionId,
+        string paymentIntent)
+    {
+        return Matches(booking.PaymentIntentId, sessionId, paymentIntent) ||
+               Matches(booking.PaymentProviderReference, sessionId, paymentIntent);
+    }
+
+    private static bool Matches(
+        string? storedReference,
+        string sessionId,
+        string paymentIntent)
+    {
+        return string.Equals(storedReference, sessionId, StringComparison.Ordinal) ||
+               string.Equals(storedReference, paymentIntent, StringComparison.Ordinal);
     }
 
     private static bool IsDuplicateWebhookEvent(DbUpdateException exception)
@@ -258,7 +340,7 @@ public sealed class PaymentService(
         var refund = await paymentGateway.RefundAsync(
             booking.PaymentIntentId,
             booking.TotalPrice - booking.RefundedAmount,
-            "usd",
+            _paymentSettings.Currency,
             cancellationToken);
 
         booking.RefundId = refund.RefundId;
