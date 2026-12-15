@@ -59,6 +59,12 @@ services:
     networks:
       rezerv:
         ipv4_address: 172.30.0.10
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
@@ -78,7 +84,7 @@ services:
         ipv4_address: 172.30.0.20
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   postgres_data:
