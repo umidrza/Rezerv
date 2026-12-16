@@ -5,6 +5,7 @@ import type { Booking } from "../../../types/booking";
 
 import BookingStatusBadge from "./BookingStatusBadge";
 import BookingActions from "./BookingActions";
+import { formatCurrency } from "../../../utils/formatCurrency";
 
 import {
     canCancelBooking,
@@ -63,7 +64,7 @@ export default function BookingCard({
             <div className="mt-5 border-t border-slate-100 pt-4">
                 <p className="text-sm text-slate-500">Total price</p>
                 <p className="text-xl font-bold text-orange-600">
-                    ${booking.totalPrice.toFixed(2)}
+                    {formatCurrency(booking.totalPrice)}
                 </p>
             </div>
 

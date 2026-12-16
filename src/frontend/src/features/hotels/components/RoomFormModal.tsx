@@ -73,16 +73,15 @@ function RoomForm({
     }
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-orange-500";
-  const labelClass = "mb-1 block text-sm font-medium text-slate-700";
+  const inputClass = "field-control";
+  const labelClass = "mb-2 block text-sm font-medium text-slate-700";
 
   return (
     <ModalShell
       aria-labelledby="room-form-title"
       onEscapeKeyDown={onClose}
     >
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl sm:p-6">
         <h2 id="room-form-title" className="text-xl font-semibold text-slate-900">
           {isEditing ? "Edit Room" : "Add Room"}
         </h2>
@@ -114,12 +113,12 @@ function RoomForm({
             <ErrorMessage message={error} className="text-sm text-red-600" />
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              className="h-11 w-full rounded-lg border border-slate-300 px-4 text-sm text-slate-700 hover:bg-slate-50 sm:w-auto"
             >
               Cancel
             </button>
@@ -127,7 +126,7 @@ function RoomForm({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700 disabled:opacity-50"
+              className="h-11 w-full rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50 sm:w-auto"
             >
               {saving
                 ? "Saving..."

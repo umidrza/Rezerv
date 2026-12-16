@@ -49,7 +49,7 @@ export default function RoomCard({
                     className={`flex cursor-pointer items-center justify-between rounded-lg border p-4 transition ${
                         selectedRoomId === room.id
                             ? "border-orange-500 bg-orange-50"
-                            : "border-slate-200 hover:border-orange-300"
+                            : "border-slate-200 hover:border-orange-300 focus-within:ring-2 focus-within:ring-orange-200"
                     }`}
                 >
                     <div>

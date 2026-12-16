@@ -6,11 +6,13 @@ import SuccessMessage from "../../../components/SuccessMessage";
 
 interface HotelImagesManagerProps {
     hotelId: string;
+    hotelName?: string;
     primaryImageId: string | null;
 }
 
 export default function HotelImagesManager({
     hotelId,
+    hotelName,
     primaryImageId,
 }: HotelImagesManagerProps) {
     const {
@@ -66,7 +68,7 @@ export default function HotelImagesManager({
                     </p>
                 </div>
 
-                <label className="cursor-pointer rounded-lg bg-orange-500 px-5 py-3 font-semibold text-white hover:bg-orange-600">
+                <label className="cursor-pointer rounded-lg bg-orange-600 px-5 py-3 font-semibold text-white transition hover:bg-orange-700 focus-within:ring-2 focus-within:ring-orange-300 focus-within:ring-offset-2">
                     {saving ? "Processing..." : "Upload Image"}
 
                     <input
@@ -74,7 +76,7 @@ export default function HotelImagesManager({
                         accept=".jpg,.jpeg,.png,.webp"
                         onChange={handleFileChange}
                         disabled={saving}
-                        className="hidden"
+                        className="sr-only"
                     />
                 </label>
             </div>
@@ -112,7 +114,7 @@ export default function HotelImagesManager({
                             >
                                 <img
                                     src={getAssetUrl(image.imageUrl)}
-                                    alt="Hotel"
+                                    alt={`${hotelName || "Hotel"} gallery image`}
                                     className="aspect-[4/3] w-full object-cover"
                                 />
 

@@ -70,7 +70,7 @@ export default function VerifyEmailPage() {
                     type="button"
                     onClick={resend}
                     disabled={loading}
-                    className="mt-5 w-full rounded-lg border border-orange-500 py-3 font-semibold text-orange-600 disabled:opacity-60"
+                    className="mt-5 h-12 w-full rounded-lg border border-orange-200 bg-orange-50 font-semibold text-orange-800 transition hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     Resend verification email
                 </button>

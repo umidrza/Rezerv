@@ -103,15 +103,8 @@ export default function MyHotelsPage() {
                                 hotel={hotel}
                                 onEdit={handleEdit}
                                 onToggleStatus={toggleHotelStatus}
+                                onManageImages={handleManageImages}
                             />
-
-                            <button
-                                type="button"
-                                onClick={() => handleManageImages(hotel)}
-                                className="mt-3 w-full rounded-lg bg-slate-800 px-4 py-3 font-semibold text-white hover:bg-slate-700"
-                            >
-                                Manage Images
-                            </button>
                         </div>
                     ))}
                 </div>
@@ -136,6 +129,7 @@ export default function MyHotelsPage() {
 
                     <HotelImagesManager
                         hotelId={imageHotel.id}
+                        hotelName={imageHotel.name}
                         primaryImageId={imageHotel.primaryImageId}
                     />
                 </div>

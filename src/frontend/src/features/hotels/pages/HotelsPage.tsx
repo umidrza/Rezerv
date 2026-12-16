@@ -133,7 +133,7 @@ export default function HotelsPage() {
       <section className="relative overflow-hidden bg-slate-950 px-4 pb-8 pt-14 text-white sm:px-6 sm:pb-10 sm:pt-16">
         <div className="relative mx-auto max-w-7xl">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">Stay somewhere memorable</p>
-          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Find a stay that feels like yours.</h1>
+          <h1 className="w-full min-w-0 max-w-2xl break-words whitespace-normal text-balance text-3xl font-semibold tracking-tight sm:text-5xl">Find a stay that feels like yours.</h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">Thoughtful places, trusted guest reviews, and an easier way to plan your next trip.</p>
           <div aria-hidden="true" className="absolute -right-20 -top-28 hidden h-80 w-80 rounded-full border border-white/10 md:block" />
           <div aria-hidden="true" className="absolute -right-8 -top-16 hidden h-56 w-56 rounded-full border border-orange-400/25 md:block" />

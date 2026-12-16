@@ -71,8 +71,8 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
     await onSave(hotel.id, form);
   }
 
-  const inputClass = "w-full rounded-lg border p-3";
-  const labelClass = "mb-1 block text-sm font-medium";
+  const inputClass = "field-control";
+  const labelClass = "mb-2 block text-sm font-medium text-slate-700";
 
   return (
     <ModalShell
@@ -82,7 +82,7 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
     >
       <form
         onSubmit={handleSubmit}
-        className="my-8 w-full max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-xl"
+        className="my-8 w-full max-w-2xl space-y-4 rounded-xl bg-white p-5 shadow-xl sm:p-6"
       >
         <h2 id="edit-hotel-title" className="text-2xl font-bold text-slate-900">Edit Hotel</h2>
 
@@ -102,7 +102,7 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
             value={form.description}
             onChange={handleChange}
             rows={3}
-            className={inputClass}
+            className="field-control h-28 resize-y py-3"
           />
         </FormField>
 
@@ -160,11 +160,11 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           />
         </FormField>
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:gap-3">
           <button
             type="submit"
             disabled={saving}
-            className="flex-1 rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
+            className="h-12 flex-1 rounded-lg bg-orange-600 px-4 font-semibold text-white transition hover:bg-orange-700 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>
@@ -173,7 +173,7 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="flex-1 rounded-lg border px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50"
+            className="h-12 flex-1 rounded-lg border border-slate-300 px-4 font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             Cancel
           </button>

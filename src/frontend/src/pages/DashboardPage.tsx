@@ -14,6 +14,7 @@ import { formatBookingDate } from "../features/bookings/utils/bookingUtils";
 import { useAsyncData } from "../hooks/useAsyncData";
 import ErrorMessage from "../components/ErrorMessage";
 import { Building2, CalendarDays, CircleCheck, Clock3, Users } from "lucide-react";
+import { formatCurrency } from "../utils/formatCurrency";
 
 export default function DashboardPage() {
     const { isAdmin, isHotelManager, isCustomer } = useAuth();
@@ -74,32 +75,27 @@ export default function DashboardPage() {
         {
             label: "Total Bookings",
             value: dashboard.totalBookings,
-            color: "bg-blue-50 text-blue-600",
             icon: CalendarDays,
         },
         {
             label: "Pending Bookings",
             value: dashboard.pendingBookings,
-            color: "bg-amber-50 text-amber-600",
             icon: Clock3,
         },
         {
             label: "Approved Bookings",
             value: dashboard.approvedBookings,
-            color: "bg-emerald-50 text-emerald-600",
             icon: CircleCheck,
         },
         ...(isCustomer ? [] : [
             {
                 label: "Total Hotels",
                 value: dashboard.totalHotels,
-                color: "bg-purple-50 text-purple-600",
                 icon: Building2,
             },
             {
                 label: "Active Hotels",
                 value: dashboard.activeHotels,
-                color: "bg-teal-50 text-teal-600",
                 icon: Building2,
             },
         ]),
@@ -107,7 +103,6 @@ export default function DashboardPage() {
             {
                 label: "Total Users",
                 value: dashboard.totalUsers,
-                color: "bg-rose-50 text-rose-600",
                 icon: Users,
             },
         ] : []),
@@ -140,7 +135,7 @@ export default function DashboardPage() {
                                     {stat.label}
                                 </p>
                                 <span
-                                    className={`flex h-10 w-10 items-center justify-center rounded-lg ${stat.color}`}
+                                    className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-700"
                                 >
                                     <stat.icon size={19} aria-hidden="true" />
                                 </span>
@@ -212,7 +207,7 @@ export default function DashboardPage() {
                                                 {formatBookingDate(booking.checkOut)}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">
-                                                ${booking.totalPrice.toLocaleString()}
+                                                {formatCurrency(booking.totalPrice)}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4">
                                                 <BookingStatusBadge

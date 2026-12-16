@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { getHotelImages } from "../../../services/hotelImageService";
 import { getAssetUrl } from "../../../services/api";
@@ -85,13 +86,13 @@ export default function HotelImageGallery({
 
     if (loading) {
         return (
-            <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
+            <div className="aspect-[4/3] animate-pulse rounded-xl bg-slate-200 sm:aspect-[2/1] lg:aspect-auto lg:h-96" />
         );
     }
 
     if (images.length === 0) {
         return (
-            <div className="flex h-96 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+            <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-slate-100 text-slate-500 sm:aspect-[2/1] lg:aspect-auto lg:h-96">
                 No images available
             </div>
         );
@@ -108,7 +109,7 @@ export default function HotelImageGallery({
                 <img
                     src={images[currentIndex].url}
                     alt={`${hotelName}, photo ${currentIndex + 1} of ${images.length}`}
-                    className="h-96 w-full object-cover"
+                    className="aspect-[4/3] w-full object-cover sm:aspect-[2/1] lg:aspect-auto lg:h-96"
                 />
 
                 {images.length > 1 && (
@@ -117,18 +118,18 @@ export default function HotelImageGallery({
                             type="button"
                             onClick={showPrevious}
                             aria-label={`Previous photo of ${hotelName}`}
-                            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-3 text-white opacity-0 transition hover:bg-black/70 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 group-hover:opacity-100"
+                            className="absolute left-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-sm transition hover:bg-black/75 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 sm:left-4"
                         >
-                            &#10094;
+                            <ChevronLeft size={22} aria-hidden="true" />
                         </button>
 
                         <button
                             type="button"
                             onClick={showNext}
                             aria-label={`Next photo of ${hotelName}`}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-3 text-white opacity-0 transition hover:bg-black/70 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 group-hover:opacity-100"
+                            className="absolute right-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-sm transition hover:bg-black/75 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 sm:right-4"
                         >
-                            &#10095;
+                            <ChevronRight size={22} aria-hidden="true" />
                         </button>
 
                         <div className="absolute bottom-4 right-4 rounded-full bg-black/60 px-3 py-1 text-sm text-white">

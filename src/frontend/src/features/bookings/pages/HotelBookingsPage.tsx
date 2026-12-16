@@ -90,9 +90,10 @@ export default function HotelBookingsPage() {
             </div>
 
             {bookings.length === 0 ? (
-                <p className="mt-6 text-slate-500">
-                    No booking requests found.
-                </p>
+                <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+                    <p className="font-semibold text-slate-800">No booking requests yet</p>
+                    <p className="mt-1 text-sm text-slate-500">New reservations for this property will appear here.</p>
+                </div>
             ) : (
                 <BookingList>
                     {bookings.map((booking) => (

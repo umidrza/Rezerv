@@ -13,6 +13,9 @@ export default function Navbar() {
   const [logoutError, setLogoutError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const linkClass = (path: string) => `rounded-lg px-3 py-2 text-sm font-medium transition ${location.pathname === path ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"}`;
+  const closeMenu = () => setMenuOpen(false);
+
   async function handleLogout() {
     setLogoutError("");
 
@@ -40,15 +43,11 @@ export default function Navbar() {
           <span className="text-xl font-bold tracking-tight text-slate-900">Rezerv<span className="text-orange-600">.</span></span>
         </Link>
 
-        <button type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden">
+        <button type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden">
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        <nav className={`${menuOpen ? "absolute inset-x-0 top-full flex border-b border-slate-200 bg-white p-4 shadow-lg" : "hidden"} flex-col gap-1 md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}>
-          {(() => {
-            const linkClass = (path: string) => `rounded-lg px-3 py-2 text-sm font-medium transition ${location.pathname === path ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"}`;
-            const closeMenu = () => setMenuOpen(false);
-            return <>
+        <nav id="primary-navigation" aria-label="Main navigation" className={`${menuOpen ? "absolute inset-x-0 top-full flex border-b border-slate-200 bg-white p-4 shadow-lg" : "hidden"} flex-col gap-1 md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}>
           {isLoading ? (
             <span role="status" className="text-sm text-slate-500">
               Checking session...
@@ -120,8 +119,6 @@ export default function Navbar() {
               </Link>
             </>
           )}
-            </>;
-          })()}
         </nav>
       </div>
     </header>

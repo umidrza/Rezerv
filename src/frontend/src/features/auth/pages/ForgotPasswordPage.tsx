@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-lg bg-orange-500 py-3 font-semibold text-white disabled:opacity-60"
+                    className="h-12 w-full rounded-lg bg-orange-600 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? "Sending..." : "Send reset link"}
                 </button>

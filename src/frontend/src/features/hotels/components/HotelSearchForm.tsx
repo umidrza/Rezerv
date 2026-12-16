@@ -58,9 +58,9 @@ export default function HotelSearchForm({
   return (
     <form
       onSubmit={onSearch}
-      className="grid grid-cols-1 gap-x-4 gap-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:grid-cols-2 sm:p-6 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-5"
+      className="grid w-full min-w-0 grid-cols-1 gap-x-4 gap-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:grid-cols-2 sm:p-6 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-5"
     >
-      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
+      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
         <FormInput
           value={city}
           onChange={(e) => setCity(e.target.value)}
@@ -69,7 +69,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="lg:col-span-2" label="Check-in" htmlFor="hotel-search-check-in">
+      <FormField className="min-w-0 lg:col-span-2" label="Check-in" htmlFor="hotel-search-check-in">
         <DatePicker
           id="hotel-search-check-in"
           ariaLabelledBy="hotel-search-check-in-label"
@@ -79,7 +79,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="lg:col-span-2" label="Check-out" htmlFor="hotel-search-check-out">
+      <FormField className="min-w-0 lg:col-span-2" label="Check-out" htmlFor="hotel-search-check-out">
         <DatePicker
           id="hotel-search-check-out"
           ariaLabelledBy="hotel-search-check-out-label"
@@ -90,7 +90,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="lg:col-span-2" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
+      <FormField className="min-w-0 lg:col-span-2" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
         <FormInput
           type="number"
           min="1"
@@ -101,7 +101,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Star size={14} className="text-slate-500" />Hotel rating</span>}>
+      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Star size={14} className="text-slate-500" />Hotel rating</span>}>
         <select
           value={starRating}
           onChange={(e) => setStarRating(e.target.value)}
@@ -116,7 +116,7 @@ export default function HotelSearchForm({
         </select>
       </FormField>
 
-      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} className="text-slate-500" />Country</span>}>
+      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} className="text-slate-500" />Country</span>}>
         <FormInput
           value={country}
           onChange={(e) => setCountry(e.target.value)}
@@ -125,7 +125,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="lg:col-span-3" label="Minimum guest rating">
+      <FormField className="min-w-0 lg:col-span-3" label="Minimum guest rating">
         <select
           value={minimumAverageRating}
           onChange={(e) => setMinimumAverageRating(e.target.value)}
@@ -140,7 +140,7 @@ export default function HotelSearchForm({
         </select>
       </FormField>
 
-      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} className="text-slate-500" />Sort by</span>}>
+      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} className="text-slate-500" />Sort by</span>}>
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}

@@ -42,7 +42,7 @@ export default function BookingConfirmationModal({
             aria-labelledby="booking-confirmation-title"
             onEscapeKeyDown={onClose}
         >
-            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl sm:p-6">
                 <h2
                     id="booking-confirmation-title"
                     className="text-xl font-bold text-slate-900"
@@ -108,12 +108,12 @@ export default function BookingConfirmationModal({
                     leave checkout unpaid, the request expires after 30 minutes.
                 </p>
 
-                <div className="mt-6 flex justify-end gap-3">
+                <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={loading}
-                        className="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto sm:py-2"
                     >
                         {loading ? "Please wait..." : "Cancel request"}
                     </button>
@@ -122,7 +122,7 @@ export default function BookingConfirmationModal({
                         type="button"
                         onClick={onConfirm}
                         disabled={loading || !hasPrice}
-                        className="rounded-lg bg-orange-500 px-4 py-2 font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
+                        className="w-full rounded-lg bg-orange-600 px-4 py-3 font-semibold text-white hover:bg-orange-700 disabled:opacity-50 sm:w-auto sm:py-2"
                     >
                         {loading ? "Please wait..." : "Continue to payment"}
                     </button>
