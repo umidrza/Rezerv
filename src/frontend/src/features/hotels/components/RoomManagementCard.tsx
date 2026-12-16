@@ -14,7 +14,7 @@ export default function RoomManagementCard({
     onToggleStatus,
 }: RoomManagementCardProps) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between">
                 <div>
                     <h3 className="text-lg font-semibold text-slate-900">

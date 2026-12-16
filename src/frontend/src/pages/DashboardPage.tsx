@@ -13,6 +13,7 @@ import BookingStatusBadge from "../features/bookings/components/BookingStatusBad
 import { formatBookingDate } from "../features/bookings/utils/bookingUtils";
 import { useAsyncData } from "../hooks/useAsyncData";
 import ErrorMessage from "../components/ErrorMessage";
+import { Building2, CalendarDays, CircleCheck, Clock3, Users } from "lucide-react";
 
 export default function DashboardPage() {
     const { isAdmin, isHotelManager, isCustomer } = useAuth();
@@ -74,32 +75,32 @@ export default function DashboardPage() {
             label: "Total Bookings",
             value: dashboard.totalBookings,
             color: "bg-blue-50 text-blue-600",
-            icon: "B",
+            icon: CalendarDays,
         },
         {
             label: "Pending Bookings",
             value: dashboard.pendingBookings,
             color: "bg-amber-50 text-amber-600",
-            icon: "P",
+            icon: Clock3,
         },
         {
             label: "Approved Bookings",
             value: dashboard.approvedBookings,
             color: "bg-emerald-50 text-emerald-600",
-            icon: "A",
+            icon: CircleCheck,
         },
         ...(isCustomer ? [] : [
             {
                 label: "Total Hotels",
                 value: dashboard.totalHotels,
                 color: "bg-purple-50 text-purple-600",
-                icon: "H",
+                icon: Building2,
             },
             {
                 label: "Active Hotels",
                 value: dashboard.activeHotels,
                 color: "bg-teal-50 text-teal-600",
-                icon: "H",
+                icon: Building2,
             },
         ]),
         ...(isAdmin ? [
@@ -107,21 +108,19 @@ export default function DashboardPage() {
                 label: "Total Users",
                 value: dashboard.totalUsers,
                 color: "bg-rose-50 text-rose-600",
-                icon: "U",
+                icon: Users,
             },
         ] : []),
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50">
-            <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <div className="min-h-screen bg-[#f7f6f3]">
+            <div className="page-container space-y-8">
 
                 {/* Header */}
                 <div>
-                    <p className="text-sm font-medium text-orange-500">
-                        Overview
-                    </p>
-                    <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+                    <p className="text-sm font-semibold text-orange-700">Your Rezerv</p>
+                    <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">
                         Dashboard
                     </h1>
                     <p className="mt-2 text-sm text-slate-500">
@@ -130,20 +129,20 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Statistics */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {statistics.map((stat) => (
                         <div
                             key={stat.label}
-                            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                            className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
                         >
                             <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-slate-500">
                                     {stat.label}
                                 </p>
                                 <span
-                                    className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold ${stat.color}`}
+                                    className={`flex h-10 w-10 items-center justify-center rounded-lg ${stat.color}`}
                                 >
-                                    {stat.icon}
+                                    <stat.icon size={19} aria-hidden="true" />
                                 </span>
                             </div>
 
@@ -155,7 +154,7 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Recent Bookings */}
-                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
                     <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
                         <div>
                             <h2 className="text-lg font-semibold text-slate-900">

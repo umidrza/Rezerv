@@ -62,10 +62,11 @@ export default function RoomManagementPage() {
     }
 
     return (
-        <div className="mx-auto max-w-7xl px-4 py-10">
-            <div className="mb-8 flex items-center justify-between">
+        <div className="page-container">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">Property management</p>
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
                         Room Management
                     </h1>
                     <p className="mt-2 text-slate-600">
@@ -76,7 +77,7 @@ export default function RoomManagementPage() {
                 <button
                     type="button"
                     onClick={handleAddRoom}
-                    className="rounded-lg bg-orange-600 px-5 py-3 text-sm font-medium text-white hover:bg-orange-700"
+                    className="rounded-lg bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
                 >
                     Add Room
                 </button>

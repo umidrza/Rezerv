@@ -53,7 +53,7 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <BookingPageHeader
         title="My Bookings"
         description="View and manage your hotel reservations."

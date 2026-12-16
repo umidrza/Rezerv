@@ -45,8 +45,9 @@ export default function BookingPanel({
     }
 
     return (
-        <aside className="h-fit rounded-xl bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-900">
+        <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">Your stay</p>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-950">
                 Request a booking
             </h2>
 
@@ -97,7 +98,7 @@ export default function BookingPanel({
                                 Math.max(1, Number(event.target.value))
                             )
                         }
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2"
+                        className="field-control"
                     />
                 </FormField>
 
@@ -105,7 +106,7 @@ export default function BookingPanel({
                     type="button"
                     onClick={onCheckAvailability}
                     disabled={availabilityLoading}
-                    className="w-full rounded-lg border border-orange-500 px-4 py-3 font-semibold text-orange-600 transition hover:bg-orange-50 disabled:opacity-50"
+                    className="w-full rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 font-semibold text-orange-800 transition hover:bg-orange-100 disabled:opacity-50"
                 >
                     {availabilityLoading
                         ? "Checking..."
@@ -136,7 +137,7 @@ export default function BookingPanel({
                     type="button"
                     onClick={onRequestBooking}
                     disabled={bookingLoading}
-                    className="w-full rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-50"
+                    className="w-full rounded-lg bg-orange-600 px-4 py-3 font-semibold text-white transition hover:bg-orange-700 disabled:opacity-50"
                 >
                     {bookingLoading ? "Submitting..." : "Request booking"}
                 </button>

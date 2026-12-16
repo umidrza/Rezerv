@@ -2,6 +2,7 @@ import DatePicker from "../../../components/DatePicker";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import { parseISO } from "date-fns";
+import { Globe2, MapPin, Search, SlidersHorizontal, Star, Users } from "lucide-react";
 
 interface HotelSearchFormProps {
   city: string;
@@ -52,15 +53,14 @@ export default function HotelSearchForm({
     }
   }
 
-  const inputClassName =
-    "h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-700 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
+  const inputClassName = "field-control";
 
   return (
     <form
       onSubmit={onSearch}
-      className="grid gap-4 rounded-xl bg-white p-6 shadow-lg md:grid-cols-3"
+      className="grid grid-cols-1 gap-x-4 gap-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:grid-cols-2 sm:p-6 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-5"
     >
-      <FormField label="City">
+      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
         <FormInput
           value={city}
           onChange={(e) => setCity(e.target.value)}
@@ -69,16 +69,28 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField label="Country">
-        <FormInput
-          value={country}
-          onChange={(e) => setCountry(e.target.value)}
-          placeholder="Enter country"
-          className={inputClassName}
+      <FormField className="lg:col-span-2" label="Check-in" htmlFor="hotel-search-check-in">
+        <DatePicker
+          id="hotel-search-check-in"
+          ariaLabelledBy="hotel-search-check-in-label"
+          value={checkIn}
+          onChange={handleCheckInChange}
+          placeholder="Select date"
         />
       </FormField>
 
-      <FormField label="Guests">
+      <FormField className="lg:col-span-2" label="Check-out" htmlFor="hotel-search-check-out">
+        <DatePicker
+          id="hotel-search-check-out"
+          ariaLabelledBy="hotel-search-check-out-label"
+          value={checkOut}
+          onChange={setCheckOut}
+          placeholder="Select date"
+          minDate={checkIn ? parseISO(checkIn) : undefined}
+        />
+      </FormField>
+
+      <FormField className="lg:col-span-2" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
         <FormInput
           type="number"
           min="1"
@@ -89,34 +101,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField
-        label="Check-in"
-        htmlFor="hotel-search-check-in"
-      >
-        <DatePicker
-          id="hotel-search-check-in"
-          ariaLabelledBy="hotel-search-check-in-label"
-          value={checkIn}
-          onChange={handleCheckInChange}
-          placeholder="Select check-in"
-        />
-      </FormField>
-
-      <FormField
-        label="Check-out"
-        htmlFor="hotel-search-check-out"
-      >
-        <DatePicker
-          id="hotel-search-check-out"
-          ariaLabelledBy="hotel-search-check-out-label"
-          value={checkOut}
-          onChange={setCheckOut}
-          placeholder="Select check-out"
-          minDate={checkIn ? parseISO(checkIn) : undefined}
-        />
-      </FormField>
-
-      <FormField label="Star rating">
+      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Star size={14} className="text-slate-500" />Hotel rating</span>}>
         <select
           value={starRating}
           onChange={(e) => setStarRating(e.target.value)}
@@ -131,7 +116,16 @@ export default function HotelSearchForm({
         </select>
       </FormField>
 
-      <FormField label="Minimum guest rating">
+      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} className="text-slate-500" />Country</span>}>
+        <FormInput
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
+          placeholder="Any country"
+          className={inputClassName}
+        />
+      </FormField>
+
+      <FormField className="lg:col-span-3" label="Minimum guest rating">
         <select
           value={minimumAverageRating}
           onChange={(e) => setMinimumAverageRating(e.target.value)}
@@ -146,7 +140,7 @@ export default function HotelSearchForm({
         </select>
       </FormField>
 
-      <FormField label="Sort by">
+      <FormField className="lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} className="text-slate-500" />Sort by</span>}>
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
@@ -158,13 +152,13 @@ export default function HotelSearchForm({
         </select>
       </FormField>
 
-      <div className="flex items-end">
+      <div className="flex items-end sm:col-span-2 lg:col-span-3">
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-orange-500 p-3 font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-4 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-wait disabled:opacity-60"
         >
-          {loading ? "Searching..." : "Search hotels"}
+          <Search size={17} /> {loading ? "Searching..." : "Search stays"}
         </button>
       </div>
     </form>

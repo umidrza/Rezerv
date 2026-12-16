@@ -64,9 +64,10 @@ export default function MyHotelsPage() {
     }
 
     return (
-        <div className="mx-auto max-w-7xl px-4 py-10">
+        <div className="page-container">
             <div className="mb-8">
-                <h1 className="text-3xl font-bold text-slate-900">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">Property management</p>
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
                     My Hotels
                 </h1>
 
@@ -95,7 +96,7 @@ export default function MyHotelsPage() {
                     messageClassName="text-slate-600"
                 />
             ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {hotels.map((hotel) => (
                         <div key={hotel.id}>
                             <MyHotelCard

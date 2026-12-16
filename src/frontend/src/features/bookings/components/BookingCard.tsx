@@ -25,7 +25,7 @@ export default function BookingCard({
     disabled,
 }: BookingCardProps) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p className="text-sm text-slate-500">Hotel</p>
@@ -37,7 +37,7 @@ export default function BookingCard({
                 <BookingStatusBadge status={booking.status} />
             </div>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            <div className="mt-5 grid gap-4 rounded-lg bg-slate-50 p-4 sm:grid-cols-3">
                 <div>
                     <p className="text-sm text-slate-500">Check-in</p>
                     <p className="font-medium">

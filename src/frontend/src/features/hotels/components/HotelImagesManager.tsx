@@ -55,7 +55,7 @@ export default function HotelImagesManager({
     }
 
     return (
-        <section className="rounded-xl bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 className="text-xl font-semibold text-slate-900">
@@ -108,12 +108,12 @@ export default function HotelImagesManager({
                         return (
                             <div
                                 key={image.id}
-                                className="overflow-hidden rounded-lg border border-slate-200"
+                                className="overflow-hidden rounded-xl border border-slate-200"
                             >
                                 <img
                                     src={getAssetUrl(image.imageUrl)}
                                     alt="Hotel"
-                                    className="h-48 w-full object-cover"
+                                    className="aspect-[4/3] w-full object-cover"
                                 />
 
                                 <div className="space-y-3 p-4">

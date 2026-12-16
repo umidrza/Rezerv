@@ -39,7 +39,7 @@ export default function BookingDetailsPage() {
     }
 
     return (
-        <div className="mx-auto max-w-4xl px-4 py-10">
+        <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
             <Link
                 to="/my-bookings"
                 className="font-medium text-orange-600 hover:text-orange-700"

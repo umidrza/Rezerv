@@ -3,7 +3,6 @@ import { useState } from "react";
 import { format, isValid, parseISO, startOfDay } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
     Popover,
@@ -46,24 +45,25 @@ export default function DatePicker({
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <Button
+                <button
+                    type="button"
                     id={id}
                     aria-label={
                         selectedDate
                             ? format(selectedDate, "dd MMM yyyy")
                             : placeholder
                     }
-                    aria-describedby={ariaLabelledBy}
+                    aria-labelledby={ariaLabelledBy}
                     aria-haspopup="dialog"
-                    variant="outline"
-                    className="h-12 w-full justify-start rounded-lg border border-slate-300 bg-white px-3 text-left font-normal text-slate-700 shadow-none hover:bg-white focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-100"
+                    className="field-control inline-flex items-center justify-between gap-2 text-left text-sm font-normal leading-normal hover:bg-white hover:text-slate-800"
                 >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-
-                    {selectedDate
-                        ? format(selectedDate, "dd MMM yyyy")
-                        : placeholder}
-                </Button>
+                    <span className="truncate">
+                        {selectedDate
+                            ? format(selectedDate, "dd MMM yyyy")
+                            : placeholder}
+                    </span>
+                    <CalendarIcon className="h-4 w-4 shrink-0 text-slate-500" />
+                </button>
             </PopoverTrigger>
 
             <PopoverContent className="w-auto p-0" align="start">

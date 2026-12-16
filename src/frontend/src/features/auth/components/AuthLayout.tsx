@@ -14,10 +14,11 @@ export default function AuthLayout({
     footer,
 }: AuthLayoutProps) {
     return (
-        <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-                <div className="mb-8 text-center">
-                    <h1 className="text-3xl font-bold text-slate-900">
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#f7f6f3] px-4 py-10 sm:py-14">
+            <div className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-9">
+                <div className="mb-8">
+                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-orange-700">Rezerv account</p>
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
                         {title}
                     </h1>
                     <p className="mt-2 text-slate-500">{description}</p>

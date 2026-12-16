@@ -129,15 +129,18 @@ export default function HotelsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="bg-orange-500 px-6 py-20 text-center text-white">
-        <h1 className="text-4xl font-bold">Find your perfect stay</h1>
-        <p className="mt-4 text-lg">
-          Discover hotels and make your next trip memorable.
-        </p>
+    <main className="min-h-screen bg-[#f7f6f3]">
+      <section className="relative overflow-hidden bg-slate-950 px-4 pb-8 pt-14 text-white sm:px-6 sm:pb-10 sm:pt-16">
+        <div className="relative mx-auto max-w-7xl">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">Stay somewhere memorable</p>
+          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Find a stay that feels like yours.</h1>
+          <p className="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">Thoughtful places, trusted guest reviews, and an easier way to plan your next trip.</p>
+          <div aria-hidden="true" className="absolute -right-20 -top-28 hidden h-80 w-80 rounded-full border border-white/10 md:block" />
+          <div aria-hidden="true" className="absolute -right-8 -top-16 hidden h-56 w-56 rounded-full border border-orange-400/25 md:block" />
+        </div>
       </section>
 
-      <section className="mx-auto -mt-8 max-w-6xl px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <HotelSearchForm
           city={search.city}
           setCity={search.setCity}
@@ -160,10 +163,14 @@ export default function HotelsPage() {
         />
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-12" ref={hotelsSectionRef}>
-        <h2 className="mb-6 text-2xl font-bold text-slate-900">
-          Discover hotels
-        </h2>
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" ref={hotelsSectionRef}>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-orange-700">Explore</p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">Stays for your next trip</h2>
+          </div>
+          {!search.loading && <p className="text-sm text-slate-500">{search.totalCount} {search.totalCount === 1 ? "property" : "properties"}</p>}
+        </div>
 
         <p
           className="sr-only"
@@ -189,10 +196,13 @@ export default function HotelsPage() {
         )}
 
         {!search.loading && search.hotels.length === 0 && !search.error && (
-          <p className="text-slate-500">No hotels found.</p>
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <p className="font-semibold text-slate-800">No stays match those filters</p>
+            <p className="mt-1 text-sm text-slate-500">Try another destination or broaden your search.</p>
+          </div>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {search.hotels.map((hotel) => (
             <HotelCard
               key={hotel.id}
