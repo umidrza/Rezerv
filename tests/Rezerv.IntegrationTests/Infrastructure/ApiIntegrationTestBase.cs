@@ -23,6 +23,7 @@ using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
 using Rezerv.Infrastructure.Data;
 using Testcontainers.PostgreSql;
+using DotNet.Testcontainers.Builders;
 
 namespace Rezerv.IntegrationTests.Infrastructure;
 
@@ -34,20 +35,36 @@ public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>
 
 public sealed class PostgreSqlFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16-alpine")
-        .WithDatabase("rezerv_integration")
-        .WithUsername("postgres")
-        .WithPassword("rezerv_integration_password")
-        .Build();
+    private PostgreSqlContainer? _container;
 
-    public Task InitializeAsync() => _container.StartAsync();
+    public async Task InitializeAsync()
+    {
+        try
+        {
+            _container = new PostgreSqlBuilder("postgres:16-alpine")
+                .WithDatabase("rezerv_integration")
+                .WithUsername("postgres")
+                .WithPassword("rezerv_integration_password")
+                .Build();
+            await _container.StartAsync();
+        }
+        catch (Exception exception) when (HasDockerUnavailableException(exception))
+        {
+            throw new InvalidOperationException(
+                "Docker is required to run Rezerv integration tests. Start Docker Engine/Desktop and verify that the Docker endpoint is available.",
+                exception);
+        }
+    }
 
-    public Task DisposeAsync() => _container.DisposeAsync().AsTask();
+    public Task DisposeAsync() =>
+        _container is null
+            ? Task.CompletedTask
+            : _container.DisposeAsync().AsTask();
 
     public string GetConnectionString(string databaseName)
     {
         var builder = new NpgsqlConnectionStringBuilder(
-            _container.GetConnectionString())
+            GetContainer().GetConnectionString())
         {
             Database = databaseName
         };
@@ -85,13 +102,30 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
     private async Task<NpgsqlConnection> OpenAdminConnectionAsync()
     {
         var builder = new NpgsqlConnectionStringBuilder(
-            _container.GetConnectionString())
+            GetContainer().GetConnectionString())
         {
             Database = "postgres"
         };
         var connection = new NpgsqlConnection(builder.ConnectionString);
         await connection.OpenAsync();
         return connection;
+    }
+
+    private PostgreSqlContainer GetContainer() =>
+        _container ?? throw new InvalidOperationException(
+            "The PostgreSQL Testcontainer has not been initialized.");
+
+    private static bool HasDockerUnavailableException(Exception exception)
+    {
+        if (exception is DockerUnavailableException)
+            return true;
+
+        if (exception is AggregateException aggregateException)
+            return aggregateException.Flatten().InnerExceptions
+                .Any(HasDockerUnavailableException);
+
+        return exception.InnerException is not null &&
+            HasDockerUnavailableException(exception.InnerException);
     }
 
     private static string QuoteIdentifier(string identifier) =>
@@ -177,11 +211,17 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        foreach (var client in _clients)
-            client.Dispose();
+        try
+        {
+            foreach (var client in _clients)
+                client.Dispose();
 
-        _factory?.Dispose();
-        await _postgres.DropDatabaseAsync(_databaseName);
+            _factory?.Dispose();
+        }
+        finally
+        {
+            await _postgres.DropDatabaseAsync(_databaseName);
+        }
     }
 
     protected HttpClient CreateClient(string? cookie = null)
