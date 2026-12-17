@@ -158,12 +158,10 @@ describe("hotel booking flow", () => {
             .toBeInTheDocument();
         expect(await screen.findByRole("radio", { name: /Room 305/ }))
             .toBeChecked();
-        expect(screen.getByRole("button", {
-            name: format(parseDate(stay.checkIn), "dd MMM yyyy"),
-        })).toBeInTheDocument();
-        expect(screen.getByRole("button", {
-            name: format(parseDate(stay.checkOut), "dd MMM yyyy"),
-        })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Check-in" }))
+            .toHaveTextContent(format(parseDate(stay.checkIn), "dd MMM yyyy"));
+        expect(screen.getByRole("button", { name: "Check-out" }))
+            .toHaveTextContent(format(parseDate(stay.checkOut), "dd MMM yyyy"));
         expect(sessionStorage.getItem("bookingDraft")).toBeNull();
     });
 
@@ -232,13 +230,9 @@ async function selectRoomDatesAndAvailability(user: ReturnType<typeof userEvent.
 
     const checkIn = addDays(startOfDay(new Date()), 1);
     const checkOut = addDays(checkIn, 2);
-    await user.click(screen.getAllByRole("button", {
-        name: "Select check-in date",
-    })[0]);
+    await user.click(screen.getByRole("button", { name: "Check-in" }));
     await user.click(getCalendarDayButton(checkIn));
-    await user.click(screen.getByRole("button", {
-        name: "Select check-out date",
-    }));
+    await user.click(screen.getByRole("button", { name: "Check-out" }));
     await user.click(getCalendarDayButton(checkOut));
 
     const guests = screen.getByRole("spinbutton");

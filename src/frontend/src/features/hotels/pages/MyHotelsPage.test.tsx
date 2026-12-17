@@ -34,7 +34,7 @@ describe("MyHotelsPage", () => {
         expect(await screen.findByRole("heading", { name: "My Hotels" }))
             .toBeInTheDocument();
         expect(screen.getByText("Original Hotel")).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Edit Hotel" }));
+        await user.click(screen.getByRole("button", { name: "Edit" }));
 
         const name = screen.getByDisplayValue("Original Hotel");
         await user.clear(name);
@@ -74,7 +74,7 @@ describe("MyHotelsPage", () => {
             user: createTestUser({ roles: ["HotelManager"] }),
         });
 
-        await user.click(await screen.findByRole("button", { name: "Edit Hotel" }));
+        await user.click(await screen.findByRole("button", { name: "Edit" }));
         const name = screen.getByDisplayValue("Test Hotel");
         await user.clear(name);
         await user.click(screen.getByRole("button", { name: "Save Changes" }));

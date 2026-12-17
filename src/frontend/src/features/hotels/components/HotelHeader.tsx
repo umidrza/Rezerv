@@ -22,7 +22,7 @@ export default function HotelHeader({ hotel, isFavorite = false, onToggleFavorit
           <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-500"><MapPin size={15} />{hotel.address}, {hotel.city}, {hotel.country}</p>
           <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-800">
             <Star size={15} className="fill-amber-400 text-amber-500" /> {hotel.averageRating.toFixed(1)}
-            <span className="font-normal text-slate-500">({hotel.reviewCount} reviews)</span>
+            <span className="font-normal text-slate-500">({hotel.reviewCount} {hotel.reviewCount === 1 ? "review" : "reviews"})</span>
           </p>
         </div>
         {onToggleFavorite && (

@@ -38,7 +38,7 @@ describe("HotelImagesManager", () => {
 
         renderManager();
 
-        expect(await screen.findAllByRole("img", { name: "Hotel" }))
+        expect(await screen.findAllByRole("img", { name: "Hotel gallery image" }))
             .toHaveLength(2);
         const file = new File(["image bytes"], "hotel.png", {
             type: "image/png",
@@ -47,7 +47,7 @@ describe("HotelImagesManager", () => {
 
         expect(await screen.findByText("Image uploaded successfully."))
             .toBeInTheDocument();
-        expect(screen.getAllByRole("img", { name: "Hotel" })).toHaveLength(3);
+        expect(screen.getAllByRole("img", { name: "Hotel gallery image" })).toHaveLength(3);
         expect(uploadContentType).toContain("multipart/form-data");
     });
 
@@ -68,7 +68,7 @@ describe("HotelImagesManager", () => {
         const user = userEvent.setup();
 
         renderManager();
-        await screen.findAllByRole("img", { name: "Hotel" });
+        await screen.findAllByRole("img", { name: "Hotel gallery image" });
         await user.click(screen.getByRole("button", { name: "Set as Primary" }));
 
         expect(await screen.findByText("Primary image updated successfully."))
@@ -95,7 +95,7 @@ describe("HotelImagesManager", () => {
         const user = userEvent.setup();
 
         renderManager();
-        expect(await screen.findAllByRole("img", { name: "Hotel" }))
+        expect(await screen.findAllByRole("img", { name: "Hotel gallery image" }))
             .toHaveLength(2);
         await user.click(screen.getAllByRole("button", {
             name: "Delete Image",
@@ -107,7 +107,7 @@ describe("HotelImagesManager", () => {
         expect(deletedUrl).toContain("/hotel-1/image-1");
         expect(await screen.findByText("Image deleted successfully."))
             .toBeInTheDocument();
-        expect(screen.getAllByRole("img", { name: "Hotel" })).toHaveLength(1);
+        expect(screen.getAllByRole("img", { name: "Hotel gallery image" })).toHaveLength(1);
     });
 
     it("shows authorization errors returned by the image API", async () => {
@@ -169,6 +169,7 @@ function renderManager() {
     return renderWithProviders(
         <HotelImagesManager
             hotelId="hotel-1"
+            hotelName="Hotel"
             primaryImageId="image-1"
         />
     );

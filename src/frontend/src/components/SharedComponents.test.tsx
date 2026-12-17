@@ -112,7 +112,7 @@ describe("shared components", () => {
 
         expect(document.querySelector("label")?.getAttribute("for"))
             .toBe("check-in");
-        expect(screen.getByRole("button", { name: "Select check-in" }))
+        expect(screen.getByRole("button", { name: "Check-in" }))
             .toHaveAttribute("aria-describedby", "check-in-label");
     });
 

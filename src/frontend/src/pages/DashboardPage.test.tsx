@@ -51,7 +51,7 @@ describe("DashboardPage", () => {
         expect(screen.getByText("57")).toBeInTheDocument();
         expect(screen.getByText("Admin Report Hotel")).toBeInTheDocument();
         expect(screen.getByText("A-12")).toBeInTheDocument();
-        expect(screen.getByText("$350")).toBeInTheDocument();
+        expect(screen.getByText("$350.00")).toBeInTheDocument();
         expect(screen.getByText("Submitted")).toBeInTheDocument();
     });
 
@@ -87,7 +87,7 @@ describe("DashboardPage", () => {
         expect(screen.queryByText("Total Users")).not.toBeInTheDocument();
         expect(screen.getByText("Manager's Seaside Hotel")).toBeInTheDocument();
         expect(screen.getByText("207")).toBeInTheDocument();
-        expect(screen.getByText("$510")).toBeInTheDocument();
+        expect(screen.getByText("$510.00")).toBeInTheDocument();
         expect(screen.getByText("Approved")).toBeInTheDocument();
     });
 

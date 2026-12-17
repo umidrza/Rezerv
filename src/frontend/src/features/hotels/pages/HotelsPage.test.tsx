@@ -32,7 +32,8 @@ describe("HotelsPage", () => {
         expect(await screen.findByRole("heading", { name: "Alpine Lodge" }))
             .toBeInTheDocument();
         expect(screen.getByText("Chamonix, France")).toBeInTheDocument();
-        expect(screen.getByText("4.8 / 5 (12 reviews)")).toBeInTheDocument();
+        expect(screen.getByText("4.8")).toBeInTheDocument();
+        expect(screen.getByText("12 guest reviews")).toBeInTheDocument();
         expect(screen.getByText("A mountain-side retreat.")).toBeInTheDocument();
         expect(screen.getByRole("img", { name: "Alpine Lodge" }))
             .toHaveAttribute("src", expect.stringContaining("/alpine.jpg"));
@@ -77,7 +78,7 @@ describe("HotelsPage", () => {
 
         renderWithProviders(<HotelsPage />);
 
-        expect(await screen.findByText("No hotels found."))
+        expect(await screen.findByText("No stays match those filters"))
             .toBeInTheDocument();
     });
 
@@ -104,15 +105,15 @@ describe("HotelsPage", () => {
 
         renderWithProviders(<HotelsPage />);
 
-        await screen.findByText("No hotels found.");
+        await screen.findByText("No stays match those filters");
         await user.type(screen.getByPlaceholderText("Where are you going?"), "Paris");
-        await user.type(screen.getByPlaceholderText("Enter country"), "France");
+        await user.type(screen.getByPlaceholderText("Any country"), "France");
         await user.type(screen.getByPlaceholderText("Number of guests"), "3");
         const [starRating, minimumRating, sortBy] = screen.getAllByRole("combobox");
         await user.selectOptions(starRating, "4");
         await user.selectOptions(minimumRating, "4.5");
         await user.selectOptions(sortBy, "AverageRating");
-        await user.click(screen.getByRole("button", { name: "Search hotels" }));
+        await user.click(screen.getByRole("button", { name: "Search stays" }));
 
         expect(await screen.findByRole("heading", { name: "Paris Hotel" }))
             .toBeInTheDocument();
@@ -187,7 +188,7 @@ describe("HotelsPage", () => {
 
         await user.clear(screen.getByPlaceholderText("Where are you going?"));
         await user.type(screen.getByPlaceholderText("Where are you going?"), "Rome");
-        await user.click(screen.getByRole("button", { name: "Search hotels" }));
+        await user.click(screen.getByRole("button", { name: "Search stays" }));
 
         expect(await screen.findByRole("heading", { name: "Updated Hotel" }))
             .toBeInTheDocument();

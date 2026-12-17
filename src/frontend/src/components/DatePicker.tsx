@@ -48,12 +48,13 @@ export default function DatePicker({
                 <button
                     type="button"
                     id={id}
-                    aria-label={
+                    aria-label={ariaLabelledBy ? undefined : (
                         selectedDate
                             ? format(selectedDate, "dd MMM yyyy")
                             : placeholder
-                    }
+                    )}
                     aria-labelledby={ariaLabelledBy}
+                    aria-describedby={ariaLabelledBy}
                     aria-haspopup="dialog"
                     className="field-control inline-flex items-center justify-between gap-2 text-left text-sm font-normal leading-normal hover:bg-white hover:text-slate-800"
                 >

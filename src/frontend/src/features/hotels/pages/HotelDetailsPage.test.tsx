@@ -26,8 +26,8 @@ describe("HotelDetailsPage", () => {
             .toBeInTheDocument();
         expect(screen.getByText("12 Ocean Road, Bay City, Canada"))
             .toBeInTheDocument();
-        expect(screen.getByText("★ 4.8")).toBeInTheDocument();
-        expect(screen.getByText("(1 reviews)")).toBeInTheDocument();
+        expect(screen.getByText("4.8")).toBeInTheDocument();
+        expect(screen.getByText("(1 review)")).toBeInTheDocument();
         expect(await screen.findByRole("img", {
             name: "Harbor Hotel, photo 1 of 2",
         })).toHaveAttribute("src", expect.stringContaining("/harbor.jpg"));

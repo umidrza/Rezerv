@@ -33,8 +33,8 @@ describe("HotelCard", () => {
             .toBeInTheDocument();
         expect(screen.getByText("Queenstown, New Zealand"))
             .toBeInTheDocument();
-        expect(screen.getByText("4.7 / 5 (9 reviews)"))
-            .toBeInTheDocument();
+        expect(screen.getByText("4.7")).toBeInTheDocument();
+        expect(screen.getByText("9 guest reviews")).toBeInTheDocument();
         expect(screen.getByRole("img", { name: "Lake House" }))
             .toHaveAttribute("src", expect.stringContaining("/lake.jpg"));
         expect(screen.getByRole("link", { name: /Lake House/ }))
@@ -82,7 +82,8 @@ describe("HotelHeader", () => {
         expect(screen.getByRole("heading", { name: "Forest Inn" }))
             .toBeInTheDocument();
         expect(screen.getByText("9 Pine Road, Bend, USA")).toBeInTheDocument();
-        expect(screen.getByText("★ 4.2")).toBeInTheDocument();
+        expect(screen.getByText("4.2")).toBeInTheDocument();
+        expect(screen.getByText("(6 reviews)")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Remove from favorites" }))
             .toBeInTheDocument();
 

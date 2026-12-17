@@ -13,10 +13,10 @@ describe("BookingPanel", () => {
         expect(screen.getByRole("heading", { name: "Request a booking" }))
             .toBeInTheDocument();
         expect(screen.getByRole("button", {
-            name: "Select check-in date",
+            name: "Check-in",
         })).toBeInTheDocument();
         expect(screen.getByRole("button", {
-            name: "Select check-out date",
+            name: "Check-out",
         })).toBeInTheDocument();
         expect(screen.getByRole("spinbutton")).toHaveValue(1);
         expect(screen.getByRole("button", { name: "Check availability" }))
@@ -32,19 +32,17 @@ describe("BookingPanel", () => {
 
         render(<BookingPanelHarness />);
 
-        await selectDate(user, "Select check-in date", checkIn);
-        await selectDate(user, "Select check-out date", checkOut);
+        await selectDate(user, "Check-in", checkIn);
+        await selectDate(user, "Check-out", checkOut);
 
         expect(screen.getByLabelText("Selected dates"))
             .toHaveTextContent(
                 `${format(checkIn, "yyyy-MM-dd")} / ${format(checkOut, "yyyy-MM-dd")}`
             );
-        expect(screen.getByRole("button", {
-            name: format(checkIn, "dd MMM yyyy"),
-        })).toBeInTheDocument();
-        expect(screen.getByRole("button", {
-            name: format(checkOut, "dd MMM yyyy"),
-        })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Check-in" }))
+            .toHaveTextContent(format(checkIn, "dd MMM yyyy"));
+        expect(screen.getByRole("button", { name: "Check-out" }))
+            .toHaveTextContent(format(checkOut, "dd MMM yyyy"));
     });
 
     it("disables past dates and clears checkout when a later check-in is selected", async () => {
@@ -60,9 +58,7 @@ describe("BookingPanel", () => {
             />
         );
 
-        await user.click(screen.getByRole("button", {
-            name: format(today, "dd MMM yyyy"),
-        }));
+        await user.click(screen.getByRole("button", { name: "Check-in" }));
         const yesterdayButton = getCalendarDayButton(addDays(today, -1));
         expect(yesterdayButton).toBeDisabled();
 
@@ -71,7 +67,7 @@ describe("BookingPanel", () => {
         expect(screen.getByLabelText("Selected dates"))
             .toHaveTextContent(`${format(laterCheckIn, "yyyy-MM-dd")} /`);
         expect(screen.getByRole("button", {
-            name: "Select check-out date",
+            name: "Check-out",
         })).toBeInTheDocument();
     });
 
