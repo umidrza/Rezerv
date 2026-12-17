@@ -32,6 +32,7 @@ public class HotelRepository : IHotelRepository
         CancellationToken cancellationToken = default)
     {
         return await _context.Hotels
+            .AsNoTracking()
             .Include(h => h.PrimaryImage)
             .ToListAsync(cancellationToken);
     }
@@ -57,6 +58,7 @@ public class HotelRepository : IHotelRepository
         CancellationToken cancellationToken = default)
     {
         return await ApplySorting(BuildSearchQuery(dto), dto)
+            .AsNoTracking()
             .Include(h => h.PrimaryImage)
             .Skip((dto.Page - 1) * dto.PageSize)
             .Take(dto.PageSize)
@@ -161,6 +163,7 @@ public class HotelRepository : IHotelRepository
         CancellationToken cancellationToken = default)
     {
         return await _context.Hotels
+            .AsNoTracking()
             .Where(h => h.HotelManagers.Any(hm => hm.UserId == userId))
             .Include(h => h.PrimaryImage)
             .OrderBy(h => h.Name)

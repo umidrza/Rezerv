@@ -197,6 +197,13 @@ _ = app.Services.GetRequiredService<IOptions<JwtSettings>>().Value;
 
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
+app.UseStatusCodePages(async statusCodeContext =>
+{
+    await ApiProblemDetails.WriteAsync(
+        statusCodeContext.HttpContext,
+        statusCodeContext.HttpContext.Response.StatusCode,
+        cancellationToken: statusCodeContext.HttpContext.RequestAborted);
+});
 app.UseHttpsRedirection();
 app.UseCors(policy =>
 {

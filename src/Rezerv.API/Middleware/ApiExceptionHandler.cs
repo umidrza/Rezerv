@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Rezerv.API.Middleware;
 
@@ -25,14 +24,12 @@ internal sealed class ApiExceptionHandler(
 
         logger.LogWarning(exception, "Handled API exception: {Title}", title);
 
-        httpContext.Response.StatusCode = statusCode;
-        await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
-        {
-            Status = statusCode,
-            Title = title,
-            Detail = title,
-            Instance = httpContext.Request.Path
-        }, cancellationToken);
+        await ApiProblemDetails.WriteAsync(
+            httpContext,
+            statusCode,
+            title,
+            title,
+            cancellationToken);
 
         return true;
     }

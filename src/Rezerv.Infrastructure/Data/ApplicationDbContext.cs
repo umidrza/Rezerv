@@ -51,6 +51,25 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
             .Property(rt => rt.PricePerNight)
             .HasPrecision(10, 2);
 
+        modelBuilder.Entity<Hotel>(entity =>
+        {
+            entity.HasIndex(hotel => hotel.IsActive);
+            entity.HasIndex(hotel => new { hotel.IsActive, hotel.Name });
+            entity.HasIndex(hotel => new { hotel.IsActive, hotel.City });
+            entity.HasIndex(hotel => new { hotel.IsActive, hotel.Country });
+            entity.HasIndex(hotel => new { hotel.IsActive, hotel.StarRating });
+        });
+
+        modelBuilder.Entity<RoomType>(entity =>
+        {
+            entity.HasIndex(roomType => roomType.HotelId);
+        });
+
+        modelBuilder.Entity<Room>(entity =>
+        {
+            entity.HasIndex(room => new { room.RoomTypeId, room.IsActive });
+        });
+
         // Room → Bookings
         modelBuilder.Entity<Booking>()
             .HasOne(b => b.Room)
@@ -133,6 +152,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
                 .HasPrecision(10, 2);
             entity.Property(booking => booking.PaymentIntentId)
                 .HasMaxLength(255);
+            entity.HasIndex(booking => new
+            {
+                booking.RoomId,
+                booking.Status,
+                booking.CheckIn,
+                booking.CheckOut
+            });
+            entity.HasIndex(booking => booking.HotelId);
+            entity.HasIndex(booking => booking.UserId);
         });
 
         modelBuilder.Entity<PaymentWebhookEvent>(entity =>

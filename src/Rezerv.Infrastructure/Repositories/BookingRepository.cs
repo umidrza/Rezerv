@@ -85,6 +85,7 @@ public class BookingRepository : IBookingRepository
         CancellationToken cancellationToken = default)
     {
         return await IncludeBookingDetails(_context.Bookings)
+            .AsNoTracking()
             .Where(b => b.HotelId == hotelId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -95,6 +96,7 @@ public class BookingRepository : IBookingRepository
         CancellationToken cancellationToken = default)
     {
         return await IncludeBookingDetails(_context.Bookings)
+            .AsNoTracking()
             .Where(b => b.UserId == userId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync(cancellationToken);

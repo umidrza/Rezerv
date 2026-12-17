@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using Rezerv.API.Settings;
 using Microsoft.Extensions.Options;
 
@@ -38,15 +37,11 @@ public sealed class OriginProtectionMiddleware
             if (sourceOrigin is null ||
                 !IsAllowedOrigin(sourceOrigin, context.Request))
             {
-                context.Response.StatusCode =
-                    StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsJsonAsync(new ProblemDetails
-                {
-                    Status = StatusCodes.Status403Forbidden,
-                    Title = "Forbidden",
-                    Detail = "The request origin is not allowed.",
-                    Instance = context.Request.Path
-                });
+                await ApiProblemDetails.WriteAsync(
+                    context,
+                    StatusCodes.Status403Forbidden,
+                    "Forbidden",
+                    "The request origin is not allowed.");
                 return;
             }
         }

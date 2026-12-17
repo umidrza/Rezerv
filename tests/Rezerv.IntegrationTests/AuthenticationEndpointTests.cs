@@ -107,6 +107,10 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
 
         invalidLogin.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         anonymousCurrentUser.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        invalidLogin.Content.Headers.ContentType?.MediaType
+            .Should().Be("application/problem+json");
+        anonymousCurrentUser.Content.Headers.ContentType?.MediaType
+            .Should().Be("application/problem+json");
     }
 
     [Fact]
@@ -128,5 +132,7 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
         var response = await Client.SendAsync(request);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        response.Content.Headers.ContentType?.MediaType
+            .Should().Be("application/problem+json");
     }
 }

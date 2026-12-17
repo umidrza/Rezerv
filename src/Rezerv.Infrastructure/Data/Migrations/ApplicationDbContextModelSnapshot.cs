@@ -211,7 +211,9 @@ namespace Rezerv.Infrastructure.Data.Migrations
 
                     b.HasIndex("HotelId");
 
-                    b.HasIndex("RoomId");
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("RoomId", "Status", "CheckIn", "CheckOut");
 
                     b.ToTable("Bookings");
                 });
@@ -253,7 +255,17 @@ namespace Rezerv.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IsActive");
+
                     b.HasIndex("PrimaryImageId");
+
+                    b.HasIndex("IsActive", "City");
+
+                    b.HasIndex("IsActive", "Country");
+
+                    b.HasIndex("IsActive", "Name");
+
+                    b.HasIndex("IsActive", "StarRating");
 
                     b.ToTable("Hotels");
                 });
@@ -460,7 +472,7 @@ namespace Rezerv.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoomTypeId");
+                    b.HasIndex("RoomTypeId", "IsActive");
 
                     b.ToTable("Rooms");
                 });
