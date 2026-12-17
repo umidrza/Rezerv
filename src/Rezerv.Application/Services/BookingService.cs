@@ -156,6 +156,17 @@ public class BookingService : IBookingService
         if (booking.PaymentStatus != PaymentStatus.Paid)
             return false;
 
+        BookingStateTransitions.EnsureTransition(
+            booking.Status,
+            BookingStatus.Approved);
+        if (!PaymentStateTransitions.IsValidCombination(
+            BookingStatus.Approved,
+            booking.PaymentStatus))
+        {
+            throw new InvalidOperationException(
+                "Booking and payment statuses are inconsistent.");
+        }
+
         var approved = await _bookingRepository.ApproveAsync(
             bookingId,
             cancellationToken);
@@ -195,6 +206,10 @@ public class BookingService : IBookingService
 
         if (booking.Status != BookingStatus.Submitted)
             return false;
+
+        BookingStateTransitions.EnsureTransition(
+            booking.Status,
+            BookingStatus.Rejected);
 
         if (booking.PaymentStatus == PaymentStatus.Paid &&
             _paymentService is not null)
@@ -277,6 +292,10 @@ public class BookingService : IBookingService
         if (booking.CheckIn <= DateTime.UtcNow)
             throw new InvalidOperationException(
                 "Bookings cannot be cancelled after check-in.");
+
+        BookingStateTransitions.EnsureTransition(
+            booking.Status,
+            BookingStatus.Cancelled);
 
         if (booking.PaymentStatus == PaymentStatus.Paid &&
             _paymentService is not null)

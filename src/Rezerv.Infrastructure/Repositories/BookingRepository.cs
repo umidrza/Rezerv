@@ -70,6 +70,19 @@ public class BookingRepository : IBookingRepository
         {
             throw CreateAvailabilityConflictException(ex);
         }
+        catch (PostgresException ex) when (
+            ex.SqlState == PostgresErrorCodes.ExclusionViolation)
+        {
+            throw CreateAvailabilityConflictException(ex);
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.ExclusionViolation
+            })
+        {
+            throw CreateAvailabilityConflictException(ex);
+        }
     }
 
     public async Task UpdateAsync(
@@ -121,6 +134,17 @@ public class BookingRepository : IBookingRepository
         DateTime now,
         CancellationToken cancellationToken = default)
     {
+        var eligible = await _context.Bookings
+            .Where(booking =>
+                booking.Status == BookingStatus.Approved &&
+                booking.CheckOut <= now)
+            .ToListAsync(cancellationToken);
+
+        foreach (var booking in eligible)
+            BookingStateTransitions.EnsureTransition(
+                booking.Status,
+                BookingStatus.Completed);
+
         return await _context.Bookings
             .Where(booking =>
                 booking.Status == BookingStatus.Approved &&
@@ -215,6 +239,13 @@ public class BookingRepository : IBookingRepository
             if (booking.Status != BookingStatus.Submitted)
                 return false;
 
+            if (booking.PaymentStatus != PaymentStatus.Paid)
+                return false;
+
+            BookingStateTransitions.EnsureTransition(
+                booking.Status,
+                BookingStatus.Approved);
+
             var roomIsActive = await _context.Rooms
                 .AnyAsync(
                     r => r.Id == booking.RoomId && r.IsActive,
@@ -247,6 +278,19 @@ public class BookingRepository : IBookingRepository
             throw CreateAvailabilityConflictException(ex);
         }
         catch (DbUpdateException ex) when (IsSerializationFailure(ex))
+        {
+            throw CreateAvailabilityConflictException(ex);
+        }
+        catch (PostgresException ex) when (
+            ex.SqlState == PostgresErrorCodes.ExclusionViolation)
+        {
+            throw CreateAvailabilityConflictException(ex);
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.ExclusionViolation
+            })
         {
             throw CreateAvailabilityConflictException(ex);
         }

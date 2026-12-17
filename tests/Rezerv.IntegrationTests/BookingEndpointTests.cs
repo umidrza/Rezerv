@@ -225,6 +225,36 @@ public sealed class BookingEndpointTests : ApiIntegrationTestBase
     }
 
     [Fact]
+    public async Task ConcurrentCustomers_CannotReserveTheSameRoomForOverlappingDates()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customerOne = await RegisterCustomerAsync();
+        var customerTwo = await RegisterCustomerAsync();
+        var startDate = DateTime.UtcNow.Date.AddDays(10);
+
+        var request = new CreateBookingDto
+        {
+            HotelId = hotel.Id,
+            RoomId = room.Id,
+            CheckIn = startDate,
+            CheckOut = startDate.AddDays(3),
+            NumberOfGuests = 1
+        };
+
+        var responses = await Task.WhenAll(
+            customerOne.Client.PostAsJsonAsync("/api/bookings", request),
+            customerTwo.Client.PostAsJsonAsync("/api/bookings", request));
+
+        responses.Count(response =>
+            response.StatusCode == HttpStatusCode.Created).Should().Be(1);
+        responses.Count(response =>
+            response.StatusCode == HttpStatusCode.Conflict).Should().Be(1);
+    }
+
+    [Fact]
     public async Task Admin_CanApproveBookingWithoutHotelManagerAssignment()
     {
         var admin = await LoginAdminAsync();

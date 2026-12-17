@@ -233,6 +233,13 @@ public sealed class PaymentService(
                     root.GetProperty("data").GetProperty("object"),
                     cancellationToken);
             }
+            else if (eventType is "checkout.session.expired" or
+                "checkout.session.async_payment_failed")
+            {
+                await ProcessFailedCheckoutAsync(
+                    root.GetProperty("data").GetProperty("object"),
+                    cancellationToken);
+            }
 
             existingEvent.Processed = true;
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -243,6 +250,28 @@ public sealed class PaymentService(
         {
             await transaction.RollbackAsync(cancellationToken);
         }
+    }
+
+    private async Task ProcessFailedCheckoutAsync(
+        JsonElement session,
+        CancellationToken cancellationToken)
+    {
+        if (!session.TryGetProperty("metadata", out var metadata) ||
+            !metadata.TryGetProperty("bookingId", out var bookingIdElement) ||
+            !Guid.TryParse(bookingIdElement.GetString(), out var bookingId))
+            throw new InvalidOperationException(
+                "Failed checkout event does not contain a valid booking ID.");
+
+        await dbContext.Bookings
+            .Where(booking =>
+                booking.Id == bookingId &&
+                booking.PaymentStatus == PaymentStatus.Processing &&
+                (booking.Status == BookingStatus.Submitted ||
+                 booking.Status == BookingStatus.Approved))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(booking => booking.PaymentStatus, PaymentStatus.Failed),
+                cancellationToken);
     }
 
     private async Task ProcessSuccessfulCheckoutAsync(
@@ -342,9 +371,11 @@ public sealed class PaymentService(
         var paidBookingCount = await dbContext.Bookings
             .Where(booking =>
                 booking.Id == bookingId &&
-                booking.Status == BookingStatus.Submitted &&
+                (booking.Status == BookingStatus.Submitted ||
+                 booking.Status == BookingStatus.Approved) &&
                 booking.PaymentStatus == PaymentStatus.Processing &&
-                booking.CreatedAt > expirationCutoff &&
+                (booking.Status == BookingStatus.Approved ||
+                 booking.CreatedAt > expirationCutoff) &&
                 (booking.PaymentIntentId == sessionId ||
                  booking.PaymentIntentId == paymentIntent ||
                  booking.PaymentProviderReference == sessionId ||
@@ -484,10 +515,16 @@ public sealed class PaymentService(
                 cancellationToken)
             ?? throw new KeyNotFoundException("Booking not found.");
 
-        if (booking.PaymentStatus != PaymentStatus.Paid ||
+        if ((booking.PaymentStatus != PaymentStatus.Paid &&
+             booking.PaymentStatus != PaymentStatus.PartiallyRefunded) ||
             string.IsNullOrWhiteSpace(booking.PaymentIntentId))
             throw new InvalidOperationException(
                 "This booking has no refundable payment.");
+
+        if (booking.PaymentStatus == PaymentStatus.Refunded ||
+            booking.RefundedAmount >= booking.TotalPrice)
+            throw new InvalidOperationException(
+                "This booking payment has already been refunded.");
 
         if (booking.CheckIn <= DateTime.UtcNow)
             throw new InvalidOperationException(
@@ -497,14 +534,19 @@ public sealed class PaymentService(
             booking.PaymentIntentId,
             booking.TotalPrice - booking.RefundedAmount,
             _paymentSettings.Currency,
-            cancellationToken);
+            cancellationToken,
+            $"rezerv-refund-{booking.Id:N}-{booking.TotalPrice - booking.RefundedAmount}");
 
         booking.RefundId = refund.RefundId;
-        booking.RefundedAmount = refund.RefundedAmount;
-        booking.PaymentStatus =
+        booking.RefundedAmount += refund.RefundedAmount;
+        var targetPaymentStatus =
             booking.RefundedAmount >= booking.TotalPrice
                 ? PaymentStatus.Refunded
                 : PaymentStatus.PartiallyRefunded;
+        PaymentStateTransitions.EnsureTransition(
+            booking.PaymentStatus,
+            targetPaymentStatus);
+        booking.PaymentStatus = targetPaymentStatus;
         booking.Status = BookingStatus.Cancelled;
         await dbContext.SaveChangesAsync(cancellationToken);
     }
