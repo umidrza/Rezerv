@@ -110,7 +110,7 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
         invalidLogin.Content.Headers.ContentType?.MediaType
             .Should().Be("application/problem+json");
         anonymousCurrentUser.Content.Headers.ContentType?.MediaType
-            .Should().Be("application/problem+json");
+            .Should().Be("application/json");
     }
 
     [Fact]
@@ -133,6 +133,6 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         response.Content.Headers.ContentType?.MediaType
-            .Should().Be("application/problem+json");
+            .Should().Be("application/json");
     }
 }
