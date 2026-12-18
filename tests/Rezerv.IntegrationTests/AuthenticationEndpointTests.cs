@@ -48,6 +48,7 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
         });
         registrationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         registrationResponse.Headers.Contains("Set-Cookie").Should().BeFalse();
+        await MarkEmailConfirmedAsync(email);
 
         var login = await LoginAsync(email, "Customer!Test123");
         var normalizedCookie = login.SetCookieHeader.ToLowerInvariant();
@@ -62,6 +63,36 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
         var currentUserResponse = await Client.SendAsync(request);
 
         currentUserResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Login_RejectsUnconfirmedEmailAndSucceedsAfterConfirmation()
+    {
+        var email = $"confirmation-{Guid.NewGuid():N}@rezerv.test";
+        var registration = await Client.PostAsJsonAsync("/api/auth/register", new
+        {
+            FullName = "Confirmation Customer",
+            Email = email,
+            Password = "Customer!Test123"
+        });
+        registration.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var unconfirmedLogin = await Client.PostAsJsonAsync("/api/auth/login", new
+        {
+            Email = email,
+            Password = "Customer!Test123"
+        });
+        unconfirmedLogin.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        await MarkEmailConfirmedAsync(email);
+
+        var confirmedLogin = await Client.PostAsJsonAsync("/api/auth/login", new
+        {
+            Email = email,
+            Password = "Customer!Test123"
+        });
+        confirmedLogin.StatusCode.Should().Be(HttpStatusCode.OK);
+        confirmedLogin.Headers.Contains("Set-Cookie").Should().BeTrue();
     }
 
     [Fact]

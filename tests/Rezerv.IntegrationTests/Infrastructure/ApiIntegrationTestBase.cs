@@ -258,7 +258,7 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
         return await LoginAsync(email, CustomerPassword);
     }
 
-    private async Task MarkEmailConfirmedAsync(string email)
+    protected async Task MarkEmailConfirmedAsync(string email)
     {
         await using var scope = Services.CreateAsyncScope();
         var userManager = scope.ServiceProvider
@@ -272,17 +272,6 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
 
     protected async Task<TestSession> LoginAsync(string email, string password)
     {
-        await using var scope = Services.CreateAsyncScope();
-        var userManager = scope.ServiceProvider
-            .GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<
-                Rezerv.Infrastructure.Identity.ApplicationUser>>();
-        var user = await userManager.FindByEmailAsync(email);
-        if (user is not null && !user.EmailConfirmed)
-        {
-            user.EmailConfirmed = true;
-            await userManager.UpdateAsync(user);
-        }
-
         var response = await CreateClient().PostAsJsonAsync("/api/auth/login", new
         {
             Email = email,
