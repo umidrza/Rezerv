@@ -11,8 +11,13 @@ import {
 
 export default function VerifyEmailPage() {
     const [params] = useSearchParams();
-    const email = params.get("email") ?? "";
-    const token = params.get("token");
+    const fragmentParams = new URLSearchParams(
+        window.location.hash.startsWith("#")
+            ? window.location.hash.slice(1)
+            : window.location.hash,
+    );
+    const email = fragmentParams.get("email") ?? params.get("email") ?? "";
+    const token = fragmentParams.get("token") ?? params.get("token");
     const [message, setMessage] = useState(
         params.get("sent") ? "Check your email for a verification link." : "",
     );

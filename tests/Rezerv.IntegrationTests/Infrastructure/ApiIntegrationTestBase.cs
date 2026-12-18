@@ -246,15 +246,28 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
     protected async Task<TestSession> RegisterCustomerAsync(string? email = null)
     {
         email ??= $"customer-{Guid.NewGuid():N}@rezerv.test";
-        var response = await CreateClient().PostAsJsonAsync("/api/auth/register", new
+        var registrationResponse = await CreateClient().PostAsJsonAsync("/api/auth/register", new
         {
             FullName = "Integration Customer",
             Email = email,
             Password = CustomerPassword
         });
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        return await CreateSessionAsync(response);
+        registrationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        await MarkEmailConfirmedAsync(email);
+        return await LoginAsync(email, CustomerPassword);
+    }
+
+    private async Task MarkEmailConfirmedAsync(string email)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var userManager = scope.ServiceProvider
+            .GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<
+                Rezerv.Infrastructure.Identity.ApplicationUser>>();
+        var user = await userManager.FindByEmailAsync(email);
+        user.Should().NotBeNull();
+        user!.EmailConfirmed = true;
+        (await userManager.UpdateAsync(user)).Succeeded.Should().BeTrue();
     }
 
     protected async Task<TestSession> LoginAsync(string email, string password)
@@ -468,11 +481,11 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
     private async Task<TestSession> CreateSessionAsync(HttpResponseMessage response)
     {
         var user = await ReadJsonAsync<AuthUserDto>(response);
-        var setCookie = response.Headers.GetValues("Set-Cookie")
+        var setCookieHeader = response.Headers.GetValues("Set-Cookie")
             .Single(value => value.StartsWith("rezerv.auth=", StringComparison.Ordinal));
-        var cookie = setCookie.Split(';', 2)[0];
+        var cookie = setCookieHeader.Split(';', 2)[0];
 
-        return new TestSession(user, cookie, CreateClient(cookie));
+        return new TestSession(user, cookie, CreateClient(cookie), setCookieHeader);
     }
 }
 
@@ -508,4 +521,5 @@ internal sealed class IntegrationTestPaymentGateway : IPaymentGateway
 public sealed record TestSession(
     AuthUserDto User,
     string Cookie,
-    HttpClient Client);
+    HttpClient Client,
+    string SetCookieHeader);

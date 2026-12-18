@@ -96,14 +96,6 @@ public sealed class OriginProtectionMiddleware
                 return true;
         }
 
-        if (Uri.TryCreate(
-                $"{request.Scheme}://{request.Host}",
-                UriKind.Absolute,
-                out var sameOrigin))
-        {
-            return OriginsEqual(sourceOrigin, NormalizeOrigin(sameOrigin));
-        }
-
         return false;
     }
 

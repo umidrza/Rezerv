@@ -85,7 +85,15 @@ public class AuthService : IAuthService
 
         await SendEmailVerificationAsync(user, cancellationToken);
 
-        return await GenerateTokenAsync(user, cancellationToken);
+        var roles = await _userManager.GetRolesAsync(user);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new AuthResponseDto(
+            new AuthUserDto(
+                user.Id,
+                user.Email ?? string.Empty,
+                user.FullName,
+                roles.ToArray()),
+            string.Empty);
     }
 
     public async Task<AuthResponseDto> LoginAsync(
@@ -253,7 +261,7 @@ public class AuthService : IAuthService
             parameters.Select(parameter =>
                 $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}"));
 
-        return $"{baseUrl}{path}?{query}";
+        return $"{baseUrl}{path}#{query}";
     }
 
     private async Task<AuthResponseDto> GenerateTokenAsync(
@@ -264,7 +272,8 @@ public class AuthService : IAuthService
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email!),
-            new(JwtRegisteredClaimNames.Name, user.FullName)
+            new(JwtRegisteredClaimNames.Name, user.FullName),
+            new("security_stamp", user.SecurityStamp ?? string.Empty)
         };
 
         var roles = await _userManager.GetRolesAsync(user);

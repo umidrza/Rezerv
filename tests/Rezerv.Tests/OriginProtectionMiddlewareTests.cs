@@ -28,7 +28,11 @@ public sealed class OriginProtectionMiddlewareTests
             },
             Options.Create(new OriginProtectionOptions
             {
-                AllowedOrigins = ["https://app.example.com"]
+                AllowedOrigins =
+                [
+                    "https://app.example.com",
+                    "https://rezerv.example.com"
+                ]
             }));
 
         await middleware.InvokeAsync(context);
@@ -53,7 +57,11 @@ public sealed class OriginProtectionMiddlewareTests
             },
             Options.Create(new OriginProtectionOptions
             {
-                AllowedOrigins = ["https://app.example.com"]
+                AllowedOrigins =
+                [
+                    "https://app.example.com",
+                    "https://rezerv.example.com"
+                ]
             }));
 
         await middleware.InvokeAsync(context);

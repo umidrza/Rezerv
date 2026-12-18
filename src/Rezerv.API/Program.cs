@@ -128,6 +128,33 @@ builder.Services
                 }
 
                 return Task.CompletedTask;
+            },
+            OnTokenValidated = async context =>
+            {
+                var subject = context.Principal?.FindFirst(
+                    JwtRegisteredClaimNames.Sub)?.Value;
+                var securityStamp = context.Principal?.FindFirst(
+                    "security_stamp")?.Value;
+                if (!Guid.TryParse(subject, out var userId) ||
+                    string.IsNullOrWhiteSpace(securityStamp))
+                {
+                    context.Fail("Invalid session.");
+                    return;
+                }
+
+                var userManager = context.HttpContext.RequestServices
+                    .GetRequiredService<UserManager<ApplicationUser>>();
+                var user = await userManager.FindByIdAsync(userId.ToString());
+                if (user is null ||
+                    !user.EmailConfirmed ||
+                    !string.Equals(
+                        user.SecurityStamp,
+                        securityStamp,
+                        StringComparison.Ordinal))
+                {
+                    context.Fail("Session is no longer valid.");
+                    return;
+                }
             }
         };
     });

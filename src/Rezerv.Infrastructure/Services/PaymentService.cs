@@ -15,11 +15,14 @@ namespace Rezerv.Infrastructure.Services;
 public sealed class PaymentService(
     ApplicationDbContext dbContext,
     IPaymentGateway paymentGateway,
-    IOptions<PaymentSettings> paymentOptions) : IPaymentService
+    IOptions<PaymentSettings> paymentOptions,
+    IOptions<EmailSettings>? emailOptions = null) : IPaymentService
 {
     private static readonly TimeSpan UnpaidBookingLifetime =
         TimeSpan.FromMinutes(30);
     private readonly PaymentSettings _paymentSettings = paymentOptions.Value;
+    private readonly EmailSettings _emailSettings =
+        emailOptions?.Value ?? new EmailSettings();
 
     public async Task<PaymentCheckoutDto> CreateCheckoutAsync(
         Guid bookingId,
@@ -28,6 +31,9 @@ public sealed class PaymentService(
         string cancelUrl,
         CancellationToken cancellationToken = default)
     {
+        EnsureReturnUrlAllowed(successUrl);
+        EnsureReturnUrlAllowed(cancelUrl);
+
         var booking = await dbContext.Bookings
             .FirstOrDefaultAsync(candidate =>
                 candidate.Id == bookingId && candidate.UserId == userId,
@@ -158,6 +164,17 @@ public sealed class PaymentService(
             CheckoutUrl = result.CheckoutUrl,
             PaymentIntentId = result.PaymentIntentId ?? result.CheckoutSessionId
         };
+    }
+
+    private void EnsureReturnUrlAllowed(string returnUrl)
+    {
+        if (!Uri.TryCreate(returnUrl, UriKind.Absolute, out var candidate) ||
+            !Uri.TryCreate(_emailSettings.FrontendBaseUrl, UriKind.Absolute, out var frontend) ||
+            !string.Equals(candidate.Scheme, frontend.Scheme, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(candidate.Host, frontend.Host, StringComparison.OrdinalIgnoreCase) ||
+            candidate.Port != frontend.Port)
+            throw new ArgumentException(
+                "Payment return URLs must use the configured frontend origin.");
     }
 
     private static PaymentCheckoutDto ToCheckoutDto(PaymentAttempt attempt) => new()

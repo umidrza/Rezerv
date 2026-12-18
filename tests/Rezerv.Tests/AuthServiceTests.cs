@@ -22,7 +22,7 @@ public sealed class AuthServiceTests
     private const int TestExpirationMinutes = 15;
 
     [Fact]
-    public async Task RegisterAsync_CreatesCustomerAndReturnsRoleBearingToken()
+    public async Task RegisterAsync_CreatesCustomerWithoutIssuingToken()
     {
         var (service, userManager, _) = CreateService();
         var userId = Guid.NewGuid();
@@ -54,15 +54,7 @@ public sealed class AuthServiceTests
         createdUser!.UserName.Should().Be("guest@example.com");
         createdUser.Email.Should().Be("guest@example.com");
         createdUser.FullName.Should().Be("Guest User");
-        var token = new JwtSecurityTokenHandler().ReadJwtToken(response.Token);
-        token.Issuer.Should().Be(TestIssuer);
-        token.Audiences.Should().Contain(TestAudience);
-        token.Subject.Should().Be(userId.ToString());
-        token.Claims.Should().Contain(claim =>
-            claim.Type == JwtRegisteredClaimNames.Email &&
-            claim.Value == "guest@example.com");
-        token.Claims.Should().Contain(claim =>
-            claim.Type == "role" && claim.Value == "Customer");
+        response.Token.Should().BeEmpty();
         response.User.Id.Should().Be(userId);
         response.User.Email.Should().Be("guest@example.com");
         response.User.Roles.Should().Contain("Customer");
@@ -70,11 +62,6 @@ public sealed class AuthServiceTests
             createdUser,
             "Customer"), Times.Once);
 
-        ValidateTokenSignatureAndClaims(response.Token);
-        token.ValidTo.Should().BeOnOrAfter(
-            DateTime.UtcNow.AddMinutes(TestExpirationMinutes).AddSeconds(-2));
-        token.ValidTo.Should().BeOnOrBefore(
-            DateTime.UtcNow.AddMinutes(TestExpirationMinutes).AddSeconds(2));
     }
 
     [Fact]

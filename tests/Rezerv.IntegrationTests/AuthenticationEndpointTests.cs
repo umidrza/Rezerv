@@ -39,27 +39,43 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
     [Fact]
     public async Task AuthenticationCookie_IsSecureHttpOnlyAndPersistsAcrossRequests()
     {
-        var response = await Client.PostAsJsonAsync("/api/auth/register", new
+        var email = $"cookie-{Guid.NewGuid():N}@rezerv.test";
+        var registrationResponse = await Client.PostAsJsonAsync("/api/auth/register", new
         {
             FullName = "Cookie Customer",
-            Email = $"cookie-{Guid.NewGuid():N}@rezerv.test",
+            Email = email,
             Password = "Customer!Test123"
         });
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var setCookie = response.Headers.GetValues("Set-Cookie")
-            .Single(value => value.StartsWith("rezerv.auth=", StringComparison.Ordinal));
-        var normalizedCookie = setCookie.ToLowerInvariant();
+        registrationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        registrationResponse.Headers.Contains("Set-Cookie").Should().BeFalse();
+
+        var login = await LoginAsync(email, "Customer!Test123");
+        var normalizedCookie = login.SetCookieHeader.ToLowerInvariant();
+        normalizedCookie.Should().Contain("rezerv.auth=");
         normalizedCookie.Should().Contain("secure");
         normalizedCookie.Should().Contain("httponly");
         normalizedCookie.Should().Contain("samesite=lax");
         normalizedCookie.Should().Contain("path=/api");
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
-        request.Headers.TryAddWithoutValidation(
-            "Cookie", setCookie.Split(';', 2)[0]);
+        request.Headers.TryAddWithoutValidation("Cookie", login.Cookie);
         var currentUserResponse = await Client.SendAsync(request);
 
         currentUserResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Register_DoesNotIssueAuthenticationCookieBeforeEmailConfirmation()
+    {
+        var response = await Client.PostAsJsonAsync("/api/auth/register", new
+        {
+            FullName = "Unconfirmed Customer",
+            Email = $"unconfirmed-{Guid.NewGuid():N}@rezerv.test",
+            Password = "Customer!Test123"
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Headers.Contains("Set-Cookie").Should().BeFalse();
     }
 
     [Fact]

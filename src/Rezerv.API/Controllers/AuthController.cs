@@ -6,6 +6,8 @@ using Rezerv.API.Authentication;
 using Rezerv.Application.DTOs.Auth;
 using Rezerv.Application.Interfaces;
 using Rezerv.Infrastructure.Settings;
+using Microsoft.AspNetCore.Identity;
+using Rezerv.Infrastructure.Identity;
 
 namespace Rezerv.API.Controllers;
 
@@ -16,15 +18,18 @@ public class AuthController : ApiControllerBase
     private readonly IAuthService _authService;
     private readonly JwtSettings _jwtSettings;
     private readonly IHostEnvironment _environment;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public AuthController(
         IAuthService authService,
         IOptions<JwtSettings> jwtOptions,
-        IHostEnvironment environment)
+        IHostEnvironment environment,
+        UserManager<ApplicationUser> userManager)
     {
         _authService = authService;
         _jwtSettings = jwtOptions.Value;
         _environment = environment;
+        _userManager = userManager;
     }
 
     [HttpPost("register")]
@@ -36,7 +41,6 @@ public class AuthController : ApiControllerBase
         try
         {
             var result = await _authService.RegisterAsync(dto, cancellationToken);
-            SetAuthCookie(result.Token);
             return Ok(result.User);
         }
         catch (InvalidOperationException ex)
@@ -82,8 +86,16 @@ public class AuthController : ApiControllerBase
     }
 
     [HttpPost("logout")]
-    public IActionResult Logout()
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (TryGetUserId(out var userId))
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user is not null)
+                await _userManager.UpdateSecurityStampAsync(user);
+        }
+
         Response.Cookies.Delete(AuthCookieDefaults.Name, new CookieOptions
         {
             HttpOnly = true,

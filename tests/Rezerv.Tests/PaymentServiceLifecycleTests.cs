@@ -23,9 +23,9 @@ public sealed class PaymentServiceLifecycleTests
         var service = CreateService(database.Context, gateway);
 
         var first = await service.CreateCheckoutAsync(
-            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+            booking.Id, booking.UserId, "https://rezerv.test/success", "https://rezerv.test/cancel");
         var second = await service.CreateCheckoutAsync(
-            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+            booking.Id, booking.UserId, "https://rezerv.test/success", "https://rezerv.test/cancel");
 
         Assert.Equal(first.CheckoutUrl, second.CheckoutUrl);
         Assert.Single(gateway.CheckoutRequests);
@@ -48,10 +48,10 @@ public sealed class PaymentServiceLifecycleTests
         var service = CreateService(database.Context, gateway);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateCheckoutAsync(
-            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test"));
+            booking.Id, booking.UserId, "https://rezerv.test/success", "https://rezerv.test/cancel"));
         var savedKey = (await database.Context.PaymentAttempts.SingleAsync()).IdempotencyKey;
         var checkout = await service.CreateCheckoutAsync(
-            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+            booking.Id, booking.UserId, "https://rezerv.test/success", "https://rezerv.test/cancel");
 
         Assert.Equal("https://checkout.test/session", checkout.CheckoutUrl);
         Assert.Equal(2, gateway.CheckoutRequests.Count);
@@ -69,7 +69,7 @@ public sealed class PaymentServiceLifecycleTests
         var service = CreateService(database.Context, gateway);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateCheckoutAsync(
-            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test"));
+            booking.Id, booking.UserId, "https://rezerv.test/success", "https://rezerv.test/cancel"));
 
         Assert.Empty(gateway.CheckoutRequests);
         Assert.Empty(await database.Context.PaymentAttempts.ToListAsync());
@@ -88,11 +88,11 @@ public sealed class PaymentServiceLifecycleTests
             "BEGIN SELECT RAISE(FAIL, 'simulated database failure'); END;");
 
         await Assert.ThrowsAsync<SqliteException>(() => service.CreateCheckoutAsync(
-            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test"));
+            booking.Id, booking.UserId, "https://rezerv.test/success", "https://rezerv.test/cancel"));
         var originalKey = (await database.Context.PaymentAttempts.AsNoTracking().SingleAsync()).IdempotencyKey;
         await database.Context.Database.ExecuteSqlRawAsync("DROP TRIGGER FailAttemptUpdate;");
         var recovered = await service.CreateCheckoutAsync(
-            booking.Id, booking.UserId, "https://ok.test", "https://cancel.test");
+            booking.Id, booking.UserId, "https://rezerv.test/success", "https://rezerv.test/cancel");
 
         Assert.Equal("https://checkout.test/session", recovered.CheckoutUrl);
         Assert.Equal(2, gateway.CheckoutRequests.Count);
@@ -383,7 +383,8 @@ public sealed class PaymentServiceLifecycleTests
         new(
             context,
             gateway,
-            Options.Create(new PaymentSettings { Currency = currency }));
+            Options.Create(new PaymentSettings { Currency = currency }),
+            Options.Create(new EmailSettings { FrontendBaseUrl = "https://rezerv.test" }));
 
     private static string CreateWebhook(
         Guid bookingId,

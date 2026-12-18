@@ -11,7 +11,14 @@ import { resetPassword } from "../../../services/authService";
 
 export default function ResetPasswordPage() {
     const [params] = useSearchParams();
-    const [email, setEmail] = useState(params.get("email") ?? "");
+    const fragmentParams = new URLSearchParams(
+        window.location.hash.startsWith("#")
+            ? window.location.hash.slice(1)
+            : window.location.hash,
+    );
+    const emailParam = fragmentParams.get("email") ?? params.get("email") ?? "";
+    const tokenParam = fragmentParams.get("token") ?? params.get("token");
+    const [email, setEmail] = useState(emailParam);
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [message, setMessage] = useState("");
@@ -32,7 +39,7 @@ export default function ResetPasswordPage() {
         try {
             const result = await resetPassword(
                 email,
-                params.get("token") ?? "",
+                tokenParam ?? "",
                 password,
             );
             setMessage(result.message);
@@ -85,7 +92,7 @@ export default function ResetPasswordPage() {
                 {message && <SuccessMessage message={message} />}
                 <button
                     type="submit"
-                    disabled={loading || !params.get("token")}
+                    disabled={loading || !tokenParam}
                     className="h-12 w-full rounded-lg bg-orange-600 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? "Resetting..." : "Reset password"}

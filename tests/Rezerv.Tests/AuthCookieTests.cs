@@ -7,6 +7,7 @@ using Rezerv.API.Controllers;
 using Rezerv.Application.DTOs.Auth;
 using Rezerv.Application.Interfaces;
 using Rezerv.Infrastructure.Settings;
+using Rezerv.Infrastructure.Identity;
 
 namespace Rezerv.Tests;
 
@@ -32,7 +33,8 @@ public sealed class AuthCookieTests
         var controller = new AuthController(
             authService.Object,
             Options.Create(new JwtSettings { ExpirationInMinutes = 30 }),
-            environment.Object);
+            environment.Object,
+            IdentityTestDoubles.CreateUserManager().Object);
         var httpContext = new DefaultHttpContext();
         httpContext.Request.Scheme = scheme;
         httpContext.Request.Host = new HostString("rezerv.test");
