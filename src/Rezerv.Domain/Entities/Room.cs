@@ -13,5 +13,8 @@ public class Room
 
     public bool IsActive { get; set; } = true;
 
+    public Guid? PrimaryImageId { get; set; }
+    public RoomImage? PrimaryImage { get; set; }
+    public ICollection<RoomImage> Images { get; set; } = new List<RoomImage>();
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
 }

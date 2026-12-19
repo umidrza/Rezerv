@@ -4,6 +4,18 @@ export interface Room {
     roomNumber: string;
     floor: number;
     isActive: boolean;
+    primaryImageId?: string | null;
+    images?: RoomImage[];
+}
+
+export interface RoomImage {
+    id: string;
+    roomId: string;
+    imageUrl: string;
+    altText: string;
+    displayOrder: number;
+    isPrimary: boolean;
+    createdAt: string;
 }
 
 export interface CreateRoomRequest {

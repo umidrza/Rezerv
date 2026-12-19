@@ -170,6 +170,12 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<Guid>("HotelId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("LastRefundActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("LastRefundWasAdmin")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("NumberOfGuests")
                         .HasColumnType("integer");
 
@@ -189,12 +195,6 @@ namespace Rezerv.Infrastructure.Data.Migrations
 
                     b.Property<string>("RefundId")
                         .HasColumnType("text");
-
-                    b.Property<Guid?>("LastRefundActorUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("LastRefundWasAdmin")
-                        .HasColumnType("boolean");
 
                     b.Property<decimal>("RefundedAmount")
                         .HasPrecision(10, 2)
@@ -469,6 +469,9 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("PrimaryImageId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("RoomNumber")
                         .IsRequired()
                         .HasColumnType("text");
@@ -478,9 +481,51 @@ namespace Rezerv.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PrimaryImageId");
+
                     b.HasIndex("RoomTypeId", "IsActive");
 
                     b.ToTable("Rooms");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AltText")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomId")
+                        .IsUnique()
+                        .HasFilter("\"IsPrimary\" = TRUE");
+
+                    b.HasIndex("RoomId", "DisplayOrder")
+                        .IsUnique();
+
+                    b.ToTable("RoomImages");
                 });
 
             modelBuilder.Entity("Rezerv.Domain.Entities.RoomType", b =>
@@ -720,13 +765,31 @@ namespace Rezerv.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Rezerv.Domain.Entities.Room", b =>
                 {
+                    b.HasOne("Rezerv.Domain.Entities.RoomImage", "PrimaryImage")
+                        .WithMany()
+                        .HasForeignKey("PrimaryImageId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Rezerv.Domain.Entities.RoomType", "RoomType")
                         .WithMany("Rooms")
                         .HasForeignKey("RoomTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("PrimaryImage");
+
                     b.Navigation("RoomType");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomImage", b =>
+                {
+                    b.HasOne("Rezerv.Domain.Entities.Room", "Room")
+                        .WithMany("Images")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Room");
                 });
 
             modelBuilder.Entity("Rezerv.Domain.Entities.RoomType", b =>
@@ -756,6 +819,8 @@ namespace Rezerv.Infrastructure.Data.Migrations
             modelBuilder.Entity("Rezerv.Domain.Entities.Room", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("Rezerv.Domain.Entities.RoomType", b =>

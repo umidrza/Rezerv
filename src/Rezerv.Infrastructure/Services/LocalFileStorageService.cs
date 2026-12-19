@@ -21,11 +21,7 @@ public class LocalFileStorageService : IFileStorageService
 
     private const int CopyBufferSize = 81920;
 
-    private string UploadsFolder => Path.Combine(
-        _environment.ContentRootPath,
-        "wwwroot",
-        "uploads",
-        "hotels");
+    private string UploadsRoot => Path.Combine(_environment.ContentRootPath, "wwwroot", "uploads");
 
     public LocalFileStorageService(
         IWebHostEnvironment environment,
@@ -39,7 +35,8 @@ public class LocalFileStorageService : IFileStorageService
         Stream fileStream,
         string fileName,
         string contentType,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string storageFolder = "hotels")
     {
         ArgumentNullException.ThrowIfNull(fileStream);
 
@@ -101,10 +98,12 @@ public class LocalFileStorageService : IFileStorageService
             }
         }
 
-        Directory.CreateDirectory(UploadsFolder);
+        var safeFolder = storageFolder.Equals("rooms", StringComparison.OrdinalIgnoreCase) ? "rooms" : "hotels";
+        var uploadsFolder = Path.Combine(UploadsRoot, safeFolder);
+        Directory.CreateDirectory(uploadsFolder);
 
         var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-        var filePath = Path.Combine(UploadsFolder, uniqueFileName);
+        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
         try
         {
@@ -125,7 +124,7 @@ public class LocalFileStorageService : IFileStorageService
             throw;
         }
 
-        return $"/uploads/hotels/{uniqueFileName}";
+        return $"/uploads/{safeFolder}/{uniqueFileName}";
     }
 
     public Task DeleteImageAsync(
@@ -139,7 +138,8 @@ public class LocalFileStorageService : IFileStorageService
         if (string.IsNullOrWhiteSpace(fileName))
             return Task.CompletedTask;
 
-        var filePath = Path.Combine(UploadsFolder, fileName);
+        var folder = imageUrl.Contains("/uploads/rooms/", StringComparison.OrdinalIgnoreCase) ? "rooms" : "hotels";
+        var filePath = Path.Combine(UploadsRoot, folder, fileName);
         File.Delete(filePath);
 
         return Task.CompletedTask;

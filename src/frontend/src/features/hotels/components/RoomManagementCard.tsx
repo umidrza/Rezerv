@@ -1,4 +1,5 @@
 import type { Room } from "../../../types/room";
+import RoomImagesManager from "./RoomImagesManager";
 
 interface RoomManagementCardProps {
     room: Room;
@@ -60,6 +61,7 @@ export default function RoomManagementCard({
                     {room.isActive ? "Deactivate" : "Activate"}
                 </button>
             </div>
+            <RoomImagesManager roomId={room.id} roomNumber={room.roomNumber} />
         </div>
     );
 }

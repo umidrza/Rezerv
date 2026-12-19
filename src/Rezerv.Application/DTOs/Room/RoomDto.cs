@@ -7,4 +7,6 @@ public class RoomDto
     public string RoomNumber { get; set; } = string.Empty;
     public int Floor { get; set; }
     public bool IsActive { get; set; }
+    public Guid? PrimaryImageId { get; set; }
+    public List<RoomImageDto> Images { get; set; } = new();
 }

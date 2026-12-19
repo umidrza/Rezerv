@@ -20,6 +20,7 @@ public class RoomManagementRepository : IRoomManagementRepository
     {
         return await _context.Rooms
             .Include(r => r.RoomType)
+            .Include(r => r.Images)
             .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
@@ -29,6 +30,7 @@ public class RoomManagementRepository : IRoomManagementRepository
     {
         return await _context.Rooms
             .Where(r => r.RoomTypeId == roomTypeId)
+            .Include(r => r.Images)
             .ToListAsync(cancellationToken);
     }
 

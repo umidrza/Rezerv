@@ -21,6 +21,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<HotelImage> HotelImages { get; set; }
     public DbSet<HotelReview> HotelReviews { get; set; }
     public DbSet<HotelFavorite> HotelFavorites { get; set; }
+    public DbSet<RoomImage> RoomImages { get; set; }
     public DbSet<PaymentWebhookEvent> PaymentWebhookEvents { get; set; }
     public DbSet<PaymentAttempt> PaymentAttempts { get; set; }
 
@@ -68,6 +69,23 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
         modelBuilder.Entity<Room>(entity =>
         {
             entity.HasIndex(room => new { room.RoomTypeId, room.IsActive });
+            entity.HasOne(room => room.PrimaryImage)
+                .WithMany()
+                .HasForeignKey(room => room.PrimaryImageId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<RoomImage>(entity =>
+        {
+            entity.HasKey(image => image.Id);
+            entity.Property(image => image.ImageUrl).IsRequired().HasMaxLength(2048);
+            entity.Property(image => image.AltText).HasMaxLength(500);
+            entity.HasOne(image => image.Room)
+                .WithMany(room => room.Images)
+                .HasForeignKey(image => image.RoomId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(image => new { image.RoomId, image.DisplayOrder }).IsUnique();
+            entity.HasIndex(image => image.RoomId).IsUnique().HasFilter("\"IsPrimary\" = TRUE");
         });
 
         // Room → Bookings

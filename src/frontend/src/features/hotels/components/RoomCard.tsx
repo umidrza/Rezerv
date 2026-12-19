@@ -3,6 +3,7 @@ import type { Room } from "../../../types/room";
 import { getRoomsByRoomType } from "../../../services/roomService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import ErrorMessage from "../../../components/ErrorMessage";
+import { getAssetUrl } from "../../../services/api";
 
 interface RoomCardProps {
     roomTypeId: string;
@@ -46,13 +47,28 @@ export default function RoomCard({
             {rooms.map((room) => (
                 <label
                     key={room.id}
-                    className={`flex cursor-pointer items-center justify-between rounded-lg border p-4 transition ${
+                    className={`flex cursor-pointer items-center gap-4 rounded-lg border p-3 transition ${
                         selectedRoomId === room.id
                             ? "border-orange-500 bg-orange-50"
                             : "border-slate-200 hover:border-orange-300 focus-within:ring-2 focus-within:ring-orange-200"
                     }`}
                 >
-                    <div>
+                    {(() => {
+                        const primary = room.images?.find(image => image.isPrimary) ?? room.images?.[0];
+                        return primary ? (
+                            <img
+                                src={getAssetUrl(primary.imageUrl)}
+                                alt={primary.altText || `Room ${room.roomNumber}`}
+                                loading="lazy"
+                                className="h-20 w-28 shrink-0 rounded-lg object-cover"
+                            />
+                        ) : (
+                            <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-400">
+                                No image
+                            </div>
+                        );
+                    })()}
+                    <div className="min-w-0 flex-1">
                         <p className="font-medium text-slate-900">
                             Room {room.roomNumber}
                         </p>
