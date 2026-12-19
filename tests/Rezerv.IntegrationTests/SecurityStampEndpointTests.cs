@@ -23,6 +23,15 @@ public sealed class SecurityStampEndpointTests(PostgreSqlFixture postgres)
 
         var logout = await session.Client.PostAsync("/api/auth/logout", null);
         logout.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var clearedCookie = logout.Headers.GetValues("Set-Cookie").Single()
+            .ToLowerInvariant();
+        clearedCookie.Should().Contain("rezerv.auth=");
+        clearedCookie.Should().Contain("path=/api");
+        clearedCookie.Should().Contain("secure");
+        clearedCookie.Should().Contain("httponly");
+        clearedCookie.Should().Contain("samesite=lax");
+        (clearedCookie.Contains("max-age=0") || clearedCookie.Contains("expires="))
+            .Should().BeTrue();
 
         var me = await session.Client.GetAsync("/api/auth/me");
         me.StatusCode.Should().Be(HttpStatusCode.Unauthorized);

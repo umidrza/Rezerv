@@ -196,6 +196,58 @@ public sealed class OriginProtectionMiddlewareTests
         nextCalled.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task StateChangingRequest_DoesNotUseHostAsOriginFallback()
+    {
+        var context = CreateContext(
+            "POST",
+            null,
+            "https://app.example.com");
+        var nextCalled = false;
+        var middleware = new OriginProtectionMiddleware(
+            _ =>
+            {
+                nextCalled = true;
+                return Task.CompletedTask;
+            },
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
+
+        await middleware.InvokeAsync(context);
+
+        nextCalled.Should().BeFalse();
+        context.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+    }
+
+    [Fact]
+    public async Task StateChangingRequest_RejectsMultipleOriginValues()
+    {
+        var context = CreateContext(
+            "POST",
+            null,
+            "https://rezerv.example.com");
+        context.Request.Headers.Origin = new Microsoft.Extensions.Primitives.StringValues(
+            ["https://app.example.com", "https://evil.example.com"]);
+        var nextCalled = false;
+        var middleware = new OriginProtectionMiddleware(
+            _ =>
+            {
+                nextCalled = true;
+                return Task.CompletedTask;
+            },
+            Options.Create(new OriginProtectionOptions
+            {
+                AllowedOrigins = ["https://app.example.com"]
+            }));
+
+        await middleware.InvokeAsync(context);
+
+        nextCalled.Should().BeFalse();
+        context.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+    }
+
     private static DefaultHttpContext CreateContext(
         string method,
         string? origin,

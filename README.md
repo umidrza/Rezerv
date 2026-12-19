@@ -66,7 +66,7 @@ Build and start all services:
 docker compose up --build
 ```
 
-For local development, open the frontend at [http://localhost:8080](http://localhost:8080). Nginx forwards `/api` and `/uploads` requests to the API. The frontend port is bound to loopback, and the API has no published host port. PostgreSQL is reachable by the other containers at `db:5432` and is not published on the host.
+Nginx forwards `/api` and `/uploads` requests to the API. The frontend port is bound to loopback, and the API has no published host port. PostgreSQL is reachable by the other containers at `db:5432` and is not published on the host. The Compose API runs in Production; use the HTTPS reverse proxy even for a local Compose deployment because Secure cookies are not sent over plain HTTP. For direct HTTP development, run the API using its Development profile instead.
 
 ### Production HTTPS and authentication cookies
 
@@ -74,7 +74,9 @@ The production topology uses an external reverse proxy as the TLS edge. Configur
 
 The frontend Nginx forwards the edge protocol to the API. The API trusts forwarded headers only from the frontend container at `172.30.0.20` on the private Compose network; the API itself is not published to the host. Keep this network and address aligned if you change the Compose network configuration. The API accepts one forwarded hop.
 
-Set `FRONTEND_ORIGIN` to the public HTTPS origin (for example, `https://rezerv.example.com`) in the production environment file so CORS and origin protection match the site. Authentication cookies remain `HttpOnly`, use `SameSite=Lax`, and are always `Secure` outside Development. Local Development uses the request's HTTPS state, so local HTTP remains functional.
+Set `FRONTEND_ORIGIN` to the public HTTPS origin in the production environment file so CORS, origin protection, and email links match the site. Production refuses non-HTTPS origins. Set `ALLOWED_HOSTS` to the corresponding semicolon-separated host names (without scheme or port); Production refuses wildcard or missing host allowlists. Authentication cookies remain `HttpOnly`, use `SameSite=Lax`, and are always `Secure` outside Development. Keep the frontend and API same-site so Lax cookies are sent. Local Development uses the request's HTTPS state, so local HTTP remains functional.
+
+Production enables HSTS. The API honors forwarded client IP and protocol only from the configured trusted proxy address; it does not process forwarded host headers. The external proxy must set `X-Forwarded-Proto` itself, and the API's `ForwardedHeaders:KnownProxies` value must match the immediate proxy on the private network.
 
 The API waits for PostgreSQL's health check, then applies the existing EF Core migrations and seeds roles plus the optional administrator. This Compose setup uses the Production environment, so the development-only sample data seeder does not run.
 

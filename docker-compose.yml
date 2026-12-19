@@ -28,6 +28,7 @@ services:
     restart: unless-stopped
     environment:
       ForwardedHeaders__KnownProxies__0: 172.30.0.20
+      AllowedHosts: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS in .env}
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password="${POSTGRES_PASSWORD}"
@@ -35,11 +36,11 @@ services:
       JwtSettings__Issuer: ${JWT_ISSUER:-Rezerv.API}
       JwtSettings__Audience: ${JWT_AUDIENCE:-Rezerv.Client}
       JwtSettings__ExpirationInMinutes: ${JWT_EXPIRATION_MINUTES:-60}
-      Cors__AllowedOrigins__0: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      Cors__AllowedOrigins__0: ${FRONTEND_ORIGIN:?Set FRONTEND_ORIGIN in .env}
       Admin__Email: ${ADMIN_EMAIL:-}
       Admin__Password: ${ADMIN_PASSWORD:-}
       Admin__FullName: ${ADMIN_FULL_NAME:-Rezerv Admin}
-      Email__FrontendBaseUrl: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      Email__FrontendBaseUrl: ${FRONTEND_ORIGIN:?Set FRONTEND_ORIGIN in .env}
       Email__Enabled: ${EMAIL_ENABLED:-false}
       Email__FromAddress: ${EMAIL_FROM_ADDRESS:-noreply@rezerv.local}
       Email__FromName: ${EMAIL_FROM_NAME:-Rezerv}

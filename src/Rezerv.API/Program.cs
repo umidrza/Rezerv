@@ -20,12 +20,23 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
-using System.Net;
 using Rezerv.API.Health;
 using Rezerv.API.BackgroundServices;
 using Rezerv.API.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
+
+if (builder.Environment.IsProduction())
+{
+    var allowedHosts = builder.Configuration["AllowedHosts"]?
+        .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    if (allowedHosts is null || allowedHosts.Length == 0 ||
+        allowedHosts.Any(host => host == "*" || host.Contains('*')))
+    {
+        throw new InvalidOperationException(
+            "AllowedHosts must contain explicit host names in production.");
+    }
+}
 
 builder.Services.Configure<OriginProtectionOptions>(options =>
 {
@@ -34,23 +45,7 @@ builder.Services.Configure<OriginProtectionOptions>(options =>
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders =
-        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.ForwardLimit = 1;
-    options.KnownProxies.Clear();
-    options.KnownIPNetworks.Clear();
-
-    var knownProxies = builder.Configuration
-        .GetSection("ForwardedHeaders:KnownProxies")
-        .Get<string[]>() ?? [];
-    foreach (var proxy in knownProxies)
-    {
-        if (!IPAddress.TryParse(proxy, out var address))
-            throw new InvalidOperationException(
-                $"ForwardedHeaders:KnownProxies contains an invalid IP address: '{proxy}'.");
-
-        options.KnownProxies.Add(address);
-    }
+    ForwardedHeadersConfiguration.Configure(options, builder.Configuration);
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -238,10 +233,19 @@ builder.Services.AddHostedService<BookingCompletionWorker>();
 
 var app = builder.Build();
 var allowedOrigins = GetAllowedOrigins(app.Configuration);
+if (app.Environment.IsProduction() && allowedOrigins.Any(origin =>
+        !Uri.TryCreate(origin, UriKind.Absolute, out var parsedOrigin) ||
+        parsedOrigin?.Scheme != Uri.UriSchemeHttps))
+{
+    throw new InvalidOperationException(
+        "Cors:AllowedOrigins must use HTTPS origins in production.");
+}
 
 _ = app.Services.GetRequiredService<IOptions<JwtSettings>>().Value;
 
 app.UseForwardedHeaders();
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
 app.UseExceptionHandler();
 app.UseStatusCodePages(async statusCodeContext =>
 {

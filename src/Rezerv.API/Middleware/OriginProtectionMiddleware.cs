@@ -35,7 +35,7 @@ public sealed class OriginProtectionMiddleware
             var sourceOrigin = GetSourceOrigin(context.Request);
 
             if (sourceOrigin is null ||
-                !IsAllowedOrigin(sourceOrigin, context.Request))
+                !IsAllowedOrigin(sourceOrigin))
             {
                 await ApiProblemDetails.WriteAsync(
                     context,
@@ -61,11 +61,18 @@ public sealed class OriginProtectionMiddleware
     {
         if (request.Headers.TryGetValue("Origin", out var originValues))
         {
-            var origin = originValues.FirstOrDefault();
+            if (originValues.Count != 1)
+                return null;
+
+            var origin = originValues[0];
 
             if (string.IsNullOrWhiteSpace(origin) ||
                 !Uri.TryCreate(origin, UriKind.Absolute, out var originUri) ||
-                originUri.Scheme is not ("http" or "https"))
+                originUri.Scheme is not ("http" or "https") ||
+                originUri.AbsolutePath != "/" ||
+                !string.IsNullOrEmpty(originUri.Query) ||
+                !string.IsNullOrEmpty(originUri.Fragment) ||
+                !string.IsNullOrEmpty(originUri.UserInfo))
             {
                 return null;
             }
@@ -88,7 +95,7 @@ public sealed class OriginProtectionMiddleware
         return NormalizeOrigin(refererUri);
     }
 
-    private bool IsAllowedOrigin(Uri sourceOrigin, HttpRequest request)
+    private bool IsAllowedOrigin(Uri sourceOrigin)
     {
         foreach (var allowedOrigin in _allowedOrigins)
         {
