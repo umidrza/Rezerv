@@ -140,6 +140,62 @@ public sealed class PaymentLifecycleEndpointTests(PostgreSqlFixture postgres)
             .Should().Be(1);
     }
 
+    [Fact]
+    public async Task ConcurrentFailedAndExpiredEvents_OnlyTransitionTheCurrentAttemptOnce()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customer = await RegisterCustomerAsync();
+        var booking = await CreateBookingAsync(customer.Client, hotel.Id, room.Id);
+        var attemptId = Guid.NewGuid();
+        var sessionId = $"cs_concurrent_failure_{booking.Id:N}";
+
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var storedBooking = await context.Bookings.SingleAsync(row => row.Id == booking.Id);
+            storedBooking.PaymentStatus = PaymentStatus.Processing;
+            storedBooking.PaymentIntentId = sessionId;
+            storedBooking.PaymentProviderReference = sessionId;
+            context.PaymentAttempts.Add(new Rezerv.Domain.Entities.PaymentAttempt
+            {
+                Id = attemptId,
+                BookingId = booking.Id,
+                IdempotencyKey = $"attempt-{attemptId:N}",
+                Status = PaymentAttemptStatus.Ready,
+                CheckoutSessionId = sessionId,
+                PaymentIntentId = $"pi_{booking.Id:N}",
+                CheckoutUrl = "https://checkout.test/session",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            });
+            await context.SaveChangesAsync();
+        }
+
+        var failed = CreateFailureWebhook(
+            booking.Id, attemptId, sessionId, "evt_concurrent_failed",
+            "checkout.session.async_payment_failed");
+        var expired = CreateFailureWebhook(
+            booking.Id, attemptId, sessionId, "evt_concurrent_expired",
+            "checkout.session.expired");
+        await Task.WhenAll(
+            HandlePaymentWebhookAsync(failed),
+            HandlePaymentWebhookAsync(expired));
+
+        await using var resultScope = Services.CreateAsyncScope();
+        var resultContext = resultScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var finalBooking = await resultContext.Bookings.SingleAsync(row => row.Id == booking.Id);
+        finalBooking.PaymentStatus.Should().Be(PaymentStatus.Failed);
+        (await resultContext.PaymentAttempts.SingleAsync(attempt => attempt.Id == attemptId))
+            .Status.Should().Be(PaymentAttemptStatus.Expired);
+        (await resultContext.PaymentWebhookEvents.CountAsync(paymentEvent =>
+            paymentEvent.EventId == "evt_concurrent_failed" ||
+            paymentEvent.EventId == "evt_concurrent_expired"))
+            .Should().Be(2);
+    }
+
     private async Task ExpireBookingsAsync()
     {
         await using var scope = Services.CreateAsyncScope();
@@ -155,4 +211,28 @@ public sealed class PaymentLifecycleEndpointTests(PostgreSqlFixture postgres)
             .GetRequiredService<IPaymentService>()
             .HandleWebhookAsync(payload, "integration-test-signature");
     }
+
+    private static string CreateFailureWebhook(
+        Guid bookingId,
+        Guid attemptId,
+        string sessionId,
+        string eventId,
+        string eventType) =>
+        JsonSerializer.Serialize(new
+        {
+            id = eventId,
+            type = eventType,
+            data = new
+            {
+                @object = new
+                {
+                    id = sessionId,
+                    metadata = new
+                    {
+                        bookingId = bookingId.ToString(),
+                        paymentAttemptId = attemptId.ToString()
+                    }
+                }
+            }
+        });
 }

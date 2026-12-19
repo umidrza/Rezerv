@@ -1,6 +1,7 @@
 using System.Data;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Rezerv.Application.DTOs.Booking;
@@ -16,13 +17,15 @@ public sealed class PaymentService(
     ApplicationDbContext dbContext,
     IPaymentGateway paymentGateway,
     IOptions<PaymentSettings> paymentOptions,
-    IOptions<EmailSettings>? emailOptions = null) : IPaymentService
+    IOptions<EmailSettings>? emailOptions = null,
+    ILogger<PaymentService>? logger = null) : IPaymentService
 {
     private static readonly TimeSpan UnpaidBookingLifetime =
         TimeSpan.FromMinutes(30);
     private readonly PaymentSettings _paymentSettings = paymentOptions.Value;
     private readonly EmailSettings _emailSettings =
         emailOptions?.Value ?? new EmailSettings();
+    private readonly ILogger<PaymentService>? _logger = logger;
 
     public async Task<PaymentDetailsDto?> GetBookingPaymentAsync(
         Guid bookingId,
@@ -348,6 +351,7 @@ public sealed class PaymentService(
             {
                 await ProcessFailedCheckoutAsync(
                     root.GetProperty("data").GetProperty("object"),
+                    eventId,
                     cancellationToken);
             }
 
@@ -364,24 +368,82 @@ public sealed class PaymentService(
 
     private async Task ProcessFailedCheckoutAsync(
         JsonElement session,
+        string eventId,
         CancellationToken cancellationToken)
     {
         if (!session.TryGetProperty("metadata", out var metadata) ||
             !metadata.TryGetProperty("bookingId", out var bookingIdElement) ||
-            !Guid.TryParse(bookingIdElement.GetString(), out var bookingId))
+            !Guid.TryParse(bookingIdElement.GetString(), out var bookingId) ||
+            !session.TryGetProperty("id", out var sessionIdElement) ||
+            string.IsNullOrWhiteSpace(sessionIdElement.GetString()))
             throw new InvalidOperationException(
-                "Failed checkout event does not contain a valid booking ID.");
+                "Failed checkout event does not contain a valid booking or session ID.");
 
-        await dbContext.Bookings
+        var sessionId = sessionIdElement.GetString()!;
+        Guid? attemptId = null;
+        if (metadata.TryGetProperty("paymentAttemptId", out var attemptElement))
+        {
+            if (!Guid.TryParse(attemptElement.GetString(), out var parsedAttemptId))
+            {
+                LogIgnoredStaleEvent(eventId, bookingId);
+                return;
+            }
+            attemptId = parsedAttemptId;
+        }
+
+        var attemptQuery = dbContext.PaymentAttempts.Where(attempt =>
+            attempt.BookingId == bookingId &&
+            attempt.CheckoutSessionId == sessionId);
+        if (attemptId.HasValue)
+            attemptQuery = attemptQuery.Where(attempt => attempt.Id == attemptId.Value);
+
+        var paymentAttempt = await attemptQuery.SingleOrDefaultAsync(cancellationToken);
+        if (paymentAttempt is null || paymentAttempt.Status != PaymentAttemptStatus.Ready)
+        {
+            LogIgnoredStaleEvent(eventId, bookingId);
+            return;
+        }
+
+        var bookingUpdated = await dbContext.Bookings
             .Where(booking =>
                 booking.Id == bookingId &&
                 booking.PaymentStatus == PaymentStatus.Processing &&
                 (booking.Status == BookingStatus.Submitted ||
-                 booking.Status == BookingStatus.Approved))
-            .ExecuteUpdateAsync(
-                setters => setters
-                    .SetProperty(booking => booking.PaymentStatus, PaymentStatus.Failed),
+                 booking.Status == BookingStatus.Approved) &&
+                (booking.PaymentIntentId == sessionId ||
+                 booking.PaymentProviderReference == sessionId))
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(booking => booking.PaymentStatus, PaymentStatus.Failed),
                 cancellationToken);
+
+        if (bookingUpdated == 0)
+        {
+            LogIgnoredStaleEvent(eventId, bookingId);
+            return;
+        }
+
+        var attemptUpdated = await dbContext.PaymentAttempts
+            .Where(attempt => attempt.Id == paymentAttempt.Id &&
+                attempt.BookingId == bookingId &&
+                attempt.CheckoutSessionId == sessionId &&
+                attempt.Status == PaymentAttemptStatus.Ready)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(attempt => attempt.Status, PaymentAttemptStatus.Expired)
+                .SetProperty(attempt => attempt.UpdatedAt, DateTime.UtcNow)
+                .SetProperty(attempt => attempt.Version, attempt => attempt.Version + 1),
+                cancellationToken);
+
+        if (attemptUpdated == 0)
+            throw new DbUpdateConcurrencyException(
+                "The payment attempt changed while its webhook was being processed.");
+    }
+
+    private void LogIgnoredStaleEvent(string eventId, Guid bookingId)
+    {
+        _logger?.LogInformation(
+            "Ignored stale Stripe checkout event {EventId} for booking {BookingId}.",
+            eventId,
+            bookingId);
     }
 
     private async Task ProcessSuccessfulCheckoutAsync(

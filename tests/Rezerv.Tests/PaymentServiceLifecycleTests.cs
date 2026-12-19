@@ -401,6 +401,142 @@ public sealed class PaymentServiceLifecycleTests
         Assert.Empty(await database.Context.PaymentWebhookEvents.ToListAsync());
     }
 
+    [Theory]
+    [InlineData("checkout.session.async_payment_failed")]
+    [InlineData("checkout.session.expired")]
+    public async Task FailedOrExpiredEventForCurrentSession_TransitionsCurrentAttempt(
+        string eventType)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_current");
+
+        await CreateService(database.Context, new FakePaymentGateway()).HandleWebhookAsync(
+            CreateWebhook(booking.Id, sessionId: "cs_current", attemptId: attempt.Id, eventType: eventType),
+            "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Failed,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Expired,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+    }
+
+    [Theory]
+    [InlineData("checkout.session.async_payment_failed")]
+    [InlineData("checkout.session.expired")]
+    public async Task FailedOrExpiredEventForOlderSession_DoesNotFailNewAttempt(
+        string eventType)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var oldAttempt = await AddReadyAttemptAsync(database.Context, booking, "cs_old");
+        oldAttempt.Status = PaymentAttemptStatus.Expired;
+        var currentAttempt = await AddReadyAttemptAsync(database.Context, booking, "cs_current");
+        booking.PaymentIntentId = "cs_current";
+        booking.PaymentProviderReference = "cs_current";
+        await database.Context.SaveChangesAsync();
+
+        await CreateService(database.Context, new FakePaymentGateway()).HandleWebhookAsync(
+            CreateWebhook(booking.Id, sessionId: "cs_old", attemptId: oldAttempt.Id, eventType: eventType),
+            "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Processing,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Ready,
+            (await database.Context.PaymentAttempts.SingleAsync(a => a.Id == currentAttempt.Id)).Status);
+    }
+
+    [Fact]
+    public async Task FailedEventWithMismatchedAttemptOrSession_IsSafelyIgnored()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var current = await AddReadyAttemptAsync(database.Context, booking, "cs_current");
+        var unrelatedAttemptId = Guid.NewGuid();
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await service.HandleWebhookAsync(CreateWebhook(
+            booking.Id, eventId: "evt_attempt_mismatch", sessionId: "cs_current",
+            attemptId: unrelatedAttemptId, eventType: "checkout.session.async_payment_failed"), "valid");
+        await service.HandleWebhookAsync(CreateWebhook(
+            booking.Id, eventId: "evt_session_mismatch", sessionId: "cs_other",
+            attemptId: current.Id, eventType: "checkout.session.expired"), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Processing,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Ready,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+        Assert.Equal(2, await database.Context.PaymentWebhookEvents.CountAsync(e => e.Processed));
+    }
+
+    [Fact]
+    public async Task DuplicateFailedEvent_IsIdempotent()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_current");
+        var service = CreateService(database.Context, new FakePaymentGateway());
+        var webhook = CreateWebhook(booking.Id, sessionId: "cs_current", attemptId: attempt.Id,
+            eventType: "checkout.session.async_payment_failed");
+
+        await service.HandleWebhookAsync(webhook, "valid");
+        await service.HandleWebhookAsync(webhook, "valid");
+
+        Assert.Equal(PaymentStatus.Failed,
+            (await database.Context.Bookings.AsNoTracking().SingleAsync()).PaymentStatus);
+        Assert.Single(await database.Context.PaymentWebhookEvents.ToListAsync());
+    }
+
+    [Fact]
+    public async Task FailedEventAfterSuccessfulPayment_DoesNotDowngradePayment()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await service.HandleWebhookAsync(CreateWebhook(booking.Id, attemptId: attempt.Id), "valid");
+        await service.HandleWebhookAsync(CreateWebhook(booking.Id,
+            eventId: "evt_late_fail", attemptId: attempt.Id,
+            eventType: "checkout.session.async_payment_failed"), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Paid,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Succeeded,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+    }
+
+    private static async Task<PaymentAttempt> AddReadyAttemptAsync(
+        ApplicationDbContext context,
+        Booking booking,
+        string sessionId)
+    {
+        var attempt = new PaymentAttempt
+        {
+            Id = Guid.NewGuid(), BookingId = booking.Id,
+            IdempotencyKey = Guid.NewGuid().ToString("N"),
+            Status = PaymentAttemptStatus.Ready,
+            CheckoutSessionId = sessionId,
+            PaymentIntentId = "pi_test",
+            CheckoutUrl = "https://checkout.test/session",
+            CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
+        };
+        booking.PaymentIntentId = sessionId;
+        booking.PaymentProviderReference = sessionId;
+        context.PaymentAttempts.Add(attempt);
+        await context.SaveChangesAsync();
+        return attempt;
+    }
+
     private static PaymentService CreateService(
         ApplicationDbContext context,
         IPaymentGateway gateway,
