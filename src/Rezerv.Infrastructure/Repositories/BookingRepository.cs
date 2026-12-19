@@ -174,17 +174,27 @@ public class BookingRepository : IBookingRepository
             .Where(booking =>
                 booking.Status == BookingStatus.Submitted &&
                 booking.PaymentStatus != PaymentStatus.Paid &&
-                booking.CreatedAt <= expirationCutoff)
+                booking.PaymentStatus != PaymentStatus.Refunded &&
+                booking.PaymentStatus != PaymentStatus.PartiallyRefunded &&
+                booking.CreatedAt <= expirationCutoff &&
+                !_context.PaymentAttempts.Any(attempt =>
+                    attempt.BookingId == booking.Id &&
+                    attempt.Status == PaymentAttemptStatus.Succeeded))
             .Select(booking => booking.Id)
             .ToListAsync(cancellationToken);
         var count = await _context.Bookings
             .Where(booking => expiredIds.Contains(booking.Id) &&
                 booking.Status == BookingStatus.Submitted &&
-                booking.PaymentStatus != PaymentStatus.Paid)
+                booking.PaymentStatus != PaymentStatus.Paid &&
+                booking.PaymentStatus != PaymentStatus.Refunded &&
+                booking.PaymentStatus != PaymentStatus.PartiallyRefunded &&
+                !_context.PaymentAttempts.Any(attempt =>
+                    attempt.BookingId == booking.Id &&
+                    attempt.Status == PaymentAttemptStatus.Succeeded))
             .ExecuteUpdateAsync(
-                setters => setters.SetProperty(
-                    booking => booking.Status,
-                    BookingStatus.Cancelled),
+                setters => setters
+                    .SetProperty(booking => booking.Status, BookingStatus.Cancelled)
+                    .SetProperty(booking => booking.PaymentStatus, PaymentStatus.Failed),
                 cancellationToken);
 
         if (expiredIds.Count > 0)
@@ -192,7 +202,7 @@ public class BookingRepository : IBookingRepository
             await _context.PaymentAttempts
                 .Where(attempt => expiredIds.Contains(attempt.BookingId) &&
                     attempt.Booking.Status == BookingStatus.Cancelled &&
-                    attempt.Booking.PaymentStatus != PaymentStatus.Paid &&
+                    attempt.Booking.PaymentStatus == PaymentStatus.Failed &&
                     (attempt.Status == PaymentAttemptStatus.Pending ||
                      attempt.Status == PaymentAttemptStatus.Ready))
                 .ExecuteUpdateAsync(setters => setters

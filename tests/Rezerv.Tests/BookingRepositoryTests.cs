@@ -137,7 +137,21 @@ public sealed class BookingRepositoryTests
             now.AddDays(22),
             now.AddDays(24));
         approved.CreatedAt = now.AddHours(-1);
-        database.Context.Bookings.AddRange(expired, onCutoff, paid, recent, approved);
+        var succeededAttemptBooking = CreateBooking(
+            hotel,
+            room,
+            BookingStatus.Submitted,
+            now.AddDays(25),
+            now.AddDays(27));
+        succeededAttemptBooking.CreatedAt = now.AddHours(-1);
+        succeededAttemptBooking.PaymentStatus = PaymentStatus.Processing;
+        database.Context.Bookings.AddRange(
+            expired, onCutoff, paid, recent, approved, succeededAttemptBooking);
+        database.Context.PaymentAttempts.AddRange(
+            CreatePaymentAttempt(expired.Id, PaymentAttemptStatus.Pending),
+            CreatePaymentAttempt(onCutoff.Id, PaymentAttemptStatus.Ready),
+            CreatePaymentAttempt(paid.Id, PaymentAttemptStatus.Succeeded),
+            CreatePaymentAttempt(succeededAttemptBooking.Id, PaymentAttemptStatus.Succeeded));
         await database.Context.SaveChangesAsync();
 
         var repository = new BookingRepository(database.Context);
@@ -151,11 +165,21 @@ public sealed class BookingRepositoryTests
         var bookings = await database.Context.Bookings
             .ToDictionaryAsync(booking => booking.Id);
         Assert.Equal(BookingStatus.Cancelled, bookings[expired.Id].Status);
+        Assert.Equal(PaymentStatus.Failed, bookings[expired.Id].PaymentStatus);
         Assert.Equal(BookingStatus.Cancelled, bookings[onCutoff.Id].Status);
+        Assert.Equal(PaymentStatus.Failed, bookings[onCutoff.Id].PaymentStatus);
         Assert.Equal(BookingStatus.Submitted, bookings[paid.Id].Status);
         Assert.Equal(PaymentStatus.Paid, bookings[paid.Id].PaymentStatus);
+        Assert.Equal(BookingStatus.Submitted, bookings[succeededAttemptBooking.Id].Status);
+        Assert.Equal(PaymentStatus.Processing, bookings[succeededAttemptBooking.Id].PaymentStatus);
         Assert.Equal(BookingStatus.Submitted, bookings[recent.Id].Status);
         Assert.Equal(BookingStatus.Approved, bookings[approved.Id].Status);
+        var attempts = await database.Context.PaymentAttempts
+            .ToDictionaryAsync(attempt => attempt.BookingId);
+        Assert.Equal(PaymentAttemptStatus.Expired, attempts[expired.Id].Status);
+        Assert.Equal(PaymentAttemptStatus.Expired, attempts[onCutoff.Id].Status);
+        Assert.Equal(PaymentAttemptStatus.Succeeded, attempts[paid.Id].Status);
+        Assert.Equal(PaymentAttemptStatus.Succeeded, attempts[succeededAttemptBooking.Id].Status);
         Assert.True(await new RoomRepository(database.Context).IsRoomAvailableAsync(
             room.Id,
             expired.CheckIn,
@@ -353,6 +377,18 @@ public sealed class BookingRepositoryTests
             Status = status
         };
     }
+
+    private static PaymentAttempt CreatePaymentAttempt(
+        Guid bookingId,
+        PaymentAttemptStatus status) => new()
+    {
+        Id = Guid.NewGuid(),
+        BookingId = bookingId,
+        IdempotencyKey = Guid.NewGuid().ToString("N"),
+        Status = status,
+        CreatedAt = DateTime.UtcNow,
+        UpdatedAt = DateTime.UtcNow
+    };
 
     private sealed class TestDatabase : IAsyncDisposable
     {

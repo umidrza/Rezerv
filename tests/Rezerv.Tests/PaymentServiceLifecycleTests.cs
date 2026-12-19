@@ -8,6 +8,7 @@ using Rezerv.Domain.Enums;
 using Rezerv.Infrastructure.Data;
 using Rezerv.Infrastructure.Settings;
 using Rezerv.Infrastructure.Services;
+using Rezerv.Infrastructure.Repositories;
 
 namespace Rezerv.Tests;
 
@@ -628,6 +629,57 @@ public sealed class PaymentServiceLifecycleTests
         Assert.Equal(PaymentStatus.Failed,
             (await database.Context.Bookings.SingleAsync()).PaymentStatus);
         Assert.Empty(gateway.Refunds);
+    }
+
+    [Fact]
+    public async Task DelayedFailedWebhookAfterExpiration_LeavesTerminalStatesUnchanged()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-31), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        var now = DateTime.UtcNow;
+        var repository = new BookingRepository(database.Context);
+
+        Assert.Equal(1, await repository.ExpireUnpaidSubmittedBookingsAsync(
+            now.AddMinutes(-30)));
+        await CreateService(database.Context, new FakePaymentGateway()).HandleWebhookAsync(
+            CreateWebhook(booking.Id, eventId: "evt_delayed_failure",
+                attemptId: attempt.Id, eventType: "checkout.session.async_payment_failed"), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        var expiredBooking = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(BookingStatus.Cancelled, expiredBooking.Status);
+        Assert.Equal(PaymentStatus.Failed, expiredBooking.PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Expired,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task DelayedSuccessfulWebhookAfterExpiration_VerifiesAndRefundsWithoutRevivingBooking()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-31), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        var gateway = new FakePaymentGateway();
+        var now = DateTime.UtcNow;
+        var repository = new BookingRepository(database.Context);
+
+        Assert.Equal(1, await repository.ExpireUnpaidSubmittedBookingsAsync(
+            now.AddMinutes(-30)));
+        await CreateService(database.Context, gateway).HandleWebhookAsync(
+            CreateWebhook(booking.Id, eventId: "evt_delayed_success",
+                attemptId: attempt.Id), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        var expiredBooking = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(BookingStatus.Cancelled, expiredBooking.Status);
+        Assert.Equal(PaymentStatus.Refunded, expiredBooking.PaymentStatus);
+        Assert.Equal(booking.TotalPrice, expiredBooking.RefundedAmount);
+        Assert.Equal(PaymentAttemptStatus.Expired,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+        Assert.Single(gateway.Refunds);
     }
 
     [Theory]
