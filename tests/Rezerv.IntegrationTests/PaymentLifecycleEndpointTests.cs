@@ -272,6 +272,129 @@ public sealed class PaymentLifecycleEndpointTests(PostgreSqlFixture postgres)
             .Should().Be(2);
     }
 
+    [Fact]
+    public async Task FailureFollowedBySuccess_ReconcilesAttemptToPaid()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customer = await RegisterCustomerAsync();
+        var booking = await CreateBookingAsync(customer.Client, hotel.Id, room.Id);
+        var attemptId = Guid.NewGuid();
+        var sessionId = $"cs_failure_success_{booking.Id:N}";
+        var paymentIntentId = $"pi_failure_success_{booking.Id:N}";
+
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var storedBooking = await context.Bookings.SingleAsync(row => row.Id == booking.Id);
+            storedBooking.PaymentStatus = PaymentStatus.Processing;
+            storedBooking.PaymentIntentId = sessionId;
+            storedBooking.PaymentProviderReference = sessionId;
+            context.PaymentAttempts.Add(new Rezerv.Domain.Entities.PaymentAttempt
+            {
+                Id = attemptId,
+                BookingId = booking.Id,
+                IdempotencyKey = $"attempt-{attemptId:N}",
+                Status = PaymentAttemptStatus.Ready,
+                CheckoutSessionId = sessionId,
+                PaymentIntentId = paymentIntentId,
+                CheckoutUrl = "https://checkout.test/session",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            });
+            await context.SaveChangesAsync();
+        }
+
+        var failed = CreateFailureWebhook(
+            booking.Id, attemptId, sessionId, "evt_failure_then_success_failed",
+            "checkout.session.async_payment_failed");
+        var succeeded = JsonSerializer.Serialize(new
+        {
+            id = "evt_failure_then_success_succeeded",
+            type = "checkout.session.async_payment_succeeded",
+            data = new
+            {
+                @object = new
+                {
+                    id = sessionId,
+                    payment_status = "paid",
+                    amount_total = (long)(booking.TotalPrice * 100m),
+                    currency = "usd",
+                    payment_intent = paymentIntentId,
+                    metadata = new
+                    {
+                        bookingId = booking.Id.ToString(),
+                        paymentAttemptId = attemptId.ToString()
+                    }
+                }
+            }
+        });
+
+        await HandlePaymentWebhookAsync(failed);
+        await HandlePaymentWebhookAsync(succeeded);
+
+        await using var resultScope = Services.CreateAsyncScope();
+        var resultContext = resultScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        (await resultContext.Bookings.SingleAsync(row => row.Id == booking.Id))
+            .PaymentStatus.Should().Be(PaymentStatus.Paid);
+        (await resultContext.PaymentAttempts.SingleAsync(attempt => attempt.Id == attemptId))
+            .Status.Should().Be(PaymentAttemptStatus.Succeeded);
+    }
+
+    [Fact]
+    public async Task DelayedSuccessWebhookAfterExpiration_RefundsAndKeepsBookingCancelled()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customer = await RegisterCustomerAsync();
+        var booking = await CreateBookingAsync(customer.Client, hotel.Id, room.Id);
+        var sessionId = $"cs_delayed_expired_{booking.Id:N}";
+        var paymentIntentId = $"pi_delayed_expired_{booking.Id:N}";
+
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var storedBooking = await context.Bookings.SingleAsync(row => row.Id == booking.Id);
+            storedBooking.Status = BookingStatus.Cancelled;
+            storedBooking.PaymentStatus = PaymentStatus.Processing;
+            storedBooking.CreatedAt = DateTime.UtcNow.AddMinutes(-31);
+            storedBooking.PaymentIntentId = sessionId;
+            storedBooking.PaymentProviderReference = sessionId;
+            await context.SaveChangesAsync();
+        }
+
+        var succeeded = JsonSerializer.Serialize(new
+        {
+            id = "evt_delayed_after_expiration",
+            type = "checkout.session.completed",
+            data = new
+            {
+                @object = new
+                {
+                    id = sessionId,
+                    payment_status = "paid",
+                    amount_total = (long)(booking.TotalPrice * 100m),
+                    currency = "usd",
+                    payment_intent = paymentIntentId,
+                    metadata = new { bookingId = booking.Id.ToString() }
+                }
+            }
+        });
+
+        await HandlePaymentWebhookAsync(succeeded);
+
+        await using var resultScope = Services.CreateAsyncScope();
+        var resultContext = resultScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var finalBooking = await resultContext.Bookings.SingleAsync(row => row.Id == booking.Id);
+        finalBooking.Status.Should().Be(BookingStatus.Cancelled);
+        finalBooking.PaymentStatus.Should().Be(PaymentStatus.Refunded);
+        finalBooking.RefundedAmount.Should().Be(booking.TotalPrice);
+    }
+
     private async Task ExpireBookingsAsync()
     {
         await using var scope = Services.CreateAsyncScope();

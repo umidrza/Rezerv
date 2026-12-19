@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Rezerv.Application.Interfaces;
 
 namespace Rezerv.API.Controllers;
@@ -9,6 +10,8 @@ namespace Rezerv.API.Controllers;
 [Route("api/payments")]
 public sealed class PaymentsController : ApiControllerBase
 {
+    internal const int MaxStripeWebhookBodyBytes = 1024 * 1024;
+
     private readonly IPaymentService _paymentService;
 
     public PaymentsController(IPaymentService paymentService)
@@ -64,22 +67,65 @@ public sealed class PaymentsController : ApiControllerBase
 
     [AllowAnonymous]
     [HttpPost("webhook")]
+    [RequestSizeLimit(MaxStripeWebhookBodyBytes)]
+    [EnableRateLimiting("StripeWebhook")]
     public async Task<IActionResult> Webhook(
         CancellationToken cancellationToken)
     {
-        Request.EnableBuffering();
-        using var reader = new StreamReader(
-            Request.Body,
-            Encoding.UTF8,
-            detectEncodingFromByteOrderMarks: false,
-            leaveOpen: true);
-        var payload = await reader.ReadToEndAsync(cancellationToken);
-        Request.Body.Position = 0;
+        if (Request.ContentLength > MaxStripeWebhookBodyBytes)
+            return StatusCode(StatusCodes.Status413PayloadTooLarge);
 
-        await _paymentService.HandleWebhookAsync(
-            payload,
-            Request.Headers["Stripe-Signature"].FirstOrDefault(),
-            cancellationToken);
+        using var payloadBuffer = new MemoryStream(
+            (int)Math.Min(Request.ContentLength ?? 0, MaxStripeWebhookBodyBytes));
+        var buffer = new byte[8192];
+        var bytesRead = 0;
+        while (true)
+        {
+            var remainingWithOverflowByte = MaxStripeWebhookBodyBytes + 1 - bytesRead;
+            var requestedBytes = Math.Min(buffer.Length, remainingWithOverflowByte);
+            var count = await Request.Body.ReadAsync(
+                buffer.AsMemory(0, requestedBytes),
+                cancellationToken);
+            if (count == 0)
+                break;
+
+            bytesRead += count;
+            if (bytesRead > MaxStripeWebhookBodyBytes)
+                return StatusCode(StatusCodes.Status413PayloadTooLarge);
+
+            await payloadBuffer.WriteAsync(
+                buffer.AsMemory(0, count),
+                cancellationToken);
+        }
+
+        string payload;
+        try
+        {
+            payload = new UTF8Encoding(
+                encoderShouldEmitUTF8Identifier: false,
+                throwOnInvalidBytes: true)
+                .GetString(payloadBuffer.GetBuffer(), 0, (int)payloadBuffer.Length);
+        }
+        catch (DecoderFallbackException)
+        {
+            return BadRequest();
+        }
+
+        try
+        {
+            await _paymentService.HandleWebhookAsync(
+                payload,
+                Request.Headers["Stripe-Signature"].FirstOrDefault(),
+                cancellationToken);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return BadRequest();
+        }
 
         return Ok();
     }
