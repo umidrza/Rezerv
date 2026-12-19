@@ -31,9 +31,6 @@ public sealed class PaymentService(
         string cancelUrl,
         CancellationToken cancellationToken = default)
     {
-        EnsureReturnUrlAllowed(successUrl);
-        EnsureReturnUrlAllowed(cancelUrl);
-
         var booking = await dbContext.Bookings
             .FirstOrDefaultAsync(candidate =>
                 candidate.Id == bookingId && candidate.UserId == userId,
@@ -41,6 +38,12 @@ public sealed class PaymentService(
             ?? throw new KeyNotFoundException("Booking not found.");
 
         EnsureCheckoutAllowed(booking);
+        var approvedSuccessUrl = BuildReturnUrl(
+            $"/my-bookings?payment=success&bookingId={booking.Id:D}");
+        var approvedCancelUrl = BuildReturnUrl(
+            $"/hotels/{booking.HotelId:D}?payment=cancelled&bookingId={booking.Id:D}");
+        EnsureReturnUrlAllowed(successUrl, approvedSuccessUrl);
+        EnsureReturnUrlAllowed(cancelUrl, approvedCancelUrl);
 
         var attempt = await dbContext.PaymentAttempts
             .AsNoTracking()
@@ -92,8 +95,8 @@ public sealed class PaymentService(
                 booking.Id,
                 booking.TotalPrice,
                 _paymentSettings.Currency,
-                successUrl,
-                cancelUrl,
+                approvedSuccessUrl,
+                approvedCancelUrl,
                 attempt.IdempotencyKey),
             cancellationToken);
 
@@ -166,15 +169,30 @@ public sealed class PaymentService(
         };
     }
 
-    private void EnsureReturnUrlAllowed(string returnUrl)
+    private string BuildReturnUrl(string pathAndQuery)
     {
-        if (!Uri.TryCreate(returnUrl, UriKind.Absolute, out var candidate) ||
-            !Uri.TryCreate(_emailSettings.FrontendBaseUrl, UriKind.Absolute, out var frontend) ||
-            !string.Equals(candidate.Scheme, frontend.Scheme, StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(candidate.Host, frontend.Host, StringComparison.OrdinalIgnoreCase) ||
-            candidate.Port != frontend.Port)
+        if (!Uri.TryCreate(_emailSettings.FrontendBaseUrl, UriKind.Absolute, out var frontend) ||
+            frontend.Scheme is not ("http" or "https") ||
+            !string.IsNullOrEmpty(frontend.UserInfo) ||
+            frontend.AbsolutePath != "/" ||
+            !string.IsNullOrEmpty(frontend.Query) ||
+            !string.IsNullOrEmpty(frontend.Fragment))
+        {
             throw new ArgumentException(
-                "Payment return URLs must use the configured frontend origin.");
+                "Payments:FrontendBaseUrl must be a valid frontend origin.");
+        }
+
+        return frontend.GetLeftPart(UriPartial.Authority) + pathAndQuery;
+    }
+
+    private static void EnsureReturnUrlAllowed(string suppliedUrl, string approvedUrl)
+    {
+        if (!Uri.TryCreate(suppliedUrl, UriKind.Absolute, out _) ||
+            !string.Equals(suppliedUrl, approvedUrl, StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                "Payment return URL does not match the approved booking destination.");
+        }
     }
 
     private static PaymentCheckoutDto ToCheckoutDto(PaymentAttempt attempt) => new()
