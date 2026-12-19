@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Net;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Rezerv.Application.Interfaces;
 using Moq;
@@ -70,6 +71,139 @@ public sealed class StripePaymentGatewayTests
             new PaidCheckoutVerificationRequest("cs_test", "pi_test", 5000, "usd"));
 
         Assert.False(verified);
+    }
+
+    [Theory]
+    [InlineData("checkout_create")]
+    [InlineData("refund_create")]
+    [InlineData("checkout_verify")]
+    public async Task ProviderFailures_ExposeOnlySanitizedDiagnostics(string operation)
+    {
+        const string sensitiveBody =
+            "{\"error\":{\"code\":\"card_declined\",\"message\":" +
+            "\"sk_live_rawsecret whsec_rawsecret Bearer payment-credential " +
+            "customer@example.test pi_sensitive\"}}";
+        var handler = new StaticResponseHandler(
+            sensitiveBody, HttpStatusCode.PaymentRequired, "req_testABC123");
+        var logger = new CapturingLogger<StripePaymentGateway>();
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(clientFactory => clientFactory.CreateClient("Stripe"))
+            .Returns(new HttpClient(handler));
+        var gateway = new StripePaymentGateway(
+            Options.Create(new PaymentSettings
+            {
+                SecretKey = "sk_test_gateway_secret",
+                WebhookSecret = "whsec_gateway_secret"
+            }),
+            factory.Object,
+            logger);
+
+        var exception = await Assert.ThrowsAsync<StripePaymentProviderException>(async () =>
+        {
+            switch (operation)
+            {
+                case "checkout_create":
+                    await gateway.CreateCheckoutAsync(new PaymentCheckoutRequest(
+                        Guid.NewGuid(), Guid.NewGuid(), 25, "usd",
+                        "https://frontend.test/success", "https://frontend.test/cancel", "idem"));
+                    break;
+                case "refund_create":
+                    await gateway.RefundAsync("pi_test", 25, "usd");
+                    break;
+                default:
+                    await gateway.VerifyCheckoutIsPaidAsync(
+                        new PaidCheckoutVerificationRequest("cs_test", "pi_test", 2500, "usd"));
+                    break;
+            }
+        });
+
+        Assert.Equal(operation, exception.Operation);
+        Assert.Equal(HttpStatusCode.PaymentRequired, exception.StatusCode);
+        Assert.Equal("req_testABC123", exception.RequestId);
+        Assert.Equal("card_declined", exception.ProviderErrorCode);
+        Assert.Contains("HTTP 402", exception.Message);
+        Assert.Contains("req_testABC123", exception.Message);
+        Assert.Contains("card_declined", exception.Message);
+        Assert.DoesNotContain(sensitiveBody, exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("sk_live_rawsecret", exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("whsec_rawsecret", exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("payment-credential", exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("customer@example.test", exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("pi_sensitive", exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("sk_test_gateway_secret", string.Join("\n", logger.Messages), StringComparison.Ordinal);
+        Assert.DoesNotContain("whsec_gateway_secret", string.Join("\n", logger.Messages), StringComparison.Ordinal);
+        Assert.DoesNotContain(sensitiveBody, string.Join("\n", logger.Messages), StringComparison.Ordinal);
+        Assert.Contains(logger.Messages, message =>
+            message.Contains(operation, StringComparison.Ordinal) &&
+            message.Contains("402", StringComparison.Ordinal) &&
+            message.Contains("req_testABC123", StringComparison.Ordinal) &&
+            message.Contains("card_declined", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ProviderFailure_UnsafeErrorCodeIsOmittedFromDiagnostics()
+    {
+        var body = "{\"error\":{\"code\":\"sk_live_secret\",\"message\":\"private\"}}";
+        var handler = new StaticResponseHandler(body, HttpStatusCode.BadRequest);
+        var logger = new CapturingLogger<StripePaymentGateway>();
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(clientFactory => clientFactory.CreateClient("Stripe"))
+            .Returns(new HttpClient(handler));
+        var gateway = new StripePaymentGateway(
+            Options.Create(new PaymentSettings { SecretKey = "sk_test" }),
+            factory.Object,
+            logger);
+
+        var exception = await Assert.ThrowsAsync<StripePaymentProviderException>(() =>
+            gateway.RefundAsync("pi_test", 10, "usd"));
+
+        Assert.Null(exception.ProviderErrorCode);
+        Assert.DoesNotContain("sk_live_secret", exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("sk_live_secret", string.Join("\n", logger.Messages), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task MalformedSuccessfulResponse_DoesNotExposeRawBody()
+    {
+        const string sensitiveBody = "not-json sk_live_rawsecret customer@example.test";
+        var handler = new StaticResponseHandler(sensitiveBody);
+        var logger = new CapturingLogger<StripePaymentGateway>();
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(clientFactory => clientFactory.CreateClient("Stripe"))
+            .Returns(new HttpClient(handler));
+        var gateway = new StripePaymentGateway(
+            Options.Create(new PaymentSettings { SecretKey = "sk_test" }),
+            factory.Object,
+            logger);
+
+        var exception = await Assert.ThrowsAsync<StripePaymentProviderException>(() =>
+            gateway.CreateCheckoutAsync(new PaymentCheckoutRequest(
+                Guid.NewGuid(), Guid.NewGuid(), 10, "usd", "https://ok.test", "https://cancel.test", "idem")));
+
+        Assert.DoesNotContain(sensitiveBody, exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(sensitiveBody, string.Join("\n", logger.Messages), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TransportFailure_DoesNotPropagateProviderExceptionDetails()
+    {
+        const string sensitiveDetail = "sk_live_transportsecret customer@example.test";
+        var handler = new ThrowingHandler(new HttpRequestException(sensitiveDetail));
+        var logger = new CapturingLogger<StripePaymentGateway>();
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(clientFactory => clientFactory.CreateClient("Stripe"))
+            .Returns(new HttpClient(handler));
+        var gateway = new StripePaymentGateway(
+            Options.Create(new PaymentSettings { SecretKey = "sk_test" }),
+            factory.Object,
+            logger);
+
+        var exception = await Assert.ThrowsAsync<StripePaymentProviderException>(() =>
+            gateway.RefundAsync("pi_test", 10, "usd"));
+
+        Assert.Equal("refund_create", exception.Operation);
+        Assert.DoesNotContain(sensitiveDetail, exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(sensitiveDetail, string.Join("\n", logger.Messages), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -169,7 +303,10 @@ public sealed class StripePaymentGatewayTests
         }
     }
 
-    private sealed class StaticResponseHandler(string body) : HttpMessageHandler
+    private sealed class StaticResponseHandler(
+        string body,
+        HttpStatusCode statusCode = HttpStatusCode.OK,
+        string? requestId = null) : HttpMessageHandler
     {
         public HttpMethod? Method { get; private set; }
         public string? Path { get; private set; }
@@ -180,10 +317,41 @@ public sealed class StripePaymentGatewayTests
         {
             Method = request.Method;
             Path = request.RequestUri?.AbsolutePath;
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            var response = new HttpResponseMessage(statusCode)
             {
                 Content = new StringContent(body)
-            });
+            };
+            if (requestId is not null)
+                response.Headers.TryAddWithoutValidation("Request-Id", requestId);
+            return Task.FromResult(response);
+        }
+    }
+
+    private sealed class ThrowingHandler(HttpRequestException exception) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken) => Task.FromException<HttpResponseMessage>(exception);
+    }
+
+    private sealed class CapturingLogger<T> : ILogger<T>
+    {
+        public List<string> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            Messages.Add(formatter(state, exception));
+            if (exception is not null)
+                Messages.Add(exception.ToString());
         }
     }
 }

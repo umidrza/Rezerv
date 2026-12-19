@@ -1,8 +1,10 @@
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Rezerv.Application.Interfaces;
 using Rezerv.Infrastructure.Settings;
@@ -11,9 +13,11 @@ namespace Rezerv.Infrastructure.Services;
 
 public sealed class StripePaymentGateway(
     IOptions<PaymentSettings> options,
-    IHttpClientFactory httpClientFactory) : IPaymentGateway
+    IHttpClientFactory httpClientFactory,
+    ILogger<StripePaymentGateway>? logger = null) : IPaymentGateway
 {
     private readonly PaymentSettings _settings = options.Value;
+    private readonly ILogger<StripePaymentGateway>? _logger = logger;
 
     public async Task<PaymentCheckoutResult> CreateCheckoutAsync(
         PaymentCheckoutRequest request,
@@ -55,16 +59,15 @@ public sealed class StripePaymentGateway(
             request.IdempotencyKey);
 
         using var client = httpClientFactory.CreateClient("Stripe");
-        using var response = await client.SendAsync(
-            httpRequest,
-            cancellationToken);
+        using var response = await SendAsync(
+            client, httpRequest, "checkout_create", cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
 
         if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(
-                $"Payment provider checkout failed: {body}");
+            throw CreateProviderFailure("checkout_create", response, body);
 
-        using var json = JsonDocument.Parse(body);
+        using var json = ParseProviderResponse(
+            "checkout_create", response, body);
         var root = json.RootElement;
         var sessionId = root.GetProperty("id").GetString()
             ?? throw new InvalidOperationException("Stripe returned no checkout session ID.");
@@ -113,15 +116,14 @@ public sealed class StripePaymentGateway(
         }
 
         using var client = httpClientFactory.CreateClient("Stripe");
-        using var response = await client.SendAsync(
-            httpRequest,
-            cancellationToken);
+        using var response = await SendAsync(
+            client, httpRequest, "refund_create", cancellationToken);
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(
-                $"Payment refund failed: {body}");
+            throw CreateProviderFailure("refund_create", response, body);
 
-        using var json = JsonDocument.Parse(body);
+        using var json = ParseProviderResponse(
+            "refund_create", response, body);
         var refundId = json.RootElement.GetProperty("id").GetString()
             ?? throw new InvalidOperationException("Stripe returned no refund ID.");
 
@@ -142,14 +144,14 @@ public sealed class StripePaymentGateway(
             new AuthenticationHeaderValue("Bearer", _settings.SecretKey);
 
         using var client = httpClientFactory.CreateClient("Stripe");
-        using var response = await client.SendAsync(httpRequest, cancellationToken);
+        using var response = await SendAsync(
+            client, httpRequest, "checkout_verify", cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException(
-                "Payment provider checkout verification failed.");
+            throw CreateProviderFailure("checkout_verify", response, body);
 
-        using var json = await JsonDocument.ParseAsync(
-            await response.Content.ReadAsStreamAsync(cancellationToken),
-            cancellationToken: cancellationToken);
+        using var json = ParseProviderResponse(
+            "checkout_verify", response, body);
         var root = json.RootElement;
         var sessionId = root.TryGetProperty("id", out var sessionIdElement)
             ? sessionIdElement.GetString()
@@ -234,5 +236,165 @@ public sealed class StripePaymentGateway(
                 parts[0].Trim() == key &&
                 !string.IsNullOrWhiteSpace(parts[1]))
             .Select(parts => parts[1].Trim());
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpClient client,
+        HttpRequestMessage request,
+        string operation,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await client.SendAsync(request, cancellationToken);
+        }
+        catch (HttpRequestException exception)
+        {
+            var statusCode = exception.StatusCode;
+            LogProviderFailure(operation, statusCode, null, null);
+            throw new StripePaymentProviderException(
+                operation, statusCode, null, null, "The payment provider request failed.");
+        }
+    }
+
+    private JsonDocument ParseProviderResponse(
+        string operation,
+        HttpResponseMessage response,
+        string body)
+    {
+        try
+        {
+            return JsonDocument.Parse(body);
+        }
+        catch (JsonException)
+        {
+            throw CreateProviderFailure(operation, response, body);
+        }
+    }
+
+    private StripePaymentProviderException CreateProviderFailure(
+        string operation,
+        HttpResponseMessage response,
+        string body)
+    {
+        var statusCode = response.StatusCode;
+        var requestId = GetSafeRequestId(response);
+        var errorCode = GetSafeProviderErrorCode(body);
+        LogProviderFailure(operation, statusCode, requestId, errorCode);
+        return new StripePaymentProviderException(
+            operation,
+            statusCode,
+            requestId,
+            errorCode,
+            "The payment provider rejected or returned an invalid response.");
+    }
+
+    private void LogProviderFailure(
+        string operation,
+        HttpStatusCode? statusCode,
+        string? requestId,
+        string? errorCode)
+    {
+        _logger?.LogError(
+            "Stripe operation {Operation} failed with HTTP status {HttpStatusCode}, " +
+            "request ID {StripeRequestId}, and provider error code {StripeErrorCode}.",
+            operation,
+            statusCode is null ? "unavailable" : ((int)statusCode.Value).ToString(CultureInfo.InvariantCulture),
+            requestId ?? "unavailable",
+            errorCode ?? "unavailable");
+    }
+
+    private static string? GetSafeRequestId(HttpResponseMessage response)
+    {
+        if (!response.Headers.TryGetValues("Request-Id", out var values))
+            return null;
+
+        var requestId = values.FirstOrDefault();
+        if (requestId is null ||
+            !requestId.StartsWith("req_", StringComparison.Ordinal) ||
+            requestId.Length is < 5 or > 68 ||
+            !requestId[4..].All(character =>
+                (character >= 'a' && character <= 'z') ||
+                (character >= 'A' && character <= 'Z') ||
+                (character >= '0' && character <= '9')))
+            return null;
+
+        return requestId;
+    }
+
+    private static string? GetSafeProviderErrorCode(string body)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(body);
+            if (json.RootElement.ValueKind != JsonValueKind.Object ||
+                !json.RootElement.TryGetProperty("error", out var error) ||
+                error.ValueKind != JsonValueKind.Object ||
+                !error.TryGetProperty("code", out var codeElement) ||
+                codeElement.ValueKind != JsonValueKind.String)
+                return null;
+
+            var code = codeElement.GetString();
+            if (string.IsNullOrEmpty(code) || code.Length > 64 ||
+                code[0] is < 'a' or > 'z' ||
+                code.Any(character => !(
+                    (character >= 'a' && character <= 'z') ||
+                    (character >= '0' && character <= '9') ||
+                    character == '_')) ||
+                code.Contains("secret", StringComparison.Ordinal) ||
+                code.Contains("token", StringComparison.Ordinal) ||
+                code.Contains("password", StringComparison.Ordinal) ||
+                code.Contains("sk_", StringComparison.Ordinal) ||
+                code.Contains("pk_", StringComparison.Ordinal) ||
+                code.Contains("whsec", StringComparison.Ordinal) ||
+                code.Contains("bearer", StringComparison.Ordinal))
+                return null;
+
+            return code;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}
+
+public sealed class StripePaymentProviderException : InvalidOperationException
+{
+    internal StripePaymentProviderException(
+        string operation,
+        HttpStatusCode? statusCode,
+        string? requestId,
+        string? providerErrorCode,
+        string safeReason)
+        : base(BuildMessage(operation, statusCode, requestId, providerErrorCode, safeReason))
+    {
+        Operation = operation;
+        StatusCode = statusCode;
+        RequestId = requestId;
+        ProviderErrorCode = providerErrorCode;
+    }
+
+    public string Operation { get; }
+    public HttpStatusCode? StatusCode { get; }
+    public string? RequestId { get; }
+    public string? ProviderErrorCode { get; }
+
+    private static string BuildMessage(
+        string operation,
+        HttpStatusCode? statusCode,
+        string? requestId,
+        string? providerErrorCode,
+        string safeReason)
+    {
+        var details = new List<string>();
+        if (statusCode.HasValue)
+            details.Add($"HTTP {(int)statusCode.Value}");
+        if (requestId is not null)
+            details.Add($"request {requestId}");
+        if (providerErrorCode is not null)
+            details.Add($"provider code {providerErrorCode}");
+        return $"Stripe {operation} failed: {safeReason}" +
+               (details.Count == 0 ? string.Empty : $" ({string.Join(", ", details)}).");
     }
 }
