@@ -148,6 +148,7 @@ internal sealed class RezervApiFactory(
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(environment);
+        builder.UseSetting("AllowedHosts", "localhost;integration.test");
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -157,7 +158,6 @@ internal sealed class RezervApiFactory(
                 ["JwtSettings:Audience"] = JwtAudience,
                 ["JwtSettings:ExpirationInMinutes"] = "60",
                 ["Cors:AllowedOrigins:0"] = "https://localhost",
-                ["AllowedHosts"] = "localhost",
                 ["Admin:Email"] = AdminEmail,
                 ["Admin:Password"] = AdminPassword,
                 ["Admin:FullName"] = "Integration Admin",

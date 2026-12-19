@@ -115,34 +115,47 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
     [Fact]
     public async Task VerifyEmail_RejectsInvalidReusedAndOtherUsersTokens()
     {
-        var first = await RegisterCustomerAsync();
-        var second = await RegisterCustomerAsync();
-        var token = await GenerateEmailConfirmationTokenAsync(first.User.Email);
+        var firstEmail = $"verify-first-{Guid.NewGuid():N}@rezerv.test";
+        var secondEmail = $"verify-second-{Guid.NewGuid():N}@rezerv.test";
+        (await Client.PostAsJsonAsync("/api/auth/register", new
+        {
+            FullName = "First Verification Customer",
+            Email = firstEmail,
+            Password = "Customer!Test123"
+        })).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await Client.PostAsJsonAsync("/api/auth/register", new
+        {
+            FullName = "Second Verification Customer",
+            Email = secondEmail,
+            Password = "Customer!Test123"
+        })).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var token = await GenerateEmailConfirmationTokenAsync(firstEmail);
 
         var invalid = await Client.PostAsJsonAsync("/api/auth/verify-email", new
         {
-            Email = first.User.Email,
+            Email = firstEmail,
             Token = token + "tampered"
         });
         invalid.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         var crossAccount = await Client.PostAsJsonAsync("/api/auth/verify-email", new
         {
-            Email = second.User.Email,
+            Email = secondEmail,
             Token = token
         });
         crossAccount.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         var success = await Client.PostAsJsonAsync("/api/auth/verify-email", new
         {
-            Email = first.User.Email,
+            Email = firstEmail,
             Token = token
         });
         success.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var reused = await Client.PostAsJsonAsync("/api/auth/verify-email", new
         {
-            Email = first.User.Email,
+            Email = firstEmail,
             Token = token
         });
         reused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -193,7 +206,10 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
     [Fact]
     public async Task HttpsResponses_IncludeHstsOutsideDevelopment()
     {
-        var response = await Client.GetAsync("/");
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            "https://integration.test/");
+        var response = await Client.SendAsync(request);
 
         response.Headers.GetValues("Strict-Transport-Security")
             .Should().ContainSingle()
