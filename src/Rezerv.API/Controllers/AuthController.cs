@@ -97,11 +97,20 @@ public class AuthController : ApiControllerBase
             {
                 var result = await _userManager.UpdateSecurityStampAsync(user);
                 if (!result.Succeeded)
+                {
+                    DeleteAuthCookie();
                     throw new InvalidOperationException(
                         "Logout could not invalidate the current session.");
+                }
             }
         }
 
+        DeleteAuthCookie();
+        return NoContent();
+    }
+
+    private void DeleteAuthCookie()
+    {
         Response.Cookies.Delete(AuthCookieDefaults.Name, new CookieOptions
         {
             HttpOnly = true,
@@ -109,8 +118,6 @@ public class AuthController : ApiControllerBase
             SameSite = SameSiteMode.Lax,
             Path = AuthCookieDefaults.Path
         });
-
-        return NoContent();
     }
 
     [HttpPost("verify-email")]
