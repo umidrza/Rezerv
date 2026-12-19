@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Rezerv.Application.DTOs.Booking;
 using Rezerv.Application.Interfaces;
@@ -18,7 +19,8 @@ public sealed class PaymentService(
     IPaymentGateway paymentGateway,
     IOptions<PaymentSettings> paymentOptions,
     IOptions<EmailSettings>? emailOptions = null,
-    ILogger<PaymentService>? logger = null) : IPaymentService
+    ILogger<PaymentService>? logger = null,
+    IHostEnvironment? hostEnvironment = null) : IPaymentService
 {
     private static readonly TimeSpan UnpaidBookingLifetime =
         TimeSpan.FromMinutes(30);
@@ -26,6 +28,7 @@ public sealed class PaymentService(
     private readonly EmailSettings _emailSettings =
         emailOptions?.Value ?? new EmailSettings();
     private readonly ILogger<PaymentService>? _logger = logger;
+    private readonly IHostEnvironment? _hostEnvironment = hostEnvironment;
 
     public async Task<PaymentDetailsDto?> GetBookingPaymentAsync(
         Guid bookingId,
@@ -251,6 +254,9 @@ public sealed class PaymentService(
     {
         if (!Uri.TryCreate(_emailSettings.FrontendBaseUrl, UriKind.Absolute, out var frontend) ||
             frontend.Scheme is not ("http" or "https") ||
+            (_hostEnvironment?.IsProduction() == true &&
+             !string.Equals(frontend.Scheme, Uri.UriSchemeHttps,
+                 StringComparison.OrdinalIgnoreCase)) ||
             !string.IsNullOrEmpty(frontend.UserInfo) ||
             frontend.AbsolutePath != "/" ||
             !string.IsNullOrEmpty(frontend.Query) ||
@@ -265,8 +271,20 @@ public sealed class PaymentService(
 
     private static void EnsureReturnUrlAllowed(string suppliedUrl, string approvedUrl)
     {
-        if (!Uri.TryCreate(suppliedUrl, UriKind.Absolute, out _) ||
-            !string.Equals(suppliedUrl, approvedUrl, StringComparison.Ordinal))
+        if (!Uri.TryCreate(suppliedUrl, UriKind.Absolute, out var supplied) ||
+            !Uri.TryCreate(approvedUrl, UriKind.Absolute, out var approved) ||
+            supplied.Scheme is not ("http" or "https") ||
+            !string.IsNullOrEmpty(supplied.UserInfo) ||
+            !string.IsNullOrEmpty(supplied.Fragment) ||
+            !string.Equals(supplied.Scheme, approved.Scheme,
+                StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(supplied.IdnHost, approved.IdnHost,
+                StringComparison.OrdinalIgnoreCase) ||
+            supplied.Port != approved.Port ||
+            !string.Equals(supplied.AbsolutePath, approved.AbsolutePath,
+                StringComparison.Ordinal) ||
+            !string.Equals(supplied.Query, approved.Query,
+                StringComparison.Ordinal))
         {
             throw new ArgumentException(
                 "Payment return URL does not match the approved booking destination.");

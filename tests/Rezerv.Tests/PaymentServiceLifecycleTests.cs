@@ -1,7 +1,9 @@
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Moq;
 using Rezerv.Application.Interfaces;
 using Rezerv.Domain.Entities;
 using Rezerv.Domain.Enums;
@@ -14,6 +16,238 @@ namespace Rezerv.Tests;
 
 public sealed class PaymentServiceLifecycleTests
 {
+    [Fact]
+    public async Task CheckoutCreation_AllowsValidSuccessAndCancellationUrls()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+
+        await service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, SuccessUrl(booking), CancelUrl(booking));
+
+        Assert.Single(gateway.CheckoutRequests);
+        Assert.Equal(SuccessUrl(booking), gateway.CheckoutRequests[0].SuccessUrl);
+        Assert.Equal(CancelUrl(booking), gateway.CheckoutRequests[0].CancelUrl);
+    }
+
+    [Theory]
+    [InlineData("https://evil.test/my-bookings")]
+    [InlineData("https://rezerv.test.evil.test/my-bookings")]
+    [InlineData("https://rezerv.test@evil.test/my-bookings")]
+    [InlineData("https://rezerv.test.evil.test/my-bookings?payment=success")]
+    [InlineData("https://evilrezerv.test/my-bookings")]
+    [InlineData("//rezerv.test/my-bookings")]
+    [InlineData("ftp://rezerv.test/my-bookings")]
+    [InlineData("javascript://rezerv.test/my-bookings")]
+    [InlineData("https://user:password@rezerv.test/my-bookings")]
+    public async Task CheckoutCreation_RejectsExternalMisleadingOrUnexpectedSuccessUrls(
+        string successUrl)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id, booking.UserId, successUrl, CancelUrl(booking)));
+
+        Assert.Empty(gateway.CheckoutRequests);
+    }
+
+    [Theory]
+    [InlineData("https://evil.test/hotels")]
+    [InlineData("https://rezerv.test.evil.test/hotels")]
+    [InlineData("https://rezerv.test@evil.test/hotels")]
+    [InlineData("//rezerv.test/hotels")]
+    [InlineData("ftp://rezerv.test/hotels")]
+    [InlineData("https://user:password@rezerv.test/hotels")]
+    public async Task CheckoutCreation_RejectsExternalMisleadingOrUnexpectedCancellationUrls(
+        string cancelUrl)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id, booking.UserId, SuccessUrl(booking), cancelUrl));
+
+        Assert.Empty(gateway.CheckoutRequests);
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_ValidatesSuccessAndCancellationIndependently()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id, booking.UserId,
+                "https://evil.test/my-bookings",
+                CancelUrl(booking)));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id, booking.UserId,
+                SuccessUrl(booking),
+                "https://evil.test/hotels"));
+
+        Assert.Empty(gateway.CheckoutRequests);
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_AllowsConfiguredNonDefaultPort()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(
+            database.Context, gateway, frontendBaseUrl: "https://rezerv.test:8443");
+
+        await service.CreateCheckoutAsync(
+            booking.Id,
+            booking.UserId,
+            $"https://rezerv.test:8443/my-bookings?payment=success&bookingId={booking.Id:D}",
+            $"https://rezerv.test:8443/hotels/{booking.HotelId:D}?payment=cancelled&bookingId={booking.Id:D}");
+
+        Assert.Single(gateway.CheckoutRequests);
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_AllowsExplicitDefaultHttpsPort()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(
+            database.Context, gateway, frontendBaseUrl: "https://rezerv.test:443");
+
+        await service.CreateCheckoutAsync(
+            booking.Id,
+            booking.UserId,
+            $"https://rezerv.test/my-bookings?payment=success&bookingId={booking.Id:D}",
+            $"https://rezerv.test/hotels/{booking.HotelId:D}?payment=cancelled&bookingId={booking.Id:D}");
+
+        Assert.Single(gateway.CheckoutRequests);
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_RejectsWrongPort()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(
+            database.Context, gateway, frontendBaseUrl: "https://rezerv.test:8443");
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id,
+                booking.UserId,
+                $"https://rezerv.test:9443/my-bookings?payment=success&bookingId={booking.Id:D}",
+                $"https://rezerv.test:8443/hotels/{booking.HotelId:D}?payment=cancelled&bookingId={booking.Id:D}"));
+
+        Assert.Empty(gateway.CheckoutRequests);
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_AllowsFrontendOriginWithTrailingSlash()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(
+            database.Context, gateway, frontendBaseUrl: "https://rezerv.test/");
+
+        await service.CreateCheckoutAsync(
+            booking.Id, booking.UserId, SuccessUrl(booking), CancelUrl(booking));
+
+        Assert.Single(gateway.CheckoutRequests);
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_RejectsTrailingSlashAddedToApprovedRoute()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(database.Context, gateway);
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id,
+                booking.UserId,
+                $"https://rezerv.test/my-bookings/?payment=success&bookingId={booking.Id:D}",
+                CancelUrl(booking)));
+
+        Assert.Empty(gateway.CheckoutRequests);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not-a-uri")]
+    [InlineData("ftp://rezerv.test")]
+    [InlineData("https://rezerv.test/base")]
+    [InlineData("https://rezerv.test?query=1")]
+    [InlineData("https://user:password@rezerv.test")]
+    public async Task CheckoutCreation_RejectsMissingOrInvalidFrontendOrigin(
+        string frontendBaseUrl)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var service = CreateService(
+            database.Context, gateway, frontendBaseUrl: frontendBaseUrl);
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id, booking.UserId,
+                "https://rezerv.test/my-bookings",
+                "https://rezerv.test/hotels"));
+
+        Assert.Empty(gateway.CheckoutRequests);
+    }
+
+    [Fact]
+    public async Task CheckoutCreation_RejectsHttpFrontendOriginInProduction()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Pending);
+        var gateway = new FakePaymentGateway();
+        var environment = Mock.Of<IHostEnvironment>(
+            value => value.EnvironmentName == Environments.Production);
+        var service = CreateService(
+            database.Context,
+            gateway,
+            frontendBaseUrl: "http://rezerv.test",
+            environment: environment);
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.CreateCheckoutAsync(
+                booking.Id, booking.UserId,
+                "http://rezerv.test/my-bookings",
+                "http://rezerv.test/hotels"));
+
+        Assert.Empty(gateway.CheckoutRequests);
+    }
+
     [Fact]
     public async Task CheckoutCreation_IsPersistedAndRepeatedRequestReusesSession()
     {
@@ -755,12 +989,16 @@ public sealed class PaymentServiceLifecycleTests
     private static PaymentService CreateService(
         ApplicationDbContext context,
         IPaymentGateway gateway,
-        string currency = "usd") =>
+        string currency = "usd",
+        string frontendBaseUrl = "https://rezerv.test",
+        IHostEnvironment? environment = null) =>
         new(
             context,
             gateway,
             Options.Create(new PaymentSettings { Currency = currency }),
-            Options.Create(new EmailSettings { FrontendBaseUrl = "https://rezerv.test" }));
+            Options.Create(new EmailSettings { FrontendBaseUrl = frontendBaseUrl }),
+            null,
+            environment);
 
     private static string SuccessUrl(Booking booking) =>
         $"https://rezerv.test/my-bookings?payment=success&bookingId={booking.Id:D}";
