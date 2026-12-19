@@ -515,6 +515,169 @@ public sealed class PaymentServiceLifecycleTests
             (await database.Context.PaymentAttempts.SingleAsync()).Status);
     }
 
+    [Fact]
+    public async Task FailedEventThenSuccess_ReconcilesSameAttemptToPaid()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        var service = CreateService(database.Context, new FakePaymentGateway());
+
+        await service.HandleWebhookAsync(CreateWebhook(
+            booking.Id, eventId: "evt_failed_first", attemptId: attempt.Id,
+            eventType: "checkout.session.async_payment_failed"), "valid");
+        await service.HandleWebhookAsync(CreateWebhook(
+            booking.Id, eventId: "evt_success_second", attemptId: attempt.Id), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Paid,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Succeeded,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task DuplicateFailureThenSuccess_ReconcilesSameAttemptToPaid()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        var service = CreateService(database.Context, new FakePaymentGateway());
+        var failed = CreateWebhook(booking.Id, eventId: "evt_repeated_failure",
+            attemptId: attempt.Id, eventType: "checkout.session.async_payment_failed");
+
+        await service.HandleWebhookAsync(failed, "valid");
+        await service.HandleWebhookAsync(failed, "valid");
+        await service.HandleWebhookAsync(CreateWebhook(
+            booking.Id, eventId: "evt_after_duplicate_failure", attemptId: attempt.Id), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Paid,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Succeeded,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+        Assert.Equal(2, await database.Context.PaymentWebhookEvents.CountAsync());
+    }
+
+    [Fact]
+    public async Task SuccessForOlderAttempt_DoesNotOverrideNewerAttempt()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Processing);
+        var oldAttempt = await AddReadyAttemptAsync(database.Context, booking, "cs_old");
+        oldAttempt.Status = PaymentAttemptStatus.Expired;
+        var currentAttempt = await AddReadyAttemptAsync(database.Context, booking, "cs_current");
+        booking.PaymentIntentId = "cs_current";
+        booking.PaymentProviderReference = "cs_current";
+        await database.Context.SaveChangesAsync();
+
+        await CreateService(database.Context, new FakePaymentGateway()).HandleWebhookAsync(
+            CreateWebhook(booking.Id, eventId: "evt_old_success", sessionId: "cs_old",
+                attemptId: oldAttempt.Id), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Processing,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Ready,
+            (await database.Context.PaymentAttempts.SingleAsync(row => row.Id == currentAttempt.Id)).Status);
+    }
+
+    [Fact]
+    public async Task PaidCheckoutForCancelledBooking_VerifiesStripeStateBeforeIdempotentRefund()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Cancelled, PaymentStatus.Failed);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        attempt.Status = PaymentAttemptStatus.Expired;
+        await database.Context.SaveChangesAsync();
+        var gateway = new FakePaymentGateway();
+
+        await CreateService(database.Context, gateway).HandleWebhookAsync(
+            CreateWebhook(booking.Id, attemptId: attempt.Id), "valid");
+
+        database.Context.ChangeTracker.Clear();
+        var updated = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(BookingStatus.Cancelled, updated.Status);
+        Assert.Equal(PaymentStatus.Refunded, updated.PaymentStatus);
+        Assert.Equal(booking.TotalPrice, updated.RefundedAmount);
+        Assert.Equal("cs_test", gateway.LastVerification?.CheckoutSessionId);
+        Assert.Equal("pi_test", gateway.LastVerification?.PaymentIntentId);
+        Assert.Equal($"late-booking-payment:pi_test", gateway.Refunds.Single().IdempotencyKey);
+    }
+
+    [Fact]
+    public async Task CancelledBookingWithUnconfirmedStripeState_IsNotRefundedOrMarkedPaid()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Cancelled, PaymentStatus.Failed);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        attempt.Status = PaymentAttemptStatus.Expired;
+        await database.Context.SaveChangesAsync();
+        var gateway = new FakePaymentGateway { CheckoutIsPaid = false };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            CreateService(database.Context, gateway).HandleWebhookAsync(
+                CreateWebhook(booking.Id, attemptId: attempt.Id), "valid"));
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Failed,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Empty(gateway.Refunds);
+    }
+
+    [Theory]
+    [InlineData(24000, "usd")]
+    [InlineData(25000, "eur")]
+    public async Task FailedAttemptReconciliation_RejectsAmountOrCurrencyMismatch(
+        long amountTotal,
+        string currency)
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Failed);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        attempt.Status = PaymentAttemptStatus.Expired;
+        await database.Context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            CreateService(database.Context, new FakePaymentGateway()).HandleWebhookAsync(
+                CreateWebhook(booking.Id, eventId: $"evt_bad_{currency}_{amountTotal}",
+                    amountTotal: amountTotal, currency: currency, attemptId: attempt.Id), "valid"));
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Failed,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Empty(await database.Context.PaymentWebhookEvents.ToListAsync());
+    }
+
+    [Fact]
+    public async Task SuccessAfterFailure_RejectsMismatchedPaymentIntent()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var booking = await database.AddBookingAsync(
+            DateTime.UtcNow.AddMinutes(-5), BookingStatus.Submitted, PaymentStatus.Failed);
+        var attempt = await AddReadyAttemptAsync(database.Context, booking, "cs_test");
+        attempt.Status = PaymentAttemptStatus.Expired;
+        await database.Context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            CreateService(database.Context, new FakePaymentGateway()).HandleWebhookAsync(
+                CreateWebhook(booking.Id, eventId: "evt_mismatched_intent",
+                    attemptId: attempt.Id, paymentIntent: "pi_unrelated"), "valid"));
+
+        database.Context.ChangeTracker.Clear();
+        Assert.Equal(PaymentStatus.Failed,
+            (await database.Context.Bookings.SingleAsync()).PaymentStatus);
+        Assert.Equal(PaymentAttemptStatus.Expired,
+            (await database.Context.PaymentAttempts.SingleAsync()).Status);
+        Assert.Empty(await database.Context.PaymentWebhookEvents.ToListAsync());
+    }
+
     private static async Task<PaymentAttempt> AddReadyAttemptAsync(
         ApplicationDbContext context,
         Booking booking,
@@ -561,7 +724,8 @@ public sealed class PaymentServiceLifecycleTests
         string currency = "usd",
         string sessionId = "cs_test",
         string eventType = "checkout.session.completed",
-        Guid? attemptId = null)
+        Guid? attemptId = null,
+        string paymentIntent = "pi_test")
     {
         return JsonSerializer.Serialize(new
         {
@@ -575,7 +739,7 @@ public sealed class PaymentServiceLifecycleTests
                     payment_status = paymentStatus,
                     amount_total = amountTotal,
                     currency,
-                    payment_intent = "pi_test",
+                    payment_intent = paymentIntent,
                     metadata = attemptId.HasValue
                         ? new Dictionary<string, string>
                         {
@@ -596,6 +760,8 @@ public sealed class PaymentServiceLifecycleTests
         public List<RefundRequest> Refunds { get; } = [];
         public List<PaymentCheckoutRequest> CheckoutRequests { get; } = [];
         public bool FailNextCheckout { get; set; }
+        public bool CheckoutIsPaid { get; set; } = true;
+        public PaidCheckoutVerificationRequest? LastVerification { get; private set; }
 
         public Task<PaymentCheckoutResult> CreateCheckoutAsync(
             PaymentCheckoutRequest request,
@@ -620,6 +786,14 @@ public sealed class PaymentServiceLifecycleTests
         {
             Refunds.Add(new RefundRequest(paymentIntentId, amount, idempotencyKey));
             return Task.FromResult(new PaymentRefundResult("re_test", amount));
+        }
+
+        public Task<bool> VerifyCheckoutIsPaidAsync(
+            PaidCheckoutVerificationRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            LastVerification = request;
+            return Task.FromResult(CheckoutIsPaid);
         }
 
         public bool VerifyWebhook(string payload, string? signature) =>

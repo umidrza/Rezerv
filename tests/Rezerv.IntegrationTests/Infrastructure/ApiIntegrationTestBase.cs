@@ -505,6 +505,14 @@ internal sealed class IntegrationTestPaymentGateway : IPaymentGateway
             amount));
     }
 
+    public Task<bool> VerifyCheckoutIsPaidAsync(
+        PaidCheckoutVerificationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(true);
+    }
+
     public bool VerifyWebhook(string payload, string? signature) => true;
 }
 

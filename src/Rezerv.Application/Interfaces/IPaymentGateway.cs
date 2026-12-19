@@ -18,6 +18,12 @@ public sealed record PaymentRefundResult(
     string RefundId,
     decimal RefundedAmount);
 
+public sealed record PaidCheckoutVerificationRequest(
+    string CheckoutSessionId,
+    string PaymentIntentId,
+    long AmountTotal,
+    string Currency);
+
 public interface IPaymentGateway
 {
     Task<PaymentCheckoutResult> CreateCheckoutAsync(
@@ -30,6 +36,10 @@ public interface IPaymentGateway
         string currency,
         CancellationToken cancellationToken = default,
         string? idempotencyKey = null);
+
+    Task<bool> VerifyCheckoutIsPaidAsync(
+        PaidCheckoutVerificationRequest request,
+        CancellationToken cancellationToken = default);
 
     bool VerifyWebhook(
         string payload,

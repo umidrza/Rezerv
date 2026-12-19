@@ -128,6 +128,57 @@ public sealed class StripePaymentGateway(
         return new PaymentRefundResult(refundId, amount);
     }
 
+    public async Task<bool> VerifyCheckoutIsPaidAsync(
+        PaidCheckoutVerificationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(_settings.SecretKey))
+            throw new InvalidOperationException("Payments:SecretKey is not configured.");
+
+        using var httpRequest = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"https://api.stripe.com/v1/checkout/sessions/{Uri.EscapeDataString(request.CheckoutSessionId)}");
+        httpRequest.Headers.Authorization =
+            new AuthenticationHeaderValue("Bearer", _settings.SecretKey);
+
+        using var client = httpClientFactory.CreateClient("Stripe");
+        using var response = await client.SendAsync(httpRequest, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException(
+                "Payment provider checkout verification failed.");
+
+        using var json = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync(cancellationToken),
+            cancellationToken: cancellationToken);
+        var root = json.RootElement;
+        var sessionId = root.TryGetProperty("id", out var sessionIdElement)
+            ? sessionIdElement.GetString()
+            : null;
+        var paymentStatus = root.TryGetProperty("payment_status", out var statusElement)
+            ? statusElement.GetString()
+            : null;
+        var paymentIntent = root.TryGetProperty("payment_intent", out var intentElement)
+            ? intentElement.ValueKind == JsonValueKind.String
+                ? intentElement.GetString()
+                : intentElement.ValueKind == JsonValueKind.Object &&
+                  intentElement.TryGetProperty("id", out var nestedIntentId)
+                    ? nestedIntentId.GetString()
+                    : null
+            : null;
+
+        return string.Equals(sessionId, request.CheckoutSessionId, StringComparison.Ordinal) &&
+               string.Equals(paymentStatus, "paid", StringComparison.Ordinal) &&
+               string.Equals(paymentIntent, request.PaymentIntentId, StringComparison.Ordinal) &&
+               root.TryGetProperty("amount_total", out var amountElement) &&
+               amountElement.TryGetInt64(out var amountTotal) &&
+               amountTotal == request.AmountTotal &&
+               root.TryGetProperty("currency", out var currencyElement) &&
+               string.Equals(
+                   currencyElement.GetString(),
+                   request.Currency,
+                   StringComparison.OrdinalIgnoreCase);
+    }
+
     public bool VerifyWebhook(string payload, string? signature)
     {
         if (string.IsNullOrWhiteSpace(_settings.WebhookSecret))

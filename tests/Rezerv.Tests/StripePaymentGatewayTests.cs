@@ -37,6 +37,42 @@ public sealed class StripePaymentGatewayTests
     }
 
     [Fact]
+    public async Task VerifyCheckoutIsPaid_RetrievesAndMatchesStripeSessionState()
+    {
+        var handler = new StaticResponseHandler(
+            "{\"id\":\"cs_test\",\"payment_status\":\"paid\",\"payment_intent\":\"pi_test\",\"amount_total\":5000,\"currency\":\"usd\"}");
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(clientFactory => clientFactory.CreateClient("Stripe"))
+            .Returns(new HttpClient(handler));
+        var gateway = new StripePaymentGateway(
+            Options.Create(new PaymentSettings { SecretKey = "sk_test" }), factory.Object);
+
+        var verified = await gateway.VerifyCheckoutIsPaidAsync(
+            new PaidCheckoutVerificationRequest("cs_test", "pi_test", 5000, "usd"));
+
+        Assert.True(verified);
+        Assert.Equal(HttpMethod.Get, handler.Method);
+        Assert.Equal("/v1/checkout/sessions/cs_test", handler.Path);
+    }
+
+    [Fact]
+    public async Task VerifyCheckoutIsPaid_RejectsMismatchedProviderState()
+    {
+        var handler = new StaticResponseHandler(
+            "{\"id\":\"cs_other\",\"payment_status\":\"unpaid\",\"payment_intent\":\"pi_other\",\"amount_total\":1,\"currency\":\"eur\"}");
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(clientFactory => clientFactory.CreateClient("Stripe"))
+            .Returns(new HttpClient(handler));
+        var gateway = new StripePaymentGateway(
+            Options.Create(new PaymentSettings { SecretKey = "sk_test" }), factory.Object);
+
+        var verified = await gateway.VerifyCheckoutIsPaidAsync(
+            new PaidCheckoutVerificationRequest("cs_test", "pi_test", 5000, "usd"));
+
+        Assert.False(verified);
+    }
+
+    [Fact]
     public void VerifyWebhook_AcceptsMatchingSignatureAmongMultipleV1Values()
     {
         var payload = "{\"id\":\"evt_test\"}";
@@ -130,6 +166,24 @@ public sealed class StripePaymentGatewayTests
                 Content = new StringContent(
                     "{\"id\":\"cs_test\",\"url\":\"https://checkout.test/session\",\"payment_intent\":\"pi_test\"}")
             };
+        }
+    }
+
+    private sealed class StaticResponseHandler(string body) : HttpMessageHandler
+    {
+        public HttpMethod? Method { get; private set; }
+        public string? Path { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Method = request.Method;
+            Path = request.RequestUri?.AbsolutePath;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(body)
+            });
         }
     }
 }

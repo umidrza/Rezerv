@@ -344,6 +344,7 @@ public sealed class PaymentService(
             {
                 await ProcessSuccessfulCheckoutAsync(
                     root.GetProperty("data").GetProperty("object"),
+                    eventId,
                     cancellationToken);
             }
             else if (eventType is "checkout.session.expired" or
@@ -380,6 +381,10 @@ public sealed class PaymentService(
                 "Failed checkout event does not contain a valid booking or session ID.");
 
         var sessionId = sessionIdElement.GetString()!;
+        var paymentIntent = session.TryGetProperty("payment_intent", out var intentElement) &&
+                            intentElement.ValueKind == JsonValueKind.String
+            ? intentElement.GetString()
+            : null;
         Guid? attemptId = null;
         if (metadata.TryGetProperty("paymentAttemptId", out var attemptElement))
         {
@@ -393,7 +398,9 @@ public sealed class PaymentService(
 
         var attemptQuery = dbContext.PaymentAttempts.Where(attempt =>
             attempt.BookingId == bookingId &&
-            attempt.CheckoutSessionId == sessionId);
+            attempt.CheckoutSessionId == sessionId &&
+            (paymentIntent == null || attempt.PaymentIntentId == null ||
+             attempt.PaymentIntentId == paymentIntent));
         if (attemptId.HasValue)
             attemptQuery = attemptQuery.Where(attempt => attempt.Id == attemptId.Value);
 
@@ -426,8 +433,12 @@ public sealed class PaymentService(
             .Where(attempt => attempt.Id == paymentAttempt.Id &&
                 attempt.BookingId == bookingId &&
                 attempt.CheckoutSessionId == sessionId &&
+                (paymentIntent == null || attempt.PaymentIntentId == null ||
+                 attempt.PaymentIntentId == paymentIntent) &&
                 attempt.Status == PaymentAttemptStatus.Ready)
             .ExecuteUpdateAsync(setters => setters
+                .SetProperty(attempt => attempt.PaymentIntentId,
+                    attempt => paymentIntent ?? attempt.PaymentIntentId)
                 .SetProperty(attempt => attempt.Status, PaymentAttemptStatus.Expired)
                 .SetProperty(attempt => attempt.UpdatedAt, DateTime.UtcNow)
                 .SetProperty(attempt => attempt.Version, attempt => attempt.Version + 1),
@@ -448,6 +459,7 @@ public sealed class PaymentService(
 
     private async Task ProcessSuccessfulCheckoutAsync(
         JsonElement session,
+        string eventId,
         CancellationToken cancellationToken)
     {
         if (!session.TryGetProperty("payment_status", out var paymentStatus) ||
@@ -481,16 +493,23 @@ public sealed class PaymentService(
             ?? throw new InvalidOperationException(
                 "Paid checkout event refers to an unknown booking.");
 
-        var attemptId = metadata.TryGetProperty("paymentAttemptId", out var attemptElement) &&
-                        Guid.TryParse(attemptElement.GetString(), out var parsedAttemptId)
-            ? parsedAttemptId
-            : (Guid?)null;
+        Guid? attemptId = null;
+        if (metadata.TryGetProperty("paymentAttemptId", out var attemptElement))
+        {
+            if (!Guid.TryParse(attemptElement.GetString(), out var parsedAttemptId))
+                throw new InvalidOperationException(
+                    "Paid checkout event contains an invalid payment attempt ID.");
+            attemptId = parsedAttemptId;
+        }
         var paymentAttempt = attemptId.HasValue
             ? await dbContext.PaymentAttempts.AsNoTracking().FirstOrDefaultAsync(
                 candidate => candidate.Id == attemptId.Value &&
                              candidate.BookingId == bookingId,
                 cancellationToken)
-            : null;
+            : await dbContext.PaymentAttempts.AsNoTracking().SingleOrDefaultAsync(
+                candidate => candidate.BookingId == bookingId &&
+                             candidate.CheckoutSessionId == sessionId,
+                cancellationToken);
         if (attemptId.HasValue && paymentAttempt is null)
             throw new InvalidOperationException(
                 "Paid checkout event refers to an unknown payment attempt.");
@@ -498,10 +517,18 @@ public sealed class PaymentService(
             paymentAttempt.CheckoutSessionId == sessionId &&
             (paymentAttempt.PaymentIntentId is null ||
              paymentAttempt.PaymentIntentId == paymentIntent);
-        if (attemptId.HasValue ? !matchesAttempt :
+        if (paymentAttempt is not null ? !matchesAttempt :
             !MatchesCheckoutSession(booking, sessionId, paymentIntent))
             throw new InvalidOperationException(
                 "Paid checkout event does not match the booking payment reference.");
+        if (paymentAttempt is not null &&
+            paymentAttempt.Status is not PaymentAttemptStatus.Ready and
+                not PaymentAttemptStatus.Expired and
+                not PaymentAttemptStatus.Succeeded)
+        {
+            LogIgnoredStaleEvent(eventId, bookingId);
+            return;
+        }
 
         if (!session.TryGetProperty("amount_total", out var amountElement) ||
             !amountElement.TryGetInt64(out var amountTotal) ||
@@ -530,6 +557,22 @@ public sealed class PaymentService(
              booking.Status == BookingStatus.Approved) &&
             booking.PaymentStatus == PaymentStatus.Paid)
         {
+            if (paymentAttempt is not null &&
+                paymentAttempt.Status != PaymentAttemptStatus.Succeeded)
+            {
+                await dbContext.PaymentAttempts
+                    .Where(candidate => candidate.Id == paymentAttempt.Id &&
+                        candidate.BookingId == bookingId &&
+                        candidate.CheckoutSessionId == sessionId &&
+                        (candidate.Status == PaymentAttemptStatus.Ready ||
+                         candidate.Status == PaymentAttemptStatus.Expired))
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(candidate => candidate.Status, PaymentAttemptStatus.Succeeded)
+                        .SetProperty(candidate => candidate.PaymentIntentId, paymentIntent)
+                        .SetProperty(candidate => candidate.UpdatedAt, DateTime.UtcNow)
+                        .SetProperty(candidate => candidate.Version, candidate => candidate.Version + 1),
+                        cancellationToken);
+            }
             return;
         }
 
@@ -540,12 +583,15 @@ public sealed class PaymentService(
 
         var now = DateTime.UtcNow;
         var expirationCutoff = now - UnpaidBookingLifetime;
-        var paidBookingCount = await dbContext.Bookings
+        var canFulfillBooking = booking.Status is BookingStatus.Submitted or BookingStatus.Approved;
+        var paidBookingCount = canFulfillBooking
+            ? await dbContext.Bookings
             .Where(booking =>
                 booking.Id == bookingId &&
                 (booking.Status == BookingStatus.Submitted ||
                  booking.Status == BookingStatus.Approved) &&
-                booking.PaymentStatus == PaymentStatus.Processing &&
+                (booking.PaymentStatus == PaymentStatus.Processing ||
+                 booking.PaymentStatus == PaymentStatus.Failed) &&
                 (booking.Status == BookingStatus.Approved ||
                  booking.CreatedAt > expirationCutoff) &&
                 (booking.PaymentIntentId == sessionId ||
@@ -557,18 +603,27 @@ public sealed class PaymentService(
                     .SetProperty(booking => booking.PaymentStatus, PaymentStatus.Paid)
                     .SetProperty(booking => booking.PaymentIntentId, paymentIntent)
                     .SetProperty(booking => booking.PaymentProviderReference, paymentIntent),
-                cancellationToken);
+                cancellationToken)
+            : 0;
 
         if (paidBookingCount > 0 && paymentAttempt is not null)
         {
-            await dbContext.PaymentAttempts
-                .Where(candidate => candidate.Id == paymentAttempt.Id)
+            var attemptUpdated = await dbContext.PaymentAttempts
+                .Where(candidate => candidate.Id == paymentAttempt.Id &&
+                    candidate.BookingId == bookingId &&
+                    candidate.CheckoutSessionId == sessionId &&
+                    (candidate.Status == PaymentAttemptStatus.Ready ||
+                     candidate.Status == PaymentAttemptStatus.Expired ||
+                     candidate.Status == PaymentAttemptStatus.Succeeded))
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(candidate => candidate.Status, PaymentAttemptStatus.Succeeded)
                     .SetProperty(candidate => candidate.PaymentIntentId, paymentIntent)
                     .SetProperty(candidate => candidate.UpdatedAt, now)
                     .SetProperty(candidate => candidate.Version, candidate => candidate.Version + 1),
                     cancellationToken);
+            if (attemptUpdated == 0)
+                throw new DbUpdateConcurrencyException(
+                    "The payment attempt changed while its success webhook was being processed.");
         }
         if (paidBookingCount > 0)
             return;
@@ -610,6 +665,18 @@ public sealed class PaymentService(
             booking.RefundedAmount >= booking.TotalPrice)
         {
             return;
+        }
+
+        if (!await paymentGateway.VerifyCheckoutIsPaidAsync(
+                new PaidCheckoutVerificationRequest(
+                    sessionId,
+                    paymentIntent,
+                    amountTotal,
+                    currencyElement.GetString()!),
+                cancellationToken))
+        {
+            throw new InvalidOperationException(
+                "Stripe checkout state does not confirm the payment for reconciliation.");
         }
 
         var refund = await paymentGateway.RefundAsync(
