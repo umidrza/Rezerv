@@ -134,6 +134,8 @@ public sealed class AuthServiceTests
                 "reset-token",
                 "NewSecurePassword123!"))
             .ReturnsAsync(IdentityResult.Success);
+        userManager.Setup(x => x.UpdateSecurityStampAsync(user))
+            .ReturnsAsync(IdentityResult.Success);
 
         await service.ResetPasswordAsync(new ResetPasswordDto
         {

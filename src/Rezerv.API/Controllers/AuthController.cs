@@ -86,6 +86,7 @@ public class AuthController : ApiControllerBase
     }
 
     [HttpPost("logout")]
+    [Authorize]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -93,7 +94,12 @@ public class AuthController : ApiControllerBase
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());
             if (user is not null)
-                await _userManager.UpdateSecurityStampAsync(user);
+            {
+                var result = await _userManager.UpdateSecurityStampAsync(user);
+                if (!result.Succeeded)
+                    throw new InvalidOperationException(
+                        "Logout could not invalidate the current session.");
+            }
         }
 
         Response.Cookies.Delete(AuthCookieDefaults.Name, new CookieOptions

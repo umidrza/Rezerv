@@ -17,6 +17,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Rezerv.API.Authentication;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;
@@ -133,14 +134,16 @@ builder.Services
             {
                 var subject = context.Principal?.FindFirst(
                     JwtRegisteredClaimNames.Sub)?.Value;
-                var securityStamp = context.Principal?.FindFirst(
-                    "security_stamp")?.Value;
+                var securityStamps = context.Principal?.FindAll(
+                    "security_stamp").ToArray() ?? [];
                 if (!Guid.TryParse(subject, out var userId) ||
-                    string.IsNullOrWhiteSpace(securityStamp))
+                    securityStamps.Length != 1 ||
+                    string.IsNullOrWhiteSpace(securityStamps[0].Value))
                 {
                     context.Fail("Invalid session.");
                     return;
                 }
+                var securityStamp = securityStamps[0].Value;
 
                 var userManager = context.HttpContext.RequestServices
                     .GetRequiredService<UserManager<ApplicationUser>>();
@@ -155,6 +158,22 @@ builder.Services
                     context.Fail("Session is no longer valid.");
                     return;
                 }
+
+                var roles = await userManager.GetRolesAsync(user);
+                var claims = context.Principal!.Claims
+                    .Where(claim =>
+                        claim.Type != "role" &&
+                        claim.Type != ClaimTypes.Role)
+                    .ToList();
+                var identity = new ClaimsIdentity(
+                    claims,
+                    JwtBearerDefaults.AuthenticationScheme,
+                    JwtRegisteredClaimNames.Name,
+                    "role");
+                foreach (var role in roles)
+                    identity.AddClaim(new Claim("role", role));
+
+                context.Principal = new ClaimsPrincipal(identity);
             }
         };
     });

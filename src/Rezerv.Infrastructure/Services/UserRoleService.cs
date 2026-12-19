@@ -38,6 +38,12 @@ public class UserRoleService : IUserRoleService
                 throw new InvalidOperationException(
                     string.Join(", ", result.Errors.Select(e => e.Description)));
             }
+
+            var stampResult = await _userManager.UpdateSecurityStampAsync(user);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!stampResult.Succeeded)
+                throw new InvalidOperationException(
+                    "User security stamp could not be refreshed.");
         }
 
         if (role == "HotelManager" &&
@@ -52,6 +58,12 @@ public class UserRoleService : IUserRoleService
                 throw new InvalidOperationException(
                     string.Join(", ", result.Errors.Select(e => e.Description)));
             }
+
+            var stampResult = await _userManager.UpdateSecurityStampAsync(user);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!stampResult.Succeeded)
+                throw new InvalidOperationException(
+                    "User security stamp could not be refreshed.");
         }
     }
 }

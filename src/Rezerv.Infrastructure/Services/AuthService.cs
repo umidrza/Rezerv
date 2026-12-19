@@ -223,6 +223,12 @@ public class AuthService : IAuthService
                     ", ",
                     result.Errors.Select(error => error.Description)));
         }
+
+        var stampResult = await _userManager.UpdateSecurityStampAsync(user);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!stampResult.Succeeded)
+            throw new InvalidOperationException(
+                "User security stamp could not be refreshed.");
     }
 
     private async Task SendEmailVerificationAsync(

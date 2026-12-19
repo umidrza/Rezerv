@@ -20,6 +20,8 @@ public sealed class UserRoleServiceTests
             .ReturnsAsync(false);
         userManager.Setup(x => x.AddToRoleAsync(user, "HotelManager"))
             .ReturnsAsync(IdentityResult.Success);
+        userManager.Setup(x => x.UpdateSecurityStampAsync(user))
+            .ReturnsAsync(IdentityResult.Success);
         var service = new UserRoleService(userManager.Object);
 
         await service.AssignRoleAsync(userId, "HotelManager");
@@ -44,6 +46,8 @@ public sealed class UserRoleServiceTests
         userManager.Setup(x => x.IsInRoleAsync(user, "Customer"))
             .ReturnsAsync(true);
         userManager.Setup(x => x.RemoveFromRoleAsync(user, "Customer"))
+            .ReturnsAsync(IdentityResult.Success);
+        userManager.Setup(x => x.UpdateSecurityStampAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         var service = new UserRoleService(userManager.Object);
 
