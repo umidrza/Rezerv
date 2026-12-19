@@ -34,6 +34,14 @@ public sealed class SecurityStampEndpointTests(PostgreSqlFixture postgres)
         var session = await RegisterCustomerAsync();
         var token = await GeneratePasswordResetTokenAsync(session.User.Email);
 
+        var tampered = await session.Client.PostAsJsonAsync("/api/auth/reset-password", new
+        {
+            Email = session.User.Email,
+            Token = token + "tampered",
+            NewPassword = "ResetPassword123!"
+        });
+        tampered.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
         var reset = await session.Client.PostAsJsonAsync("/api/auth/reset-password", new
         {
             Email = session.User.Email,
@@ -41,6 +49,14 @@ public sealed class SecurityStampEndpointTests(PostgreSqlFixture postgres)
             NewPassword = "ResetPassword123!"
         });
         reset.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var reused = await session.Client.PostAsJsonAsync("/api/auth/reset-password", new
+        {
+            Email = session.User.Email,
+            Token = token,
+            NewPassword = "AnotherPassword123!"
+        });
+        reused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         var me = await session.Client.GetAsync("/api/auth/me");
         me.StatusCode.Should().Be(HttpStatusCode.Unauthorized);

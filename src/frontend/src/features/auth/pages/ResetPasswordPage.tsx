@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 
 import AuthLayout from "../components/AuthLayout";
 import ErrorMessage from "../../../components/ErrorMessage";
@@ -8,22 +8,24 @@ import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import SuccessMessage from "../../../components/SuccessMessage";
 import { resetPassword } from "../../../services/authService";
+import { readAuthLinkFragment, removeSensitiveAuthLinkParameters } from "../utils/authLink";
 
 export default function ResetPasswordPage() {
     const [params] = useSearchParams();
-    const fragmentParams = new URLSearchParams(
-        window.location.hash.startsWith("#")
-            ? window.location.hash.slice(1)
-            : window.location.hash,
-    );
+    const location = useLocation();
+    const fragmentParams = readAuthLinkFragment(location.hash);
     const emailParam = fragmentParams.get("email") ?? params.get("email") ?? "";
-    const tokenParam = fragmentParams.get("token") ?? params.get("token");
+    const tokenParam = fragmentParams.get("token");
     const [email, setEmail] = useState(emailParam);
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        removeSensitiveAuthLinkParameters();
+    }, []);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -44,7 +46,7 @@ export default function ResetPasswordPage() {
             );
             setMessage(result.message);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Unable to reset password.");
+            setError("Unable to reset password. The link may be invalid or expired.");
         } finally {
             setLoading(false);
         }

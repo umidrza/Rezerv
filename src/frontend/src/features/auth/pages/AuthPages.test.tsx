@@ -12,6 +12,7 @@ import { createTestUser } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { renderWithProviders } from "../../../test/test-utils";
 import VerifyEmailPage from "./VerifyEmailPage";
+import ResetPasswordPage from "./ResetPasswordPage";
 
 describe("login page", () => {
     it("renders required credentials and prevents submitting an empty form", async () => {
@@ -238,12 +239,67 @@ describe("registration page", () => {
     });
 });
 
+describe("email verification links", () => {
+    it("posts the decoded fragment token and immediately removes it from the URL", async () => {
+        let body: { email: string; token: string } | undefined;
+        window.history.replaceState({}, "", "/verify-email#email=guest%40example.com&token=a%2Bb%3D");
+        server.use(http.post(`${API_BASE_URL}/auth/verify-email`, async ({ request }) => {
+            body = await request.json() as { email: string; token: string };
+            return HttpResponse.json({ message: "Email verified successfully." });
+        }));
+
+        renderWithProviders(<AuthPagesRoutes />, { route: "/verify-email#email=guest%40example.com&token=a%2Bb%3D" });
+
+        expect(await screen.findByText("Email verified successfully.")).toBeInTheDocument();
+        expect(body).toEqual({ email: "guest@example.com", token: "a+b=" });
+        expect(window.location.hash).toBe("");
+    });
+
+    it("does not send a token supplied in the query string", async () => {
+        let requestCount = 0;
+        window.history.replaceState({}, "", "/verify-email?email=guest%40example.com&token=query-secret");
+        server.use(http.post(`${API_BASE_URL}/auth/verify-email`, () => {
+            requestCount += 1;
+            return HttpResponse.json({ message: "verified" });
+        }));
+
+        renderWithProviders(<AuthPagesRoutes />, { route: "/verify-email?email=guest%40example.com&token=query-secret" });
+
+        expect(await screen.findByRole("button", { name: "Resend verification email" })).toBeInTheDocument();
+        expect(requestCount).toBe(0);
+        expect(window.location.search).not.toContain("token");
+    });
+});
+
+describe("password reset links", () => {
+    it("reads a fragment token for reset and strips query and fragment credentials from the URL", async () => {
+        let body: { email: string; token: string; newPassword: string } | undefined;
+        window.history.replaceState({}, "", "/reset-password?token=query-secret#email=guest%40example.com&token=reset%2Btoken");
+        server.use(http.post(`${API_BASE_URL}/auth/reset-password`, async ({ request }) => {
+            body = await request.json() as { email: string; token: string; newPassword: string };
+            return HttpResponse.json({ message: "Password reset successfully." });
+        }));
+        const user = userEvent.setup();
+
+        renderWithProviders(<AuthPagesRoutes />, { route: "/reset-password?token=query-secret#email=guest%40example.com&token=reset%2Btoken" });
+        await user.type(await screen.findByLabelText("New password"), "SecurePass123!");
+        await user.type(screen.getByLabelText("Confirm password"), "SecurePass123!");
+        await user.click(screen.getByRole("button", { name: "Reset password" }));
+
+        expect(await screen.findByText("Password reset successfully.")).toBeInTheDocument();
+        expect(body).toEqual({ email: "guest@example.com", token: "reset+token", newPassword: "SecurePass123!" });
+        expect(window.location.hash).toBe("");
+        expect(window.location.search).not.toContain("token");
+    });
+});
+
 function AuthPagesRoutes() {
     return (
         <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/" element={<AuthenticatedHome />} />
             <Route element={<ProtectedRoute allowedRoles={["Customer"]} />}>
                 <Route path="/dashboard" element={<AuthenticatedHome />} />

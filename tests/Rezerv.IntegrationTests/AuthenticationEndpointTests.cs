@@ -2,6 +2,9 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Rezerv.Infrastructure.Identity;
 using Rezerv.IntegrationTests.Infrastructure;
 
 namespace Rezerv.IntegrationTests;
@@ -93,6 +96,51 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
         });
         confirmedLogin.StatusCode.Should().Be(HttpStatusCode.OK);
         confirmedLogin.Headers.Contains("Set-Cookie").Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task VerifyEmail_RejectsInvalidReusedAndOtherUsersTokens()
+    {
+        var first = await RegisterCustomerAsync();
+        var second = await RegisterCustomerAsync();
+        var token = await GenerateEmailConfirmationTokenAsync(first.User.Email);
+
+        var invalid = await Client.PostAsJsonAsync("/api/auth/verify-email", new
+        {
+            Email = first.User.Email,
+            Token = token + "tampered"
+        });
+        invalid.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var crossAccount = await Client.PostAsJsonAsync("/api/auth/verify-email", new
+        {
+            Email = second.User.Email,
+            Token = token
+        });
+        crossAccount.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var success = await Client.PostAsJsonAsync("/api/auth/verify-email", new
+        {
+            Email = first.User.Email,
+            Token = token
+        });
+        success.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var reused = await Client.PostAsJsonAsync("/api/auth/verify-email", new
+        {
+            Email = first.User.Email,
+            Token = token
+        });
+        reused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    private async Task<string> GenerateEmailConfirmationTokenAsync(string email)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var userManager = scope.ServiceProvider
+            .GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.FindByEmailAsync(email);
+        return await userManager.GenerateEmailConfirmationTokenAsync(user!);
     }
 
     [Fact]

@@ -99,7 +99,8 @@ public sealed class AuthServiceTests
         {
             Id = Guid.NewGuid(),
             Email = "guest@example.com",
-            FullName = "Guest User"
+            FullName = "Guest User",
+            EmailConfirmed = false
         };
         userManager.Setup(x => x.FindByEmailAsync(user.Email))
             .ReturnsAsync(user);
@@ -115,6 +116,30 @@ public sealed class AuthServiceTests
         userManager.Verify(x => x.ConfirmEmailAsync(
             user,
             "verification-token"), Times.Once);
+    }
+
+    [Fact]
+    public async Task VerifyEmailAsync_RejectsAlreadyConfirmedUserWithoutCallingIdentity()
+    {
+        var (service, userManager, _) = CreateService();
+        var user = new ApplicationUser
+        {
+            Email = "guest@example.com",
+            EmailConfirmed = true
+        };
+        userManager.Setup(x => x.FindByEmailAsync(user.Email))
+            .ReturnsAsync(user);
+
+        var action = () => service.VerifyEmailAsync(new VerifyEmailDto
+        {
+            Email = user.Email!,
+            Token = "reused-token"
+        });
+
+        await action.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Email verification failed.");
+        userManager.Verify(x => x.ConfirmEmailAsync(
+            It.IsAny<ApplicationUser>(), It.IsAny<string>()), Times.Never);
     }
 
     [Fact]
@@ -148,6 +173,28 @@ public sealed class AuthServiceTests
             user,
             "reset-token",
             "NewSecurePassword123!"), Times.Once);
+    }
+
+    [Fact]
+    public async Task ResetPasswordAsync_HidesIdentityValidationDetails()
+    {
+        var (service, userManager, _) = CreateService();
+        var user = new ApplicationUser { Email = "guest@example.com" };
+        userManager.Setup(x => x.FindByEmailAsync(user.Email)).ReturnsAsync(user);
+        userManager.Setup(x => x.ResetPasswordAsync(user, "bad-token", "bad-password"))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError
+            {
+                Code = "InvalidToken",
+                Description = "Sensitive provider detail"
+            }));
+
+        var action = () => service.ResetPasswordAsync(new ResetPasswordDto
+        {
+            Email = user.Email!, Token = "bad-token", NewPassword = "bad-password"
+        });
+
+        await action.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Password reset failed.");
     }
 
     [Fact]

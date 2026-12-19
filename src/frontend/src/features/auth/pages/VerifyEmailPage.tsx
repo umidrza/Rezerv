@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 
 import AuthLayout from "../components/AuthLayout";
 import ErrorMessage from "../../../components/ErrorMessage";
@@ -8,21 +8,23 @@ import {
     resendEmailVerification,
     verifyEmail,
 } from "../../../services/authService";
+import { readAuthLinkFragment, removeSensitiveAuthLinkParameters } from "../utils/authLink";
 
 export default function VerifyEmailPage() {
     const [params] = useSearchParams();
-    const fragmentParams = new URLSearchParams(
-        window.location.hash.startsWith("#")
-            ? window.location.hash.slice(1)
-            : window.location.hash,
-    );
+    const location = useLocation();
+    const fragmentParams = readAuthLinkFragment(location.hash);
     const email = fragmentParams.get("email") ?? params.get("email") ?? "";
-    const token = fragmentParams.get("token") ?? params.get("token");
+    const token = fragmentParams.get("token");
     const [message, setMessage] = useState(
         params.get("sent") ? "Check your email for a verification link." : "",
     );
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        removeSensitiveAuthLinkParameters();
+    }, []);
 
     useEffect(() => {
         if (!email || !token) return;
@@ -33,10 +35,8 @@ export default function VerifyEmailPage() {
             .then((result) => {
                 if (active) setMessage(result.message);
             })
-            .catch((err) => {
-                if (active) setError(
-                    err instanceof Error ? err.message : "Email verification failed.",
-                );
+            .catch(() => {
+                if (active) setError("Email verification failed. The link may be invalid or expired.");
             })
             .finally(() => {
                 if (active) setLoading(false);

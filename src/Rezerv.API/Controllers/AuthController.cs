@@ -124,9 +124,9 @@ public class AuthController : ApiControllerBase
             await _authService.VerifyEmailAsync(dto, cancellationToken);
             return Ok(new { message = "Email verified successfully." });
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
-            ModelState.AddModelError(string.Empty, ex.Message);
+            ModelState.AddModelError(string.Empty, "Email verification failed. The link may be invalid or expired.");
             return ValidationProblem(ModelState);
         }
     }
@@ -170,9 +170,9 @@ public class AuthController : ApiControllerBase
             await _authService.ResetPasswordAsync(dto, cancellationToken);
             return Ok(new { message = "Password reset successfully." });
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
-            ModelState.AddModelError(string.Empty, ex.Message);
+            ModelState.AddModelError(string.Empty, "Password reset failed. The link may be invalid or expired.");
             return ValidationProblem(ModelState);
         }
     }

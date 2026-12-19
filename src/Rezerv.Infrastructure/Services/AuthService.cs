@@ -152,7 +152,7 @@ public class AuthService : IAuthService
     {
         var user = await _userManager.FindByEmailAsync(dto.Email);
         cancellationToken.ThrowIfCancellationRequested();
-        if (user is null)
+        if (user is null || user.EmailConfirmed)
             throw new InvalidOperationException("Email verification failed.");
 
         var result = await _userManager.ConfirmEmailAsync(user, dto.Token);
@@ -218,10 +218,7 @@ public class AuthService : IAuthService
         cancellationToken.ThrowIfCancellationRequested();
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException(
-                string.Join(
-                    ", ",
-                    result.Errors.Select(error => error.Description)));
+            throw new InvalidOperationException("Password reset failed.");
         }
 
         var stampResult = await _userManager.UpdateSecurityStampAsync(user);
