@@ -24,6 +24,81 @@ public sealed class PaymentService(
     private readonly EmailSettings _emailSettings =
         emailOptions?.Value ?? new EmailSettings();
 
+    public async Task<PaymentDetailsDto?> GetBookingPaymentAsync(
+        Guid bookingId,
+        Guid userId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default)
+    {
+        var booking = await dbContext.Bookings.AsNoTracking()
+            .FirstOrDefaultAsync(candidate => candidate.Id == bookingId &&
+                (isAdmin || candidate.UserId == userId), cancellationToken);
+        if (booking is null)
+            return null;
+
+        var attempts = await dbContext.PaymentAttempts.AsNoTracking()
+            .Where(attempt => attempt.BookingId == bookingId)
+            .OrderByDescending(attempt => attempt.CreatedAt)
+            .Select(attempt => new PaymentAttemptDetailsDto
+            {
+                Id = attempt.Id,
+                BookingId = attempt.BookingId,
+                Status = attempt.Status,
+                CheckoutSessionId = attempt.CheckoutSessionId,
+                PaymentIntentId = attempt.PaymentIntentId,
+                CreatedAt = attempt.CreatedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        return ToPaymentDetails(booking, attempts);
+    }
+
+    public async Task<IReadOnlyList<PaymentDetailsDto>> GetPaymentHistoryAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var bookings = await dbContext.Bookings.AsNoTracking()
+            .Where(booking => booking.PaymentStatus != PaymentStatus.Pending ||
+                dbContext.PaymentAttempts.Any(attempt => attempt.BookingId == booking.Id))
+            .OrderByDescending(booking => booking.CreatedAt)
+            .ToListAsync(cancellationToken);
+        var bookingIds = bookings.Select(booking => booking.Id).ToArray();
+        var attempts = await dbContext.PaymentAttempts.AsNoTracking()
+            .Where(attempt => bookingIds.Contains(attempt.BookingId))
+            .OrderByDescending(attempt => attempt.CreatedAt)
+            .Select(attempt => new PaymentAttemptDetailsDto
+            {
+                Id = attempt.Id,
+                BookingId = attempt.BookingId,
+                Status = attempt.Status,
+                CheckoutSessionId = attempt.CheckoutSessionId,
+                PaymentIntentId = attempt.PaymentIntentId,
+                CreatedAt = attempt.CreatedAt
+            })
+            .ToListAsync(cancellationToken);
+        var attemptsByBooking = attempts.GroupBy(attempt => attempt.BookingId)
+            .ToDictionary(group => group.Key, group => group.ToList());
+
+        return bookings.Select(booking => ToPaymentDetails(
+            booking,
+            attemptsByBooking.GetValueOrDefault(booking.Id) ?? [])).ToArray();
+    }
+
+    private static PaymentDetailsDto ToPaymentDetails(
+        Booking booking,
+        List<PaymentAttemptDetailsDto> attempts) => new()
+    {
+        BookingId = booking.Id,
+        CustomerId = booking.UserId,
+        Status = booking.PaymentStatus,
+        TotalAmount = booking.TotalPrice,
+        RefundedAmount = booking.RefundedAmount,
+        PaymentIntentId = booking.PaymentIntentId,
+        RefundId = booking.RefundId,
+        LastRefundActorUserId = booking.LastRefundActorUserId,
+        LastRefundWasAdmin = booking.LastRefundWasAdmin,
+        Attempts = attempts
+    };
+
     public async Task<PaymentCheckoutDto> CreateCheckoutAsync(
         Guid bookingId,
         Guid userId,
@@ -537,16 +612,23 @@ public sealed class PaymentService(
         };
     }
 
+    public Task RefundAsync(
+        Guid bookingId,
+        Guid userId,
+        CancellationToken cancellationToken = default) =>
+        RefundAsync(bookingId, userId, false, cancellationToken);
+
     public async Task RefundAsync(
         Guid bookingId,
         Guid userId,
+        bool isAdmin,
         CancellationToken cancellationToken = default)
     {
         var booking = await dbContext.Bookings
             .FirstOrDefaultAsync(
                 candidate =>
                     candidate.Id == bookingId &&
-                    candidate.UserId == userId,
+                    (isAdmin || candidate.UserId == userId),
                 cancellationToken)
             ?? throw new KeyNotFoundException("Booking not found.");
 
@@ -583,6 +665,8 @@ public sealed class PaymentService(
             targetPaymentStatus);
         booking.PaymentStatus = targetPaymentStatus;
         booking.Status = BookingStatus.Cancelled;
+        booking.LastRefundActorUserId = userId;
+        booking.LastRefundWasAdmin = isAdmin;
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

@@ -31,4 +31,6 @@ public class Booking
     public string? PaymentProviderReference { get; set; }
     public string? RefundId { get; set; }
     public decimal RefundedAmount { get; set; }
+    public Guid? LastRefundActorUserId { get; set; }
+    public bool LastRefundWasAdmin { get; set; }
 }

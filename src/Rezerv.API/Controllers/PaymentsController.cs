@@ -16,7 +16,7 @@ public sealed class PaymentsController : ApiControllerBase
         _paymentService = paymentService;
     }
 
-    [Authorize(Roles = "Customer")]
+    [Authorize(Policy = "PaymentCustomer")]
     [HttpPost("bookings/{bookingId:guid}/checkout")]
     public async Task<IActionResult> CreateCheckout(
         Guid bookingId,
@@ -34,6 +34,32 @@ public sealed class PaymentsController : ApiControllerBase
             cancellationToken);
 
         return Ok(checkout);
+    }
+
+    [Authorize(Policy = "PaymentOwnerOrAdmin")]
+    [HttpGet("bookings/{bookingId:guid}")]
+    public async Task<IActionResult> GetBookingPayment(
+        Guid bookingId,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var payment = await _paymentService.GetBookingPaymentAsync(
+            bookingId,
+            userId,
+            User.IsInRole("Admin"),
+            cancellationToken);
+        return payment is null ? NotFound() : Ok(payment);
+    }
+
+    [Authorize(Policy = "PaymentAdmin")]
+    [HttpGet("admin/history")]
+    public async Task<IActionResult> GetPaymentHistory(
+        CancellationToken cancellationToken)
+    {
+        var history = await _paymentService.GetPaymentHistoryAsync(cancellationToken);
+        return Ok(history);
     }
 
     [AllowAnonymous]
@@ -58,7 +84,7 @@ public sealed class PaymentsController : ApiControllerBase
         return Ok();
     }
 
-    [Authorize(Roles = "Customer")]
+    [Authorize(Policy = "PaymentOwnerOrAdmin")]
     [HttpPost("bookings/{bookingId:guid}/refund")]
     public async Task<IActionResult> Refund(
         Guid bookingId,
@@ -70,6 +96,7 @@ public sealed class PaymentsController : ApiControllerBase
         await _paymentService.RefundAsync(
             bookingId,
             userId,
+            User.IsInRole("Admin"),
             cancellationToken);
         return NoContent();
     }

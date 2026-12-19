@@ -173,7 +173,15 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("PaymentCustomer", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("Customer"));
+    options.AddPolicy("PaymentAdmin", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("Admin"));
+    options.AddPolicy("PaymentOwnerOrAdmin", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("Customer", "Admin"));
+});
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddRateLimiter(options =>

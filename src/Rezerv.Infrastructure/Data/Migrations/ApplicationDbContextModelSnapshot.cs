@@ -190,6 +190,12 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<string>("RefundId")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("LastRefundActorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("LastRefundWasAdmin")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("RefundedAmount")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
