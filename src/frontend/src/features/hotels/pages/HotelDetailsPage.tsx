@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 
 import { useAuth } from "../../auth/hooks/useAuth";
 
 import { useHotelDetails } from "../hooks/useHotelDetails";
-import { useHotelBooking } from "../hooks/useHotelBooking";
 import { useHotelReviews } from "../hooks/useHotelReviews";
 
 import {
@@ -15,20 +14,15 @@ import {
 
 import HotelHeader from "../components/HotelHeader";
 import HotelRoomList from "../components/HotelRoomList";
-import BookingPanel from "../components/BookingPanel";
-import BookingConfirmationModal from "../components/BookingConfirmationModal";
 import LoadingState from "@/components/LoadingState";
 import ErrorMessage from "@/components/ErrorMessage";
 import HotelImageGallery from "../components/HotelImageGallery";
 import HotelReviewsList from "../components/HotelReviewsList";
 import HotelReviewForm from "../components/HotelReviewForm";
 import { usePageMetadata } from "../../../hooks/usePageMetadata";
-import { PAYMENT_CURRENCY } from "../../../utils/formatCurrency";
 
 export default function HotelDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const location = useLocation();
   const [searchParams] = useSearchParams();
 
   const { isAuthenticated, isCustomer } = useAuth();
@@ -88,19 +82,6 @@ export default function HotelDetailsPage() {
     canReview,
     eligibilityLoading,
   } = useHotelReviews(id, isCustomer);
-
-  const booking = useHotelBooking({
-    hotel,
-    isAuthenticated,
-
-    onLoginRequired: (draft) => {
-      sessionStorage.setItem("bookingDraft", JSON.stringify(draft));
-
-      navigate("/login", {
-        state: { from: location },
-      });
-    },
-  });
 
   if (loading) {
     return <LoadingState message="Loading hotel details..." />;
@@ -164,27 +145,10 @@ export default function HotelDetailsPage() {
           />
         )}
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="mt-8">
           <HotelRoomList
             roomTypes={roomTypes}
-            selectedRoomId={booking.selectedRoomId}
-            onRoomSelect={booking.setSelectedRoomId}
-          />
-
-          <BookingPanel
-            checkIn={booking.checkIn}
-            setCheckIn={booking.setCheckIn}
-            checkOut={booking.checkOut}
-            setCheckOut={booking.setCheckOut}
-            numberOfGuests={booking.numberOfGuests}
-            setNumberOfGuests={booking.setNumberOfGuests}
-            availabilityLoading={booking.availabilityLoading}
-            availabilityConfirmed={booking.availabilityConfirmed}
-            availabilityMessage={booking.availabilityMessage}
-            bookingLoading={booking.bookingLoading}
-            error={booking.error}
-            onCheckAvailability={booking.handleCheckAvailability}
-            onRequestBooking={booking.handleBookingClick}
+            hotelId={hotel.id}
           />
         </div>
 
@@ -199,16 +163,6 @@ export default function HotelDetailsPage() {
         )}
       </main>
 
-      <BookingConfirmationModal
-        isOpen={booking.showConfirmation}
-        hotelName={hotel.name}
-        booking={booking.confirmationBooking}
-        currency={PAYMENT_CURRENCY}
-        loading={booking.bookingLoading}
-        error={booking.error}
-        onClose={booking.handleCloseConfirmation}
-        onConfirm={booking.handleConfirmBooking}
-      />
     </>
   );
 }

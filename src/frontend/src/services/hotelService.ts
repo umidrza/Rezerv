@@ -36,6 +36,14 @@ export function getRoomTypesByHotel(
     );
 }
 
+export function getRoomTypeById(
+    roomTypeId: string
+): Promise<RoomType> {
+    return getJson<RoomType>(
+        `/roomtypes/${encodeURIComponent(roomTypeId)}`
+    );
+}
+
 export function getMyHotels(): Promise<Hotel[]> {
     return getJson<Hotel[]>("/hotels/my-hotels");
 }

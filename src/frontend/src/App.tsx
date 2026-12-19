@@ -5,6 +5,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 
 import HotelsPage from "./features/hotels/pages/HotelsPage";
 import HotelDetailsPage from "./features/hotels/pages/HotelDetailsPage";
+import RoomDetailsPage from "./features/hotels/pages/RoomDetailsPage";
 import MyHotelsPage from "./features/hotels/pages/MyHotelsPage";
 
 import LoginPage from "./features/auth/pages/LoginPage";
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="/hotels/:id" element={<HotelDetailsPage />} />
+              <Route path="/hotels/:hotelId/rooms/:roomTypeId" element={<RoomDetailsPage />} />
 
               {/* Authenticated users */}
               <Route element={<ProtectedRoute />}>

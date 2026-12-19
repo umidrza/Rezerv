@@ -4,12 +4,14 @@ import RoomTypeCard from "./RoomTypeCard";
 
 interface HotelRoomListProps {
     roomTypes: RoomType[];
-    selectedRoomId: string | null;
-    onRoomSelect: (roomId: string) => void;
+    hotelId?: string;
+    selectedRoomId?: string | null;
+    onRoomSelect?: (roomId: string) => void;
 }
 
 export default function HotelRoomList({
     roomTypes,
+    hotelId,
     selectedRoomId,
     onRoomSelect,
 }: HotelRoomListProps) {
@@ -28,6 +30,7 @@ export default function HotelRoomList({
                     <RoomTypeCard
                         key={roomType.id}
                         roomType={roomType}
+                        hotelId={hotelId}
                         selectedRoomId={selectedRoomId}
                         onRoomSelect={onRoomSelect}
                     />
