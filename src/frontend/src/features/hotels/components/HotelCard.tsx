@@ -29,9 +29,9 @@ export default function HotelCard({
       <Link to={`/hotels/${hotel.id}`} className="block">
         {hotel.primaryImageUrl ? (
           <img src={getAssetUrl(hotel.primaryImageUrl)} alt={hotel.name} loading="lazy"
-            className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+            className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
         ) : (
-          <div className="flex aspect-[4/3] items-center justify-center bg-slate-100 text-sm text-slate-500">No image available</div>
+          <div className="flex aspect-[16/10] items-center justify-center bg-slate-100 text-sm text-slate-500">No image available</div>
         )}
 
         <div className="p-4 sm:p-5">
@@ -45,7 +45,10 @@ export default function HotelCard({
           </p>
           <p className="mt-1 text-xs text-slate-500">{hotel.averageRating > 0 ? `${hotel.reviewCount} guest ${hotel.reviewCount === 1 ? "review" : "reviews"}` : "No guest reviews yet"}</p>
           <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">{hotel.description}</p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-orange-700">View property <ArrowRight size={15} aria-hidden="true" /></span>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <span className="text-xs text-slate-500">Select dates for availability</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-orange-700">View property <ArrowRight size={15} aria-hidden="true" /></span>
+          </div>
         </div>
       </Link>
     </article>

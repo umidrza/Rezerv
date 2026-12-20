@@ -161,6 +161,19 @@ export default function HotelsPage() {
           loading={search.loading}
           onSearch={handleSearch}
         />
+        {(search.city || search.country || search.checkIn || search.checkOut || search.guests || search.starRating || search.minimumAverageRating || search.sortBy !== "Name") && (
+          <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Applied filters">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Applied</span>
+            {search.city && <FilterChip label={`City: ${search.city}`} onRemove={() => search.setCity("")} />}
+            {search.country && <FilterChip label={`Country: ${search.country}`} onRemove={() => search.setCountry("")} />}
+            {search.checkIn && <FilterChip label={`From: ${search.checkIn}`} onRemove={() => search.setCheckIn("")} />}
+            {search.checkOut && <FilterChip label={`To: ${search.checkOut}`} onRemove={() => search.setCheckOut("")} />}
+            {search.guests && <FilterChip label={`${search.guests} guests`} onRemove={() => search.setGuests("")} />}
+            {search.starRating && <FilterChip label={`${search.starRating} star hotel`} onRemove={() => search.setStarRating("")} />}
+            {search.minimumAverageRating && <FilterChip label={`${search.minimumAverageRating}+ guest rating`} onRemove={() => search.setMinimumAverageRating("")} />}
+            {search.sortBy !== "Name" && <FilterChip label={`Sort: ${search.sortBy}`} onRemove={() => search.setSortBy("Name")} />}
+          </div>
+        )}
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" ref={hotelsSectionRef}>
@@ -245,5 +258,25 @@ export default function HotelsPage() {
         )}
       </section>
     </main>
+  );
+}
+
+function FilterChip({
+  label,
+  onRemove,
+}: {
+  label: string;
+  onRemove: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      className="inline-flex min-h-9 items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 text-sm font-medium text-orange-800 hover:bg-orange-100"
+      aria-label={`Remove ${label} filter`}
+    >
+      {label}
+      <span aria-hidden="true">×</span>
+    </button>
   );
 }

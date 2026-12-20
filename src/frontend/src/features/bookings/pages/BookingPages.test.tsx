@@ -111,17 +111,15 @@ describe("MyBookingsPage", () => {
                 return new HttpResponse(null, { status: 204 });
             })
         );
-        vi.spyOn(window, "confirm").mockReturnValue(true);
         const user = userEvent.setup();
 
         renderMyBookings();
         await user.click(await screen.findByRole("button", {
             name: "Cancel Booking",
         }));
-
-        expect(window.confirm).toHaveBeenCalledWith(
-            "Are you sure you want to cancel this booking?"
-        );
+        await user.click(await screen.findByRole("button", {
+            name: "Cancel booking",
+        }));
         expect(cancellationUrl).toContain("/bookings/submitted/cancel");
         expect(await screen.findByText("Cancelled")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Cancel Booking" }))
@@ -142,12 +140,14 @@ describe("MyBookingsPage", () => {
                 )
             )
         );
-        vi.spyOn(window, "confirm").mockReturnValue(true);
         const user = userEvent.setup();
 
         renderMyBookings();
         await user.click(await screen.findByRole("button", {
             name: "Cancel Booking",
+        }));
+        await user.click(await screen.findByRole("button", {
+            name: "Cancel booking",
         }));
 
         expect(await screen.findByRole("alert"))
@@ -292,8 +292,10 @@ describe("HotelBookingsPage", () => {
         const user = userEvent.setup();
 
         renderHotelBookings();
-        vi.spyOn(window, "confirm").mockReturnValue(true);
         await user.click(await screen.findByRole("button", { name: "Reject" }));
+        await user.click(await screen.findByRole("button", {
+            name: "Reject booking",
+        }));
 
         expect(rejectionUrl).toContain("/bookings/pending/reject");
         expect(await screen.findByText("Rejected")).toBeInTheDocument();

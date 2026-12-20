@@ -69,12 +69,6 @@ export function useMyHotels(): UseMyHotelsResult {
     }
 
     async function toggleHotelStatus(hotel: Hotel) {
-        const action = hotel.isActive ? "deactivate" : "activate";
-
-        if (!window.confirm(`Are you sure you want to ${action} this hotel?`)) {
-            return;
-        }
-
         setError("");
         setSuccess("");
 

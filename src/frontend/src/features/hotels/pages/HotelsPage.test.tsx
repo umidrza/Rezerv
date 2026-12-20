@@ -107,6 +107,7 @@ describe("HotelsPage", () => {
 
         await screen.findByText("No stays match those filters");
         await user.type(screen.getByPlaceholderText("Where are you going?"), "Paris");
+        await user.click(screen.getByRole("button", { name: "Advanced filters" }));
         await user.type(screen.getByPlaceholderText("Any country"), "France");
         await user.type(screen.getByPlaceholderText("Number of guests"), "3");
         const [starRating, minimumRating, sortBy] = screen.getAllByRole("combobox");

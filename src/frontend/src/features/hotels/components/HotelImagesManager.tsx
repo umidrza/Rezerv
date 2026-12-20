@@ -3,6 +3,8 @@ import { useHotelImages } from "../hooks/useHotelImages";
 import { getAssetUrl } from "../../../services/api";
 import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
+import ConfirmDialog from "../../../components/ConfirmDialog";
+import { useState } from "react";
 
 interface HotelImagesManagerProps {
     hotelId: string;
@@ -15,6 +17,8 @@ export default function HotelImagesManager({
     hotelName,
     primaryImageId,
 }: HotelImagesManagerProps) {
+    const [deleteImageId, setDeleteImageId] = useState<string | null>(null);
+    const [uploadLimitError, setUploadLimitError] = useState("");
     const {
         images,
         primaryImageId: selectedPrimaryImageId,
@@ -35,20 +39,20 @@ export default function HotelImagesManager({
         if (!file) return;
 
         if (file.size > 5 * 1024 * 1024) {
-            alert("Image size cannot exceed 5 MB.");
+            setUploadLimitError("Image size cannot exceed 5 MB.");
             event.target.value = "";
             return;
         }
 
+        setUploadLimitError("");
         await uploadImage(file);
         event.target.value = "";
     }
 
-    async function handleDelete(imageId: string) {
-        if (!window.confirm("Are you sure you want to delete this image?")) {
-            return;
-        }
-
+    async function handleDelete() {
+        if (!deleteImageId) return;
+        const imageId = deleteImageId;
+        setDeleteImageId(null);
         await removeImage(imageId);
     }
 
@@ -92,6 +96,13 @@ export default function HotelImagesManager({
                 <SuccessMessage
                     message={success}
                     className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+                />
+            )}
+
+            {uploadLimitError && (
+                <ErrorMessage
+                    message={uploadLimitError}
+                    className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
                 />
             )}
 
@@ -141,7 +152,7 @@ export default function HotelImagesManager({
                                     <button
                                         type="button"
                                         disabled={saving}
-                                        onClick={() => handleDelete(image.id)}
+                                        onClick={() => setDeleteImageId(image.id)}
                                         className="w-full rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50"
                                     >
                                         Delete Image
@@ -152,6 +163,15 @@ export default function HotelImagesManager({
                     })}
                 </div>
             )}
+            <ConfirmDialog
+                open={deleteImageId !== null}
+                title="Delete this image?"
+                description="This image will be removed from the hotel gallery."
+                confirmLabel="Delete image"
+                tone="danger"
+                onCancel={() => setDeleteImageId(null)}
+                onConfirm={() => void handleDelete()}
+            />
         </section>
     );
 }

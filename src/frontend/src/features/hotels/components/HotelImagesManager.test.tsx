@@ -91,7 +91,6 @@ describe("HotelImagesManager", () => {
                 }
             )
         );
-        vi.spyOn(window, "confirm").mockReturnValue(true);
         const user = userEvent.setup();
 
         renderManager();
@@ -100,10 +99,9 @@ describe("HotelImagesManager", () => {
         await user.click(screen.getAllByRole("button", {
             name: "Delete Image",
         })[0]);
-
-        expect(window.confirm).toHaveBeenCalledWith(
-            "Are you sure you want to delete this image?"
-        );
+        await user.click(await screen.findByRole("button", {
+            name: "Delete image",
+        }));
         expect(deletedUrl).toContain("/hotel-1/image-1");
         expect(await screen.findByText("Image deleted successfully."))
             .toBeInTheDocument();
@@ -146,8 +144,6 @@ describe("HotelImagesManager", () => {
                 return HttpResponse.json(createTestHotelImage());
             })
         );
-        vi.spyOn(window, "alert").mockImplementation(() => {});
-
         renderManager();
         await screen.findByText("No images uploaded yet.");
 
@@ -158,9 +154,8 @@ describe("HotelImagesManager", () => {
         );
         await userEvent.upload(screen.getByLabelText("Upload Image"), file);
 
-        expect(window.alert).toHaveBeenCalledWith(
-            "Image size cannot exceed 5 MB."
-        );
+        expect(await screen.findByRole("alert"))
+            .toHaveTextContent("Image size cannot exceed 5 MB.");
         expect(uploadRequestCount).toBe(0);
     });
 });

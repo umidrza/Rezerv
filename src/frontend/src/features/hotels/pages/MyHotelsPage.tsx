@@ -10,6 +10,7 @@ import EmptyState from "../../../components/EmptyState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import LoadingState from "../../../components/LoadingState";
 import SuccessMessage from "../../../components/SuccessMessage";
+import ConfirmDialog from "../../../components/ConfirmDialog";
 
 
 import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
@@ -29,6 +30,7 @@ export default function MyHotelsPage() {
 
     const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
     const [imageHotel, setImageHotel] = useState<Hotel | null>(null);
+    const [statusHotel, setStatusHotel] = useState<Hotel | null>(null);
 
     const imagesSectionRef = useRef<HTMLDivElement>(null);
 
@@ -102,7 +104,7 @@ export default function MyHotelsPage() {
                             <MyHotelCard
                                 hotel={hotel}
                                 onEdit={handleEdit}
-                                onToggleStatus={toggleHotelStatus}
+                                onToggleStatus={setStatusHotel}
                                 onManageImages={handleManageImages}
                             />
                         </div>
@@ -140,6 +142,22 @@ export default function MyHotelsPage() {
                 saving={saving}
                 onClose={() => setSelectedHotel(null)}
                 onSave={handleSave}
+            />
+            <ConfirmDialog
+                open={statusHotel !== null}
+                title={statusHotel?.isActive ? "Deactivate this hotel?" : "Activate this hotel?"}
+                description={statusHotel?.isActive
+                    ? "The hotel will be unavailable for new reservations."
+                    : "The hotel will become available for management and reservations."}
+                confirmLabel={statusHotel?.isActive ? "Deactivate" : "Activate"}
+                tone={statusHotel?.isActive ? "danger" : "primary"}
+                onCancel={() => setStatusHotel(null)}
+                onConfirm={() => {
+                    if (!statusHotel) return;
+                    const hotel = statusHotel;
+                    setStatusHotel(null);
+                    void toggleHotelStatus(hotel);
+                }}
             />
         </div>
     );

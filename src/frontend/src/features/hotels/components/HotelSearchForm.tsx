@@ -1,8 +1,9 @@
+import { useState } from "react";
 import DatePicker from "../../../components/DatePicker";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import { parseISO } from "date-fns";
-import { Globe2, MapPin, Search, SlidersHorizontal, Star, Users } from "lucide-react";
+import { ChevronDown, Globe2, MapPin, Search, SlidersHorizontal, Star, Users } from "lucide-react";
 
 interface HotelSearchFormProps {
   city: string;
@@ -45,6 +46,8 @@ export default function HotelSearchForm({
   loading,
   onSearch,
 }: HotelSearchFormProps) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   function handleCheckInChange(value: string) {
     setCheckIn(value);
 
@@ -58,9 +61,10 @@ export default function HotelSearchForm({
   return (
     <form
       onSubmit={onSearch}
-      className="grid w-full min-w-0 grid-cols-1 gap-x-4 gap-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:grid-cols-2 sm:p-6 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-5"
+      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:p-6"
     >
-      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,2fr)_repeat(2,minmax(150px,1fr))_minmax(120px,.8fr)_auto]">
+      <FormField className="min-w-0" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
         <FormInput
           value={city}
           onChange={(e) => setCity(e.target.value)}
@@ -69,7 +73,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="min-w-0 lg:col-span-2" label="Check-in" htmlFor="hotel-search-check-in">
+      <FormField className="min-w-0" label="Check-in" htmlFor="hotel-search-check-in">
         <DatePicker
           id="hotel-search-check-in"
           ariaLabelledBy="hotel-search-check-in-label"
@@ -79,7 +83,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="min-w-0 lg:col-span-2" label="Check-out" htmlFor="hotel-search-check-out">
+      <FormField className="min-w-0" label="Check-out" htmlFor="hotel-search-check-out">
         <DatePicker
           id="hotel-search-check-out"
           ariaLabelledBy="hotel-search-check-out-label"
@@ -90,7 +94,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="min-w-0 lg:col-span-2" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
+      <FormField className="min-w-0" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
         <FormInput
           type="number"
           min="1"
@@ -101,58 +105,7 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Star size={14} className="text-slate-500" />Hotel rating</span>}>
-        <select
-          value={starRating}
-          onChange={(e) => setStarRating(e.target.value)}
-          className={inputClassName}
-        >
-          <option value="">Any rating</option>
-          {[3, 4, 5].map((rating) => (
-            <option key={rating} value={rating}>
-              {rating} stars
-            </option>
-          ))}
-        </select>
-      </FormField>
-
-      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} className="text-slate-500" />Country</span>}>
-        <FormInput
-          value={country}
-          onChange={(e) => setCountry(e.target.value)}
-          placeholder="Any country"
-          className={inputClassName}
-        />
-      </FormField>
-
-      <FormField className="min-w-0 lg:col-span-3" label="Minimum guest rating">
-        <select
-          value={minimumAverageRating}
-          onChange={(e) => setMinimumAverageRating(e.target.value)}
-          className={inputClassName}
-        >
-          <option value="">Any guest rating</option>
-          {[3, 4, 4.5].map((rating) => (
-            <option key={rating} value={rating}>
-              {rating}+ stars
-            </option>
-          ))}
-        </select>
-      </FormField>
-
-      <FormField className="min-w-0 lg:col-span-3" label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} className="text-slate-500" />Sort by</span>}>
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-          className={inputClassName}
-        >
-          <option value="Name">Name</option>
-          <option value="StarRating">Hotel stars</option>
-          <option value="AverageRating">Guest rating</option>
-        </select>
-      </FormField>
-
-      <div className="flex items-end sm:col-span-2 lg:col-span-3">
+      <div className="flex items-end">
         <button
           type="submit"
           disabled={loading}
@@ -160,6 +113,47 @@ export default function HotelSearchForm({
         >
           <Search size={17} /> {loading ? "Searching..." : "Search stays"}
         </button>
+      </div>
+      </div>
+
+      <div className="mt-4 border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          aria-expanded={showAdvanced}
+          onClick={() => setShowAdvanced((visible) => !visible)}
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700"
+        >
+          <SlidersHorizontal size={16} />
+          Advanced filters
+          <ChevronDown size={16} className={`transition ${showAdvanced ? "rotate-180" : ""}`} />
+        </button>
+
+        {showAdvanced && (
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <FormField label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} />Country</span>}>
+              <FormInput value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Any country" className={inputClassName} />
+            </FormField>
+            <FormField label={<span className="inline-flex items-center gap-1.5"><Star size={14} />Hotel rating</span>}>
+              <select value={starRating} onChange={(e) => setStarRating(e.target.value)} className={inputClassName}>
+                <option value="">Any rating</option>
+                {[3, 4, 5].map((rating) => <option key={rating} value={rating}>{rating} stars</option>)}
+              </select>
+            </FormField>
+            <FormField label="Minimum guest rating">
+              <select value={minimumAverageRating} onChange={(e) => setMinimumAverageRating(e.target.value)} className={inputClassName}>
+                <option value="">Any guest rating</option>
+                {[3, 4, 4.5].map((rating) => <option key={rating} value={rating}>{rating}+ stars</option>)}
+              </select>
+            </FormField>
+            <FormField label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} />Sort by</span>}>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={inputClassName}>
+                <option value="Name">Name</option>
+                <option value="StarRating">Hotel stars</option>
+                <option value="AverageRating">Guest rating</option>
+              </select>
+            </FormField>
+          </div>
+        )}
       </div>
     </form>
   );

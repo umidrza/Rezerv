@@ -16,10 +16,12 @@ import BookingActions from "../components/BookingActions";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
+import ConfirmDialog from "../../../components/ConfirmDialog";
 import { getStatusLabel } from "../utils/bookingUtils";
 
 export default function HotelBookingsPage() {
     const [successMessage, setSuccessMessage] = useState("");
+    const [rejectBookingId, setRejectBookingId] = useState<string | null>(null);
     const { hotelId } = useParams<{ hotelId: string }>();
     const {
         bookings,
@@ -41,13 +43,18 @@ export default function HotelBookingsPage() {
     ) {
         if (processingBookingId !== null) return;
 
-        if (
-            action === "reject" &&
-            !window.confirm("Are you sure you want to reject this booking?")
-        ) {
+        if (action === "reject") {
+            setRejectBookingId(bookingId);
             return;
         }
 
+        await executeBookingAction(bookingId, action);
+    }
+
+    async function executeBookingAction(
+        bookingId: string,
+        action: "approve" | "reject"
+    ) {
         setSuccessMessage("");
         const success = await executeAction(bookingId, action);
 
@@ -68,6 +75,13 @@ export default function HotelBookingsPage() {
                 ? "Booking accepted successfully."
                 : "Booking rejected successfully.");
         }
+    }
+
+    async function confirmRejection() {
+        if (!rejectBookingId) return;
+        const bookingId = rejectBookingId;
+        setRejectBookingId(null);
+        await executeBookingAction(bookingId, "reject");
     }
 
     if (loading) {
@@ -147,6 +161,15 @@ export default function HotelBookingsPage() {
                     ))}
                 </BookingList>
             )}
+            <ConfirmDialog
+                open={rejectBookingId !== null}
+                title="Reject this booking?"
+                description="The customer will be notified that this booking request was rejected."
+                confirmLabel="Reject booking"
+                tone="danger"
+                onCancel={() => setRejectBookingId(null)}
+                onConfirm={() => void confirmRejection()}
+            />
         </div>
     );
 }

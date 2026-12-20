@@ -9,10 +9,13 @@ import BookingEmptyState from "../components/BookingEmptyState";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
+import ConfirmDialog from "../../../components/ConfirmDialog";
 import { useSearchParams } from "react-router";
+import { useState } from "react";
 
 export default function MyBookingsPage() {
   const [searchParams] = useSearchParams();
+  const [cancelBookingId, setCancelBookingId] = useState<string | null>(null);
   const {
     bookings,
     setBookings,
@@ -28,13 +31,13 @@ export default function MyBookingsPage() {
 
   async function handleCancelBooking(bookingId: string) {
     if (processingBookingId !== null) return;
+    setCancelBookingId(bookingId);
+  }
 
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this booking?"
-    );
-
-    if (!confirmed) return;
-
+  async function confirmCancellation() {
+    if (!cancelBookingId) return;
+    const bookingId = cancelBookingId;
+    setCancelBookingId(null);
     const success = await executeAction(bookingId, "cancel");
 
     if (success) {
@@ -85,6 +88,15 @@ export default function MyBookingsPage() {
           ))}
         </BookingList>
       )}
+      <ConfirmDialog
+        open={cancelBookingId !== null}
+        title="Cancel this booking?"
+        description="The booking will be cancelled and any eligible payment refund may be processed."
+        confirmLabel="Cancel booking"
+        tone="danger"
+        onCancel={() => setCancelBookingId(null)}
+        onConfirm={() => void confirmCancellation()}
+      />
     </div>
   );
 }
