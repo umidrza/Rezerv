@@ -1,28 +1,43 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
 
 import MainLayout from "./layouts/MainLayout";
 import ErrorBoundary from "./components/ErrorBoundary";
-
-import HotelsPage from "./features/hotels/pages/HotelsPage";
-import HotelDetailsPage from "./features/hotels/pages/HotelDetailsPage";
-import RoomDetailsPage from "./features/hotels/pages/RoomDetailsPage";
-import MyHotelsPage from "./features/hotels/pages/MyHotelsPage";
-
-import LoginPage from "./features/auth/pages/LoginPage";
-import RegisterPage from "./features/auth/pages/RegisterPage";
 import ProtectedRoute from "./features/auth/ProtectedRoute";
 
-import MyBookingsPage from "./features/bookings/pages/MyBookingsPage";
-import BookingDetailsPage from "./features/bookings/pages/BookingDetailsPage";
-import HotelBookingsPage from "./features/bookings/pages/HotelBookingsPage";
-import RoomManagementPage from "./features/hotels/pages/RoomManagementPage";
-import MyFavoritesPage from "./features/hotels/pages/MyFavoritesPage";
+const HotelsPage = lazy(() => import("./features/hotels/pages/HotelsPage"));
+const HotelDetailsPage = lazy(() => import("./features/hotels/pages/HotelDetailsPage"));
+const RoomDetailsPage = lazy(() => import("./features/hotels/pages/RoomDetailsPage"));
+const MyHotelsPage = lazy(() => import("./features/hotels/pages/MyHotelsPage"));
+const LoginPage = lazy(() => import("./features/auth/pages/LoginPage"));
+const RegisterPage = lazy(() => import("./features/auth/pages/RegisterPage"));
+const MyBookingsPage = lazy(() => import("./features/bookings/pages/MyBookingsPage"));
+const BookingDetailsPage = lazy(() => import("./features/bookings/pages/BookingDetailsPage"));
+const HotelBookingsPage = lazy(() => import("./features/bookings/pages/HotelBookingsPage"));
+const RoomManagementPage = lazy(() => import("./features/hotels/pages/RoomManagementPage"));
+const MyFavoritesPage = lazy(() => import("./features/hotels/pages/MyFavoritesPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const ForgotPasswordPage = lazy(() => import("./features/auth/pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("./features/auth/pages/ResetPasswordPage"));
+const VerifyEmailPage = lazy(() => import("./features/auth/pages/VerifyEmailPage"));
 
-import NotFoundPage from "./pages/NotFoundPage";
-import DashboardPage from "./pages/DashboardPage";
-import ForgotPasswordPage from "./features/auth/pages/ForgotPasswordPage";
-import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
-import VerifyEmailPage from "./features/auth/pages/VerifyEmailPage";
+function RouteLoadingFallback() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-16" role="status">
+      <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
+      <p className="mt-4 text-sm text-slate-500">Loading page...</p>
+    </div>
+  );
+}
+
+function LazyRoute({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<RouteLoadingFallback />}>
+      {children}
+    </Suspense>
+  );
+}
 
 export default function App() {
   return (
@@ -32,26 +47,26 @@ export default function App() {
           <Route element={<MainLayout />}>
             <Route element={<ErrorBoundary><Outlet /></ErrorBoundary>}>
               {/* Public routes */}
-              <Route path="/" element={<HotelsPage />} />
-              <Route path="/hotels" element={<HotelsPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/verify-email" element={<VerifyEmailPage />} />
-              <Route path="/hotels/:id" element={<HotelDetailsPage />} />
-              <Route path="/hotels/:hotelId/rooms/:roomTypeId" element={<RoomDetailsPage />} />
+              <Route path="/" element={<LazyRoute><HotelsPage /></LazyRoute>} />
+              <Route path="/hotels" element={<LazyRoute><HotelsPage /></LazyRoute>} />
+              <Route path="/login" element={<LazyRoute><LoginPage /></LazyRoute>} />
+              <Route path="/register" element={<LazyRoute><RegisterPage /></LazyRoute>} />
+              <Route path="/forgot-password" element={<LazyRoute><ForgotPasswordPage /></LazyRoute>} />
+              <Route path="/reset-password" element={<LazyRoute><ResetPasswordPage /></LazyRoute>} />
+              <Route path="/verify-email" element={<LazyRoute><VerifyEmailPage /></LazyRoute>} />
+              <Route path="/hotels/:id" element={<LazyRoute><HotelDetailsPage /></LazyRoute>} />
+              <Route path="/hotels/:hotelId/rooms/:roomTypeId" element={<LazyRoute><RoomDetailsPage /></LazyRoute>} />
 
               {/* Authenticated users */}
               <Route element={<ProtectedRoute />}>
-                <Route path="/bookings/:id" element={<BookingDetailsPage />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/bookings/:id" element={<LazyRoute><BookingDetailsPage /></LazyRoute>} />
+                <Route path="/dashboard" element={<LazyRoute><DashboardPage /></LazyRoute>} />
               </Route>
 
               {/* Customer only */}
               <Route element={<ProtectedRoute allowedRoles={["Customer"]} />}>
-                <Route path="/my-bookings" element={<MyBookingsPage />} />
-                <Route path="/my-favorites" element={<MyFavoritesPage />} />
+                <Route path="/my-bookings" element={<LazyRoute><MyBookingsPage /></LazyRoute>} />
+                <Route path="/my-favorites" element={<LazyRoute><MyFavoritesPage /></LazyRoute>} />
               </Route>
 
               {/* Admin and HotelManager */}
@@ -60,19 +75,19 @@ export default function App() {
                   <ProtectedRoute allowedRoles={["Admin", "HotelManager"]} />
                 }
               >
-                <Route path="/my-hotels" element={<MyHotelsPage />} />
+                <Route path="/my-hotels" element={<LazyRoute><MyHotelsPage /></LazyRoute>} />
                 <Route
                   path="/hotels/:hotelId/bookings"
-                  element={<HotelBookingsPage />}
+                  element={<LazyRoute><HotelBookingsPage /></LazyRoute>}
                 />
                 <Route
                   path="/room-types/:roomTypeId/rooms"
-                  element={<RoomManagementPage />}
+                  element={<LazyRoute><RoomManagementPage /></LazyRoute>}
                 />
               </Route>
 
               {/* Not found */}
-              <Route path="*" element={<NotFoundPage />} />
+              <Route path="*" element={<LazyRoute><NotFoundPage /></LazyRoute>} />
             </Route>
           </Route>
         </Routes>
