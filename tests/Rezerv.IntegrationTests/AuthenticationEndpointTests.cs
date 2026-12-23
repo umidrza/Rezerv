@@ -213,7 +213,19 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
 
         response.Headers.GetValues("Strict-Transport-Security")
             .Should().ContainSingle()
-            .Which.Should().Contain("max-age=");
+            .Which.Should().Be("max-age=31536000; includeSubDomains; preload");
+    }
+
+    [Fact]
+    public async Task HttpResponses_DoNotIncludeHsts()
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            "http://integration.test/");
+        var response = await Client.SendAsync(request);
+
+        response.Headers.Contains("Strict-Transport-Security")
+            .Should().BeFalse();
     }
 
     [Fact]

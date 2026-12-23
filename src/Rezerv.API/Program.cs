@@ -205,6 +205,7 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddMemoryCache();
 builder.Services.AddControllers();
+builder.Services.AddHsts(HstsConfiguration.Configure);
 builder.Services.AddHealthChecks()
     .AddCheck<PostgresHealthCheck>(
         "postgresql",
@@ -257,7 +258,7 @@ if (app.Environment.IsProduction() && allowedOrigins.Any(origin =>
 _ = app.Services.GetRequiredService<IOptions<JwtSettings>>().Value;
 
 app.UseForwardedHeaders();
-if (!app.Environment.IsDevelopment())
+if (HstsConfiguration.ShouldUseHsts(app.Environment))
     app.UseHsts();
 app.UseExceptionHandler();
 app.UseStatusCodePages(async statusCodeContext =>
