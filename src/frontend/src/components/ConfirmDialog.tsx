@@ -42,7 +42,7 @@ export default function ConfirmDialog({
             className={`min-h-11 rounded-lg px-4 text-sm font-semibold text-white ${
               tone === "danger"
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-orange-600 hover:bg-orange-700"
+                : "bg-orange-700 hover:bg-orange-800"
             }`}
           >
             {confirmLabel}

@@ -1,5 +1,5 @@
 import { Dialog } from "radix-ui";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { ReactNode } from "react";
 
 type ModalShellProps = {
@@ -17,22 +17,22 @@ export default function ModalShell({
 }: ModalShellProps) {
     const previouslyFocused = useRef<HTMLElement | null>(null);
 
-    useEffect(() => {
-        previouslyFocused.current = document.activeElement as HTMLElement | null;
-        return () => {
-            if (previouslyFocused.current?.isConnected) {
-                previouslyFocused.current.focus();
-            }
-        };
-    }, []);
-
     return (
         <Dialog.Root open onOpenChange={(open) => !open && onEscapeKeyDown()}>
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
                 <Dialog.Content
-                    aria-modal="true"
                     aria-labelledby={ariaLabelledBy}
+                    onOpenAutoFocus={() => {
+                        previouslyFocused.current =
+                            document.activeElement as HTMLElement | null;
+                    }}
+                    onCloseAutoFocus={(event) => {
+                        event.preventDefault();
+                        if (previouslyFocused.current?.isConnected) {
+                            previouslyFocused.current.focus();
+                        }
+                    }}
                     onEscapeKeyDown={(event) => {
                         event.preventDefault();
                         onEscapeKeyDown();

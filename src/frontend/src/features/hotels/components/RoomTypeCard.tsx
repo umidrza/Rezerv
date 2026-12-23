@@ -68,7 +68,7 @@ export default function RoomTypeCard({
                             </p>
                         </div>
                         <div className="text-right">
-                            <p className="text-2xl font-bold text-orange-600">{formatCurrency(roomType.pricePerNight)}</p>
+                            <p className="text-2xl font-bold text-orange-700">{formatCurrency(roomType.pricePerNight)}</p>
                             <p className="text-sm text-slate-500">per night</p>
                         </div>
                     </div>
@@ -102,19 +102,19 @@ export default function RoomTypeCard({
                         {hotelId ? (
                             <Link
                                 to={`/hotels/${hotelId}/rooms/${roomType.id}`}
-                                className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
+                                className="rounded-lg bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-800"
                             >
                                 View Room Details
                             </Link>
                         ) : (
-                            <span className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white">
+                            <span className="rounded-lg bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white">
                                 View Room Details
                             </span>
                         )}
                         {canManageRooms && (
                             <Link
                                 to={`/room-types/${roomType.id}/rooms`}
-                                className="rounded-lg border border-orange-500 px-4 py-2.5 text-sm font-medium text-orange-600 hover:bg-orange-50"
+                                className="rounded-lg border border-orange-500 px-4 py-2.5 text-sm font-medium text-orange-700 hover:bg-orange-50"
                             >
                                 Manage Rooms
                             </Link>

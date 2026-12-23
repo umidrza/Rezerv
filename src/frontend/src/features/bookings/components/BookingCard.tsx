@@ -63,7 +63,7 @@ export default function BookingCard({
 
             <div className="mt-5 border-t border-slate-100 pt-4">
                 <p className="text-sm text-slate-500">Total price</p>
-                <p className="text-xl font-bold text-orange-600">
+                <p className="text-xl font-bold text-orange-700">
                     {formatCurrency(booking.totalPrice)}
                 </p>
             </div>
@@ -71,7 +71,7 @@ export default function BookingCard({
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
                 <Link
                     to={`/bookings/${booking.id}`}
-                    className="font-medium text-orange-600 hover:text-orange-700"
+                    className="font-medium text-orange-700 hover:text-orange-700"
                 >
                     View details →
                 </Link>

@@ -10,8 +10,34 @@ import BookingStatusBadge from "../features/bookings/components/BookingStatusBad
 import FormField from "./FormField";
 import ModalShell from "./ModalShell";
 import { useState } from "react";
+import axe from "axe-core";
 
 describe("shared components", () => {
+    it("has no detectable accessibility violations in labeled form and modal patterns", async () => {
+        function Example() {
+            return (
+                <div>
+                    <FormField label="Email" htmlFor="axe-email">
+                        <input id="axe-email" type="email" />
+                    </FormField>
+                    <ModalShell
+                        aria-labelledby="axe-modal-title"
+                        onEscapeKeyDown={() => undefined}
+                    >
+                        <section>
+                            <h2 id="axe-modal-title">Accessible dialog</h2>
+                            <button type="button">Close</button>
+                        </section>
+                    </ModalShell>
+                </div>
+            );
+        }
+
+        const { container } = render(<Example />);
+        const results = await axe.run(container);
+
+        expect(results.violations).toEqual([]);
+    });
     it("renders no error alert for an empty message", () => {
         const { container } = render(<ErrorMessage message="" />);
         expect(container).toBeEmptyDOMElement();
@@ -113,7 +139,7 @@ describe("shared components", () => {
         expect(document.querySelector("label")?.getAttribute("for"))
             .toBe("check-in");
         expect(screen.getByRole("button", { name: "Check-in" }))
-            .toHaveAttribute("aria-describedby", "check-in-label");
+            .toHaveAttribute("aria-labelledby", "check-in-label");
     });
 
     it("restores focus to the trigger after a modal closes", async () => {
@@ -177,10 +203,9 @@ describe("shared components", () => {
         render(<ModalExample />);
         const trigger = screen.getByRole("button", { name: "Open dialog" });
         await user.click(trigger);
-        const dialog = screen.getByRole("dialog", { name: "Keyboard dialog" });
+        screen.getByRole("dialog", { name: "Keyboard dialog" });
         const first = screen.getByRole("button", { name: "First action" });
         const last = screen.getByRole("button", { name: "Last action" });
-        expect(dialog).toHaveAttribute("aria-modal", "true");
         expect(first).toHaveFocus();
 
         await user.tab({ shift: true });

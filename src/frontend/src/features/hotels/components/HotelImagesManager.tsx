@@ -72,7 +72,7 @@ export default function HotelImagesManager({
                     </p>
                 </div>
 
-                <label className="cursor-pointer rounded-lg bg-orange-600 px-5 py-3 font-semibold text-white transition hover:bg-orange-700 focus-within:ring-2 focus-within:ring-orange-300 focus-within:ring-offset-2">
+                <label className="cursor-pointer rounded-lg bg-orange-700 px-5 py-3 font-semibold text-white transition hover:bg-orange-800 focus-within:ring-2 focus-within:ring-orange-300 focus-within:ring-offset-2">
                     {saving ? "Processing..." : "Upload Image"}
 
                     <input
@@ -143,7 +143,7 @@ export default function HotelImagesManager({
                                             onClick={() =>
                                                 selectPrimaryImage(image.id)
                                             }
-                                            className="w-full rounded-lg border border-orange-500 px-3 py-2 text-sm font-semibold text-orange-600 hover:bg-orange-50 disabled:opacity-50"
+                                            className="w-full rounded-lg border border-orange-500 px-3 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-50 disabled:opacity-50"
                                         >
                                             Set as Primary
                                         </button>

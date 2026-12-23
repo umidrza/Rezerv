@@ -28,7 +28,7 @@ export default function BookingPriceSummary({
           Total price
         </span>
 
-        <span className="text-xl font-bold text-orange-600">
+        <span className="text-xl font-bold text-orange-700">
           {formatCurrency(totalPrice, currency)}
         </span>
       </div>

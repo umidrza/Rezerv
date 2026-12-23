@@ -160,7 +160,7 @@ export default function DashboardPage() {
                             </p>
                         </div>
 
-                        <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-600">
+                        <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
                             {dashboard.recentBookings.length} bookings
                         </span>
                     </div>
@@ -177,6 +177,9 @@ export default function DashboardPage() {
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
+                                <caption className="sr-only">
+                                    Recent booking activity
+                                </caption>
                                 <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                                     <tr>
                                         <th scope="col" className="px-6 py-4 font-semibold">Hotel</th>

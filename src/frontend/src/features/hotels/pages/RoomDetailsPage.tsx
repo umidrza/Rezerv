@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
+import ModalShell from "../../../components/ModalShell";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { getAssetUrl } from "../../../services/api";
 import { getHotelById, getRoomTypeById } from "../../../services/hotelService";
@@ -176,14 +177,14 @@ export default function RoomDetailsPage() {
 
     if (error || !hotel || !roomType) {
         return (
-            <main className="mx-auto max-w-3xl px-4 py-16">
+            <div className="mx-auto max-w-3xl px-4 py-16">
                 <ErrorMessage message={error || "Room details not found."} />
                 {hotelId && (
-                    <Link to={`/hotels/${hotelId}`} className="mt-4 inline-block text-orange-600 hover:underline">
+                    <Link to={`/hotels/${hotelId}`} className="mt-4 inline-block text-orange-700 hover:underline">
                         Back to hotel
                     </Link>
                 )}
-            </main>
+            </div>
         );
     }
 
@@ -193,11 +194,11 @@ export default function RoomDetailsPage() {
     const estimatedTotal = nights * roomType.pricePerNight;
 
     return (
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-                <Link to="/hotels" className="hover:text-orange-600">Hotels</Link>
+                <Link to="/hotels" className="hover:text-orange-700">Hotels</Link>
                 <span className="mx-2">/</span>
-                <Link to={`/hotels/${hotel.id}`} className="hover:text-orange-600">{hotel.name}</Link>
+                <Link to={`/hotels/${hotel.id}`} className="hover:text-orange-700">{hotel.name}</Link>
                 <span className="mx-2">/</span>
                 <span className="text-slate-800">{roomType.name}</span>
             </nav>
@@ -252,7 +253,7 @@ export default function RoomDetailsPage() {
                             <p className="mt-3 text-slate-500">No additional description is available.</p>
                         )}
                         <div className="mt-5 flex flex-wrap gap-5 text-sm text-slate-700">
-                            <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-orange-600" />Up to {roomType.capacity} guests</span>
+                            <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-orange-700" />Up to {roomType.capacity} guests</span>
                             {selectedRoom && <span>Room {selectedRoom.roomNumber}</span>}
                         </div>
                     </section>
@@ -264,7 +265,7 @@ export default function RoomDetailsPage() {
                                 <img src={getAssetUrl(hotel.primaryImageUrl)} alt="" className="h-20 w-28 rounded-lg object-cover" />
                             )}
                             <div>
-                                <Link to={`/hotels/${hotel.id}`} className="font-semibold text-slate-900 hover:text-orange-600">{hotel.name}</Link>
+                                <Link to={`/hotels/${hotel.id}`} className="font-semibold text-slate-900 hover:text-orange-700">{hotel.name}</Link>
                                 <p className="mt-1 inline-flex items-center gap-1 text-sm text-slate-600"><MapPin className="h-4 w-4" />{hotel.address}, {hotel.city}, {hotel.country}</p>
                             </div>
                         </div>
@@ -272,26 +273,26 @@ export default function RoomDetailsPage() {
                 </div>
 
                 <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-24">
-                    <p className="text-2xl font-bold text-orange-600">{formatCurrency(roomType.pricePerNight)} <span className="text-sm font-normal text-slate-500">/ night</span></p>
+                    <p className="text-2xl font-bold text-orange-700">{formatCurrency(roomType.pricePerNight)} <span className="text-sm font-normal text-slate-500">/ night</span></p>
                     {rooms.length > 1 && (
-                        <label className="mt-5 block text-sm font-medium text-slate-700">
+                        <label htmlFor="room-details-room" className="mt-5 block text-sm font-medium text-slate-700">
                             Room
-                            <select value={selectedRoomId} onChange={event => { setSelectedRoomId(event.target.value); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2">
+                            <select id="room-details-room" value={selectedRoomId} onChange={event => { setSelectedRoomId(event.target.value); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2">
                                 {rooms.map(room => <option key={room.id} value={room.id}>Room {room.roomNumber}</option>)}
                             </select>
                         </label>
                     )}
                     <div className="mt-4 grid grid-cols-2 gap-3">
-                        <label className="text-sm font-medium text-slate-700">Check-in
-                            <input type="date" min={toInputDate(new Date())} value={checkIn} onChange={event => { setCheckIn(event.target.value); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <label htmlFor="room-details-check-in" className="text-sm font-medium text-slate-700">Check-in
+                            <input id="room-details-check-in" type="date" min={toInputDate(new Date())} value={checkIn} onChange={event => { setCheckIn(event.target.value); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" />
                         </label>
-                        <label className="text-sm font-medium text-slate-700">Check-out
-                            <input type="date" min={checkIn || toInputDate(new Date())} value={checkOut} onChange={event => { setCheckOut(event.target.value); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <label htmlFor="room-details-check-out" className="text-sm font-medium text-slate-700">Check-out
+                            <input id="room-details-check-out" type="date" min={checkIn || toInputDate(new Date())} value={checkOut} onChange={event => { setCheckOut(event.target.value); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" />
                         </label>
                     </div>
-                    <label className="mt-4 block text-sm font-medium text-slate-700">
+                    <label htmlFor="room-details-guests" className="mt-4 block text-sm font-medium text-slate-700">
                         Guests
-                        <input type="number" min={1} max={roomType.capacity} value={numberOfGuests} onChange={event => { setNumberOfGuests(Number(event.target.value)); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" />
+                        <input id="room-details-guests" type="number" min={1} max={roomType.capacity} value={numberOfGuests} onChange={event => { setNumberOfGuests(Number(event.target.value)); resetAvailability(); }} className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2" />
                     </label>
                     {nights > 0 && (
                         <div className="mt-5 rounded-lg bg-slate-50 p-4 text-sm">
@@ -303,23 +304,76 @@ export default function RoomDetailsPage() {
                         <p role="status" className={`mt-4 text-sm ${availabilityConfirmed ? "text-green-700" : "text-red-600"}`}>{availabilityMessage}</p>
                     )}
                     {submitError && <ErrorMessage message={submitError} className="mt-4 text-sm text-red-600" />}
-                    <button type="button" onClick={handleAvailability} disabled={availabilityLoading} className="mt-5 w-full rounded-lg border border-orange-600 px-4 py-3 text-sm font-semibold text-orange-600 disabled:opacity-50">
+                    <button type="button" onClick={handleAvailability} disabled={availabilityLoading} className="mt-5 w-full rounded-lg border border-orange-700 px-4 py-3 text-sm font-semibold text-orange-700 disabled:opacity-50">
                         {availabilityLoading ? "Checking…" : "Check availability"}
                     </button>
-                    <button type="button" onClick={handleBooking} disabled={bookingLoading} className="mt-3 w-full rounded-lg bg-orange-600 px-4 py-3 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50">
+                    <button type="button" onClick={handleBooking} disabled={bookingLoading} className="mt-3 w-full rounded-lg bg-orange-700 px-4 py-3 text-sm font-semibold text-white hover:bg-orange-800 disabled:opacity-50">
                         {bookingLoading ? "Submitting…" : "Request booking"}
                     </button>
                 </aside>
             </div>
 
             {lightboxOpen && primaryImage && (
-                <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setLightboxOpen(false)}>
-                    <button type="button" aria-label="Close gallery" className="absolute right-5 top-5 text-white"><X /></button>
-                    <button type="button" aria-label="Previous image" onClick={event => { event.stopPropagation(); setGalleryIndex(index => index === 0 ? orderedImages.length - 1 : index - 1); }} className="absolute left-4 text-white"><ChevronLeft /></button>
-                    <img src={getAssetUrl(primaryImage.imageUrl)} alt={primaryImage.altText || roomType.name} className="max-h-[85vh] max-w-[90vw] object-contain" onClick={event => event.stopPropagation()} />
-                    <button type="button" aria-label="Next image" onClick={event => { event.stopPropagation(); setGalleryIndex(index => index === orderedImages.length - 1 ? 0 : index + 1); }} className="absolute right-4 text-white"><ChevronRight /></button>
-                </div>
+                <ModalShell
+                    aria-labelledby="room-gallery-title"
+                    onEscapeKeyDown={() => setLightboxOpen(false)}
+                >
+                    <div
+                        className="relative flex h-full w-full items-center justify-center"
+                        onClick={() => setLightboxOpen(false)}
+                    >
+                        <h2 id="room-gallery-title" className="sr-only">
+                            {roomType.name} image gallery
+                        </h2>
+                        <button
+                            type="button"
+                            aria-label="Close gallery"
+                            onClick={event => {
+                                event.stopPropagation();
+                                setLightboxOpen(false);
+                            }}
+                            className="absolute right-5 top-5 rounded-full p-2 text-white"
+                        >
+                            <X aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Previous image"
+                            onClick={event => {
+                                event.stopPropagation();
+                                setGalleryIndex(index =>
+                                    index === 0 ? orderedImages.length - 1 : index - 1
+                                );
+                            }}
+                            className="absolute left-4 rounded-full p-2 text-white"
+                        >
+                            <ChevronLeft aria-hidden="true" />
+                        </button>
+                        <img
+                            src={getAssetUrl(primaryImage.imageUrl)}
+                            alt={primaryImage.altText || roomType.name}
+                            className="max-h-[85vh] max-w-[90vw] object-contain"
+                            onClick={event => event.stopPropagation()}
+                        />
+                        <button
+                            type="button"
+                            aria-label="Next image"
+                            onClick={event => {
+                                event.stopPropagation();
+                                setGalleryIndex(index =>
+                                    index === orderedImages.length - 1 ? 0 : index + 1
+                                );
+                            }}
+                            className="absolute right-4 rounded-full p-2 text-white"
+                        >
+                            <ChevronRight aria-hidden="true" />
+                        </button>
+                        <p className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white" role="status" aria-live="polite">
+                            {galleryIndex + 1} / {orderedImages.length}
+                        </p>
+                    </div>
+                </ModalShell>
             )}
-        </main>
+        </div>
     );
 }

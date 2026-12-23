@@ -65,7 +65,7 @@ export default function VerifyEmailPage() {
         <AuthLayout
             title="Verify your email"
             description="Confirm your address before signing in."
-            footer={<Link to="/login" className="font-semibold text-orange-600">Continue to sign in</Link>}
+            footer={<Link to="/login" className="font-semibold text-orange-700">Continue to sign in</Link>}
         >
             {loading && <p className="text-slate-600">Processing verification...</p>}
             {error && <ErrorMessage message={error} />}

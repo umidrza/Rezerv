@@ -40,8 +40,8 @@ export default function HotelCard({
             {hotel.averageRating > 0 && <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800"><Star size={13} className="fill-current" />{hotel.averageRating.toFixed(1)}</span>}
           </div>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-500"><MapPin size={14} className="shrink-0" />{hotel.city}, {hotel.country}</p>
-          <p aria-label={`${hotel.starRating} star hotel`} className="mt-3 flex items-center gap-1 text-amber-500">
-            {Array.from({ length: hotel.starRating }, (_, index) => <Star key={index} size={14} className="fill-current" />)}
+          <p className="mt-3 flex items-center gap-1 text-amber-500" aria-label={`${hotel.starRating} star hotel`}>
+            {Array.from({ length: hotel.starRating }, (_, index) => <Star key={index} size={14} className="fill-current" aria-hidden="true" />)}
           </p>
           <p className="mt-1 text-xs text-slate-500">{hotel.averageRating > 0 ? `${hotel.reviewCount} guest ${hotel.reviewCount === 1 ? "review" : "reviews"}` : "No guest reviews yet"}</p>
           <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">{hotel.description}</p>

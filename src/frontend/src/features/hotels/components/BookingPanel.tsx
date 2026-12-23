@@ -87,9 +87,11 @@ export default function BookingPanel({
 
                 <FormField
                     label="Guests"
+                    htmlFor="booking-guests"
                     labelClassName="mb-2 block text-sm font-medium text-slate-700"
                 >
                     <FormInput
+                        id="booking-guests"
                         type="number"
                         min="1"
                         value={numberOfGuests}
@@ -137,7 +139,7 @@ export default function BookingPanel({
                     type="button"
                     onClick={onRequestBooking}
                     disabled={bookingLoading}
-                    className="w-full rounded-lg bg-orange-600 px-4 py-3 font-semibold text-white transition hover:bg-orange-700 disabled:opacity-50"
+                    className="w-full rounded-lg bg-orange-700 px-4 py-3 font-semibold text-white transition hover:bg-orange-800 disabled:opacity-50"
                 >
                     {bookingLoading ? "Submitting..." : "Request booking"}
                 </button>

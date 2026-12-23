@@ -43,16 +43,17 @@ export default function HotelReviewForm({
       <h2 className="text-xl font-bold text-slate-900">Write a Review</h2>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-        <FormField
-          label="Your Rating"
-          labelClassName="mb-2 block text-sm font-medium text-slate-700"
-        >
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-slate-700">
+            Your Rating
+          </legend>
           <div className="flex gap-2">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setRating(value)}
+                aria-pressed={rating === value}
                 className={`text-3xl ${
                   value <= rating ? "text-yellow-500" : "text-slate-300"
                 }`}
@@ -62,7 +63,7 @@ export default function HotelReviewForm({
               </button>
             ))}
           </div>
-        </FormField>
+        </fieldset>
 
         <FormField
           label="Your Review"
@@ -91,7 +92,7 @@ export default function HotelReviewForm({
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-orange-600 px-5 py-2.5 font-medium text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-orange-700 px-5 py-2.5 font-medium text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? "Submitting..." : "Submit Review"}
         </button>

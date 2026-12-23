@@ -86,8 +86,9 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
       >
         <h2 id="edit-hotel-title" className="text-2xl font-bold text-slate-900">Edit Hotel</h2>
 
-        <FormField label="Hotel Name" labelClassName={labelClass}>
+        <FormField label="Hotel Name" htmlFor="edit-hotel-name" labelClassName={labelClass}>
           <FormInput
+            id="edit-hotel-name"
             name="name"
             value={form.name}
             onChange={handleChange}
@@ -96,8 +97,9 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           />
         </FormField>
 
-        <FormField label="Description" labelClassName={labelClass}>
+        <FormField label="Description" htmlFor="edit-hotel-description" labelClassName={labelClass}>
           <textarea
+            id="edit-hotel-description"
             name="description"
             value={form.description}
             onChange={handleChange}
@@ -106,8 +108,9 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           />
         </FormField>
 
-        <FormField label="Address" labelClassName={labelClass}>
+        <FormField label="Address" htmlFor="edit-hotel-address" labelClassName={labelClass}>
           <FormInput
+            id="edit-hotel-address"
             name="address"
             value={form.address}
             onChange={handleChange}
@@ -121,9 +124,11 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
             <FormField
               key={field}
               label={field === "city" ? "City" : "Country"}
+              htmlFor={`edit-hotel-${field}`}
               labelClassName={labelClass}
             >
               <FormInput
+                id={`edit-hotel-${field}`}
                 name={field}
                 value={form[field]}
                 onChange={handleChange}
@@ -134,8 +139,9 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           ))}
         </div>
 
-        <FormField label="Star Rating" labelClassName={labelClass}>
+        <FormField label="Star Rating" htmlFor="edit-hotel-rating" labelClassName={labelClass}>
           <select
+            id="edit-hotel-rating"
             name="starRating"
             value={form.starRating}
             onChange={handleChange}
@@ -149,8 +155,9 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           </select>
         </FormField>
 
-        <FormField label="Primary Image URL" labelClassName={labelClass}>
+        <FormField label="Primary Image URL" htmlFor="edit-hotel-image-url" labelClassName={labelClass}>
           <FormInput
+            id="edit-hotel-image-url"
             name="primaryImageUrl"
             type="url"
             value={form.primaryImageUrl ?? ""}
@@ -164,7 +171,7 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           <button
             type="submit"
             disabled={saving}
-            className="h-12 flex-1 rounded-lg bg-orange-600 px-4 font-semibold text-white transition hover:bg-orange-700 disabled:opacity-50"
+            className="h-12 flex-1 rounded-lg bg-orange-700 px-4 font-semibold text-white transition hover:bg-orange-800 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>

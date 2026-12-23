@@ -129,7 +129,7 @@ export default function HotelsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f6f3]">
+    <div className="min-h-screen bg-[#f7f6f3]">
       <section className="relative overflow-hidden bg-slate-950 px-4 pb-8 pt-14 text-white sm:px-6 sm:pb-10 sm:pt-16">
         <div className="relative mx-auto max-w-7xl">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">Stay somewhere memorable</p>
@@ -257,7 +257,7 @@ export default function HotelsPage() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }
 

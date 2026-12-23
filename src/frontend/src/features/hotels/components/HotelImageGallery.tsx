@@ -86,7 +86,13 @@ export default function HotelImageGallery({
 
     if (loading) {
         return (
-            <div className="aspect-[4/3] animate-pulse rounded-xl bg-slate-200 sm:aspect-[2/1] lg:aspect-auto lg:h-96" />
+            <div
+                role="status"
+                aria-live="polite"
+                className="aspect-[4/3] animate-pulse rounded-xl bg-slate-200 sm:aspect-[2/1] lg:aspect-auto lg:h-96"
+            >
+                <span className="sr-only">Loading hotel photos</span>
+            </div>
         );
     }
 
@@ -132,7 +138,11 @@ export default function HotelImageGallery({
                             <ChevronRight size={22} aria-hidden="true" />
                         </button>
 
-                        <div className="absolute bottom-4 right-4 rounded-full bg-black/60 px-3 py-1 text-sm text-white">
+                        <div
+                            role="status"
+                            aria-live="polite"
+                            className="absolute bottom-4 right-4 rounded-full bg-black/60 px-3 py-1 text-sm text-white"
+                        >
                             {currentIndex + 1} / {images.length}
                         </div>
                     </>

@@ -47,7 +47,7 @@ export default function MyHotelCard({ hotel, onEdit, onToggleStatus, onManageIma
             <Images size={16} /> Images
           </button>
           <Link to={`/hotels/${hotel.id}/bookings`}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-orange-600 px-3 text-sm font-semibold text-white transition hover:bg-orange-700">
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-orange-700 px-3 text-sm font-semibold text-white transition hover:bg-orange-800">
             <CalendarDays size={16} /> Bookings
           </Link>
           <button type="button" onClick={() => onToggleStatus(hotel)}

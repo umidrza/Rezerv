@@ -52,7 +52,7 @@ export default function LoginPage() {
           Don't have an account?{" "}
           <Link
             to="/register"
-            className="font-semibold text-orange-600 hover:text-orange-700"
+            className="font-semibold text-orange-700 hover:text-orange-700"
           >
             Create account
           </Link>
@@ -97,7 +97,7 @@ export default function LoginPage() {
         <div className="text-right">
           <Link
             to="/forgot-password"
-            className="text-sm font-medium text-orange-600 hover:text-orange-700"
+            className="text-sm font-medium text-orange-700 hover:text-orange-700"
           >
             Forgot password?
           </Link>
@@ -106,7 +106,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="h-12 w-full rounded-lg bg-orange-600 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Signing in..." : "Sign in"}
         </button>

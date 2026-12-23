@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
         <AuthLayout
             title="Choose a new password"
             description="Enter and confirm a secure replacement password."
-            footer={<Link to="/login" className="font-semibold text-orange-600">Sign in</Link>}
+            footer={<Link to="/login" className="font-semibold text-orange-700">Sign in</Link>}
         >
             <form onSubmit={handleSubmit} className="space-y-5">
                 <FormField label="Email address" htmlFor="reset-email">
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
                 <button
                     type="submit"
                     disabled={loading || !tokenParam}
-                    className="h-12 w-full rounded-lg bg-orange-600 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? "Resetting..." : "Reset password"}
                 </button>

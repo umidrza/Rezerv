@@ -85,7 +85,7 @@ export default function BookingConfirmationModal({
                                 <span className="font-semibold text-slate-900">
                                     Total price
                                 </span>
-                                <span className="text-lg font-bold text-orange-600">
+                                <span className="text-lg font-bold text-orange-700">
                                     {formatCurrency(booking.totalPrice, currency)}
                                 </span>
                             </div>
@@ -122,7 +122,7 @@ export default function BookingConfirmationModal({
                         type="button"
                         onClick={onConfirm}
                         disabled={loading || !hasPrice}
-                        className="w-full rounded-lg bg-orange-600 px-4 py-3 font-semibold text-white hover:bg-orange-700 disabled:opacity-50 sm:w-auto sm:py-2"
+                        className="w-full rounded-lg bg-orange-700 px-4 py-3 font-semibold text-white hover:bg-orange-800 disabled:opacity-50 sm:w-auto sm:py-2"
                     >
                         {loading ? "Please wait..." : "Continue to payment"}
                     </button>

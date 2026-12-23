@@ -77,7 +77,7 @@ export default function RoomManagementPage() {
                 <button
                     type="button"
                     onClick={handleAddRoom}
-                    className="rounded-lg bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
+                    className="rounded-lg bg-orange-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-800"
                 >
                     Add Room
                 </button>

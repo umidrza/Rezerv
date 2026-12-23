@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { LogOut, Menu, X } from "lucide-react";
 import ErrorMessage from "./ErrorMessage";
@@ -12,6 +13,16 @@ export default function Navbar() {
   const location = useLocation();
   const [logoutError, setLogoutError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [menuOpen]);
 
   const linkClass = (path: string) => `rounded-lg px-3 py-2 text-sm font-medium transition ${location.pathname === path ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"}`;
   const closeMenu = () => setMenuOpen(false);
@@ -40,7 +51,7 @@ export default function Navbar() {
             className="h-9 w-9 object-contain"
           />
 
-          <span className="text-xl font-bold tracking-tight text-slate-900">Rezerv<span className="text-orange-600">.</span></span>
+          <span className="text-xl font-bold tracking-tight text-slate-900">Rezerv<span className="text-orange-700">.</span></span>
         </Link>
 
         <button type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen(!menuOpen)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden">
@@ -56,6 +67,7 @@ export default function Navbar() {
             <>
               <Link
                 to="/dashboard"
+                aria-current={location.pathname === "/dashboard" ? "page" : undefined}
                 onClick={closeMenu} className={linkClass("/dashboard")}
               >
                 Dashboard
@@ -113,7 +125,7 @@ export default function Navbar() {
 
               <Link
                 to="/register"
-                onClick={closeMenu} className="mt-1 rounded-lg bg-orange-600 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-orange-700 md:ml-1 md:mt-0"
+                onClick={closeMenu} className="mt-1 rounded-lg bg-orange-700 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-orange-800 md:ml-1 md:mt-0"
               >
                 Register
               </Link>

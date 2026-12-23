@@ -64,8 +64,9 @@ export default function HotelSearchForm({
       className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:p-6"
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,2fr)_repeat(2,minmax(150px,1fr))_minmax(120px,.8fr)_auto]">
-      <FormField className="min-w-0" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
+      <FormField className="min-w-0" htmlFor="hotel-search-city" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
         <FormInput
+          id="hotel-search-city"
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder="Where are you going?"
@@ -94,8 +95,9 @@ export default function HotelSearchForm({
         />
       </FormField>
 
-      <FormField className="min-w-0" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
+      <FormField className="min-w-0" htmlFor="hotel-search-guests" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
         <FormInput
+          id="hotel-search-guests"
           type="number"
           min="1"
           value={guests}
@@ -109,7 +111,7 @@ export default function HotelSearchForm({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-4 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-700 px-4 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-wait disabled:opacity-60"
         >
           <Search size={17} /> {loading ? "Searching..." : "Search stays"}
         </button>
@@ -120,6 +122,7 @@ export default function HotelSearchForm({
         <button
           type="button"
           aria-expanded={showAdvanced}
+          aria-controls="hotel-search-advanced-filters"
           onClick={() => setShowAdvanced((visible) => !visible)}
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700"
         >
@@ -129,24 +132,24 @@ export default function HotelSearchForm({
         </button>
 
         {showAdvanced && (
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <FormField label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} />Country</span>}>
-              <FormInput value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Any country" className={inputClassName} />
+          <div id="hotel-search-advanced-filters" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <FormField htmlFor="hotel-search-country" label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} />Country</span>}>
+              <FormInput id="hotel-search-country" value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Any country" className={inputClassName} />
             </FormField>
-            <FormField label={<span className="inline-flex items-center gap-1.5"><Star size={14} />Hotel rating</span>}>
-              <select value={starRating} onChange={(e) => setStarRating(e.target.value)} className={inputClassName}>
+            <FormField htmlFor="hotel-search-rating" label={<span className="inline-flex items-center gap-1.5"><Star size={14} />Hotel rating</span>}>
+              <select id="hotel-search-rating" value={starRating} onChange={(e) => setStarRating(e.target.value)} className={inputClassName}>
                 <option value="">Any rating</option>
                 {[3, 4, 5].map((rating) => <option key={rating} value={rating}>{rating} stars</option>)}
               </select>
             </FormField>
-            <FormField label="Minimum guest rating">
-              <select value={minimumAverageRating} onChange={(e) => setMinimumAverageRating(e.target.value)} className={inputClassName}>
+            <FormField htmlFor="hotel-search-guest-rating" label="Minimum guest rating">
+              <select id="hotel-search-guest-rating" value={minimumAverageRating} onChange={(e) => setMinimumAverageRating(e.target.value)} className={inputClassName}>
                 <option value="">Any guest rating</option>
                 {[3, 4, 4.5].map((rating) => <option key={rating} value={rating}>{rating}+ stars</option>)}
               </select>
             </FormField>
-            <FormField label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} />Sort by</span>}>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={inputClassName}>
+            <FormField htmlFor="hotel-search-sort" label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} />Sort by</span>}>
+              <select id="hotel-search-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={inputClassName}>
                 <option value="Name">Name</option>
                 <option value="StarRating">Hotel stars</option>
                 <option value="AverageRating">Guest rating</option>

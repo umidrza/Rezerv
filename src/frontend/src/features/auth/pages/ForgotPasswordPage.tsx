@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
         <AuthLayout
             title="Reset your password"
             description="Enter your email and we will send reset instructions if an account exists."
-            footer={<Link to="/login" className="font-semibold text-orange-600">Back to sign in</Link>}
+            footer={<Link to="/login" className="font-semibold text-orange-700">Back to sign in</Link>}
         >
             <form onSubmit={handleSubmit} className="space-y-5">
                 <FormField label="Email address" htmlFor="forgot-email">
@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="h-12 w-full rounded-lg bg-orange-600 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? "Sending..." : "Send reset link"}
                 </button>

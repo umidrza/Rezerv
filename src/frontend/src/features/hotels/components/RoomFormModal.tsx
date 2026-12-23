@@ -87,8 +87,9 @@ function RoomForm({
         </h2>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <FormField label="Room Number" labelClassName={labelClass}>
+          <FormField label="Room Number" htmlFor="room-number" labelClassName={labelClass}>
             <FormInput
+              id="room-number"
               type="text"
               value={roomNumber}
               onChange={(e) => setRoomNumber(e.target.value)}
@@ -98,8 +99,9 @@ function RoomForm({
             />
           </FormField>
 
-          <FormField label="Floor" labelClassName={labelClass}>
+          <FormField label="Floor" htmlFor="room-floor" labelClassName={labelClass}>
             <FormInput
+              id="room-floor"
               type="number"
               min="0"
               value={floor}
@@ -126,7 +128,7 @@ function RoomForm({
             <button
               type="submit"
               disabled={saving}
-              className="h-11 w-full rounded-lg bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50 sm:w-auto"
+              className="h-11 w-full rounded-lg bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800 disabled:opacity-50 sm:w-auto"
             >
               {saving
                 ? "Saving..."
