@@ -28,14 +28,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 if (builder.Environment.IsProduction())
 {
-    var allowedHosts = builder.Configuration["AllowedHosts"]?
-        .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-    if (allowedHosts is null || allowedHosts.Length == 0 ||
-        allowedHosts.Any(host => host == "*" || host.Contains('*')))
-    {
-        throw new InvalidOperationException(
-            "AllowedHosts must contain explicit host names in production.");
-    }
+    HostConfiguration.ValidateProductionAllowedHosts(builder.Configuration);
 }
 
 builder.Services.Configure<OriginProtectionOptions>(options =>

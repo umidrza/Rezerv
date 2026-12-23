@@ -135,7 +135,8 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
 internal sealed class RezervApiFactory(
     string connectionString,
     string environment = "Testing",
-    string? developmentSeedPassword = null)
+    string? developmentSeedPassword = null,
+    string allowedHosts = "localhost;integration.test")
     : WebApplicationFactory<Program>
 {
     internal const string JwtSecret =
@@ -148,10 +149,10 @@ internal sealed class RezervApiFactory(
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(environment);
-        builder.UseSetting("AllowedHosts", "localhost;integration.test");
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
+                ["AllowedHosts"] = allowedHosts,
                 ["ConnectionStrings:DefaultConnection"] = connectionString,
                 ["JwtSettings:Secret"] = JwtSecret,
                 ["JwtSettings:Issuer"] = JwtIssuer,
