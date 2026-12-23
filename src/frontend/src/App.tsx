@@ -49,12 +49,15 @@ export default function App() {
             path="/login"
             element={<LazyRoute><LoginPage /></LazyRoute>}
           />
+          <Route
+            path="/register"
+            element={<LazyRoute><RegisterPage /></LazyRoute>}
+          />
           <Route element={<MainLayout />}>
             <Route element={<ErrorBoundary><Outlet /></ErrorBoundary>}>
               {/* Public routes */}
               <Route path="/" element={<LazyRoute><HotelsPage /></LazyRoute>} />
               <Route path="/hotels" element={<LazyRoute><ExploreHotelsPage /></LazyRoute>} />
-              <Route path="/register" element={<LazyRoute><RegisterPage /></LazyRoute>} />
               <Route path="/forgot-password" element={<LazyRoute><ForgotPasswordPage /></LazyRoute>} />
               <Route path="/reset-password" element={<LazyRoute><ResetPasswordPage /></LazyRoute>} />
               <Route path="/verify-email" element={<LazyRoute><VerifyEmailPage /></LazyRoute>} />
