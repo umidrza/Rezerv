@@ -3,7 +3,10 @@ import DatePicker from "../../../components/DatePicker";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import { parseISO } from "date-fns";
-import { ChevronDown, Globe2, MapPin, Search, SlidersHorizontal, Star, Users } from "lucide-react";
+import {
+  MapPin,
+  Search,
+} from "lucide-react";
 
 interface HotelSearchFormProps {
   city: string;
@@ -29,24 +32,18 @@ interface HotelSearchFormProps {
 export default function HotelSearchForm({
   city,
   setCity,
-  country,
-  setCountry,
   checkIn,
   setCheckIn,
   checkOut,
   setCheckOut,
   guests,
   setGuests,
-  starRating,
   setStarRating,
-  minimumAverageRating,
   setMinimumAverageRating,
-  sortBy,
-  setSortBy,
   loading,
   onSearch,
 }: HotelSearchFormProps) {
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [stayType, setStayType] = useState("All Stays");
 
   function handleCheckInChange(value: string) {
     setCheckIn(value);
@@ -61,102 +58,163 @@ export default function HotelSearchForm({
   return (
     <form
       onSubmit={onSearch}
-      className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10 sm:p-6"
+      className="w-full min-w-0 rounded-[16px] border border-[#e4e4e7] bg-white p-4 sm:p-[24px]"
     >
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,2fr)_repeat(2,minmax(150px,1fr))_minmax(120px,.8fr)_auto]">
-      <FormField className="min-w-0" htmlFor="hotel-search-city" label={<span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-500" />Destination city</span>}>
-        <FormInput
-          id="hotel-search-city"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          placeholder="Where are you going?"
-          className={inputClassName}
-        />
-      </FormField>
-
-      <FormField className="min-w-0" label="Check-in" htmlFor="hotel-search-check-in">
-        <DatePicker
-          id="hotel-search-check-in"
-          ariaLabelledBy="hotel-search-check-in-label"
-          value={checkIn}
-          onChange={handleCheckInChange}
-          placeholder="Select date"
-        />
-      </FormField>
-
-      <FormField className="min-w-0" label="Check-out" htmlFor="hotel-search-check-out">
-        <DatePicker
-          id="hotel-search-check-out"
-          ariaLabelledBy="hotel-search-check-out-label"
-          value={checkOut}
-          onChange={setCheckOut}
-          placeholder="Select date"
-          minDate={checkIn ? parseISO(checkIn) : undefined}
-        />
-      </FormField>
-
-      <FormField className="min-w-0" htmlFor="hotel-search-guests" label={<span className="inline-flex items-center gap-1.5"><Users size={14} className="text-slate-500" />Guests</span>}>
-        <FormInput
-          id="hotel-search-guests"
-          type="number"
-          min="1"
-          value={guests}
-          onChange={(e) => setGuests(e.target.value)}
-          placeholder="Number of guests"
-          className={inputClassName}
-        />
-      </FormField>
-
-      <div className="flex items-end">
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-700 px-4 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-wait disabled:opacity-60"
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f4f4f5] pb-2">
+        <div
+          className="flex flex-wrap gap-1"
+          role="tablist"
+          aria-label="Stay category"
         >
-          <Search size={17} /> {loading ? "Searching..." : "Search stays"}
-        </button>
-      </div>
+          {[
+            "All Stays",
+            "Luxury Resorts",
+            "Boutique Hotels",
+            "Beachfront",
+            "City Breaks",
+          ].map((type) => (
+            <button
+              key={type}
+              type="button"
+              role="tab"
+              aria-selected={stayType === type}
+              onClick={() => {
+                setStayType(type);
+                if (type === "All Stays") {
+                  setStarRating("");
+                  setMinimumAverageRating("");
+                } else if (type === "Luxury Resorts") {
+                  setStarRating("5");
+                } else if (type === "Boutique Hotels") {
+                  setMinimumAverageRating("4");
+                } else if (type === "Beachfront") {
+                  setStarRating("4");
+                } else {
+                  setMinimumAverageRating("4");
+                }
+              }}
+              className={`rounded-full px-3 py-1 text-[13px] font-medium ${stayType === type ? "bg-[#fff7ed] text-[#783200]" : "border border-[#e4e4e7] text-[#52525b]"}`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+        <span className="text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">
+          No hidden booking fees
+        </span>
       </div>
 
-      <div className="mt-4 border-t border-slate-100 pt-4">
-        <button
-          type="button"
-          aria-expanded={showAdvanced}
-          aria-controls="hotel-search-advanced-filters"
-          onClick={() => setShowAdvanced((visible) => !visible)}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700"
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-12">
+        <FormField
+          className="relative min-w-0 xl:col-span-4"
+          htmlFor="hotel-search-city"
+          label={
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+              Destination or Hotel
+            </span>
+          }
         >
-          <SlidersHorizontal size={16} />
-          Advanced filters
-          <ChevronDown size={16} className={`transition ${showAdvanced ? "rotate-180" : ""}`} />
-        </button>
+          <FormInput
+            id="hotel-search-city"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            placeholder="Amalfi Coast, Italy"
+            className={`${inputClassName} border-[#e4e4e7] bg-[#fafafa] pl-10`}
+          />
+          <MapPin
+            size={18}
+            className="pointer-events-none absolute bottom-[15px] left-3 text-[#71717a]"
+            aria-hidden="true"
+          />
+        </FormField>
 
-        {showAdvanced && (
-          <div id="hotel-search-advanced-filters" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <FormField htmlFor="hotel-search-country" label={<span className="inline-flex items-center gap-1.5"><Globe2 size={14} />Country</span>}>
-              <FormInput id="hotel-search-country" value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Any country" className={inputClassName} />
-            </FormField>
-            <FormField htmlFor="hotel-search-rating" label={<span className="inline-flex items-center gap-1.5"><Star size={14} />Hotel rating</span>}>
-              <select id="hotel-search-rating" value={starRating} onChange={(e) => setStarRating(e.target.value)} className={inputClassName}>
-                <option value="">Any rating</option>
-                {[3, 4, 5].map((rating) => <option key={rating} value={rating}>{rating} stars</option>)}
-              </select>
-            </FormField>
-            <FormField htmlFor="hotel-search-guest-rating" label="Minimum guest rating">
-              <select id="hotel-search-guest-rating" value={minimumAverageRating} onChange={(e) => setMinimumAverageRating(e.target.value)} className={inputClassName}>
-                <option value="">Any guest rating</option>
-                {[3, 4, 4.5].map((rating) => <option key={rating} value={rating}>{rating}+ stars</option>)}
-              </select>
-            </FormField>
-            <FormField htmlFor="hotel-search-sort" label={<span className="inline-flex items-center gap-1.5"><SlidersHorizontal size={14} />Sort by</span>}>
-              <select id="hotel-search-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={inputClassName}>
-                <option value="Name">Name</option>
-                <option value="StarRating">Hotel stars</option>
-                <option value="AverageRating">Guest rating</option>
-              </select>
-            </FormField>
-          </div>
-        )}
+        <FormField
+          className="min-w-0 xl:col-span-2"
+          label={
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+              Check-in
+            </span>
+          }
+          htmlFor="hotel-search-check-in"
+        >
+          <DatePicker
+            id="hotel-search-check-in"
+            ariaLabelledBy="hotel-search-check-in-label"
+            value={checkIn}
+            onChange={handleCheckInChange}
+            placeholder="Select date"
+          />
+        </FormField>
+
+        <FormField
+          className="min-w-0 xl:col-span-2"
+          label={
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+              Check-out
+            </span>
+          }
+          htmlFor="hotel-search-check-out"
+        >
+          <DatePicker
+            id="hotel-search-check-out"
+            ariaLabelledBy="hotel-search-check-out-label"
+            value={checkOut}
+            onChange={setCheckOut}
+            placeholder="Select date"
+            minDate={checkIn ? parseISO(checkIn) : undefined}
+          />
+        </FormField>
+
+        <FormField
+          className="min-w-0 xl:col-span-2"
+          htmlFor="hotel-search-guests"
+          label={
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+              Guests &amp; Rooms
+            </span>
+          }
+        >
+          <FormInput
+            id="hotel-search-guests"
+            type="number"
+            min="1"
+            value={guests}
+            onChange={(e) => setGuests(e.target.value)}
+            placeholder="2 Guests · 1 Room"
+            className={`${inputClassName} border-[#e4e4e7] bg-[#fafafa]`}
+          />
+        </FormField>
+
+        <div className="flex items-end xl:col-span-2">
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#c84b09] px-4 text-[14px] font-semibold text-white transition hover:bg-[#9f3b07] disabled:cursor-wait disabled:opacity-60"
+          >
+            <Search size={17} /> {loading ? "Searching..." : "Search Hotels"}
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-1">
+        <span className="mr-1 text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">
+          Trending:
+        </span>
+        {[
+          "Amalfi Coast",
+          "Kyoto, Japan",
+          "Paris, France",
+          "Zermatt, Switzerland",
+        ].map((destination) => (
+          <button
+            key={destination}
+            type="button"
+            onClick={() => setCity(destination)}
+            className="rounded-full border border-[#e4e4e7] bg-[#fafafa] px-2 py-1 text-[12px] font-semibold tracking-[0.2px] text-[#52525b]"
+          >
+            {destination}
+          </button>
+        ))}
       </div>
     </form>
   );

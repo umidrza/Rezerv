@@ -106,15 +106,15 @@ describe("HotelsPage", () => {
         renderWithProviders(<HotelsPage />);
 
         await screen.findByText("No stays match those filters");
-        await user.type(screen.getByPlaceholderText("Where are you going?"), "Paris");
+        await user.type(screen.getByPlaceholderText("Amalfi Coast, Italy"), "Paris");
         await user.click(screen.getByRole("button", { name: "Advanced filters" }));
         await user.type(screen.getByPlaceholderText("Any country"), "France");
-        await user.type(screen.getByPlaceholderText("Number of guests"), "3");
+        await user.type(screen.getByPlaceholderText("2 Guests · 1 Room"), "3");
         const [starRating, minimumRating, sortBy] = screen.getAllByRole("combobox");
         await user.selectOptions(starRating, "4");
         await user.selectOptions(minimumRating, "4.5");
         await user.selectOptions(sortBy, "AverageRating");
-        await user.click(screen.getByRole("button", { name: "Search stays" }));
+        await user.click(screen.getByRole("button", { name: "Search Hotels" }));
 
         expect(await screen.findByRole("heading", { name: "Paris Hotel" }))
             .toBeInTheDocument();
@@ -184,12 +184,12 @@ describe("HotelsPage", () => {
 
         expect(await screen.findByRole("heading", { name: "Shared Paris Hotel" }))
             .toBeInTheDocument();
-        expect(screen.getByPlaceholderText("Where are you going?"))
+        expect(screen.getByPlaceholderText("Amalfi Coast, Italy"))
             .toHaveValue("Paris");
 
-        await user.clear(screen.getByPlaceholderText("Where are you going?"));
-        await user.type(screen.getByPlaceholderText("Where are you going?"), "Rome");
-        await user.click(screen.getByRole("button", { name: "Search stays" }));
+        await user.clear(screen.getByPlaceholderText("Amalfi Coast, Italy"));
+        await user.type(screen.getByPlaceholderText("Amalfi Coast, Italy"), "Rome");
+        await user.click(screen.getByRole("button", { name: "Search Hotels" }));
 
         expect(await screen.findByRole("heading", { name: "Updated Hotel" }))
             .toBeInTheDocument();

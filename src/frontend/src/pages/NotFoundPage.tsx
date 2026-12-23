@@ -3,7 +3,7 @@ import { Link } from "react-router";
 export default function NotFoundPage() {
     return (
         <div className="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center">
-            <h1 className="text-8xl font-bold text-orange-500">
+            <h1 className="text-8xl font-bold text-[#c84b09]">
                 404
             </h1>
 
@@ -18,7 +18,7 @@ export default function NotFoundPage() {
 
             <Link
                 to="/"
-                className="mt-8 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition hover:bg-orange-800"
+                className="mt-8 rounded-[10px] bg-[#c84b09] px-6 py-3 font-semibold text-white transition hover:bg-[#9f3b07]"
             >
                 Back to home
             </Link>

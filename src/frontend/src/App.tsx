@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import ProtectedRoute from "./features/auth/ProtectedRoute";
 
 const HotelsPage = lazy(() => import("./features/hotels/pages/HotelsPage"));
+const ExploreHotelsPage = lazy(() => import("./features/hotels/pages/ExploreHotelsPage"));
 const HotelDetailsPage = lazy(() => import("./features/hotels/pages/HotelDetailsPage"));
 const RoomDetailsPage = lazy(() => import("./features/hotels/pages/RoomDetailsPage"));
 const MyHotelsPage = lazy(() => import("./features/hotels/pages/MyHotelsPage"));
@@ -44,12 +45,15 @@ export default function App() {
     <BrowserRouter>
       <ErrorBoundary>
         <Routes>
+          <Route
+            path="/login"
+            element={<LazyRoute><LoginPage /></LazyRoute>}
+          />
           <Route element={<MainLayout />}>
             <Route element={<ErrorBoundary><Outlet /></ErrorBoundary>}>
               {/* Public routes */}
               <Route path="/" element={<LazyRoute><HotelsPage /></LazyRoute>} />
-              <Route path="/hotels" element={<LazyRoute><HotelsPage /></LazyRoute>} />
-              <Route path="/login" element={<LazyRoute><LoginPage /></LazyRoute>} />
+              <Route path="/hotels" element={<LazyRoute><ExploreHotelsPage /></LazyRoute>} />
               <Route path="/register" element={<LazyRoute><RegisterPage /></LazyRoute>} />
               <Route path="/forgot-password" element={<LazyRoute><ForgotPasswordPage /></LazyRoute>} />
               <Route path="/reset-password" element={<LazyRoute><ResetPasswordPage /></LazyRoute>} />

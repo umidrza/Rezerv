@@ -23,8 +23,8 @@ export default function ConfirmDialog({
 
   return (
     <ModalShell aria-labelledby="confirm-dialog-title" onEscapeKeyDown={onCancel}>
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <h2 id="confirm-dialog-title" className="text-xl font-semibold text-slate-950">
+      <div className="w-full max-w-md rounded-[16px] border border-[#e4e4e7] bg-white p-6 shadow-xl">
+        <h2 id="confirm-dialog-title" className="text-xl font-bold text-[#18181b]">
           {title}
         </h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>

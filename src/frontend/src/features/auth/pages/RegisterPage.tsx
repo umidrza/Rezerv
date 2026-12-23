@@ -54,7 +54,7 @@ export default function RegisterPage() {
                     Already have an account?{" "}
                     <Link
                         to="/login"
-                        className="font-semibold text-orange-700 hover:text-orange-700"
+                        className="font-semibold text-[#783200] hover:text-[#783200]"
                     >
                         Sign in
                     </Link>
@@ -135,7 +135,7 @@ export default function RegisterPage() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="h-12 w-full rounded-[10px] bg-[#c84b09] font-semibold text-white transition hover:bg-[#9f3b07] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? "Creating account..." : "Create account"}
                 </button>

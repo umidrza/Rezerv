@@ -109,7 +109,7 @@ export default function DashboardPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-[#f7f6f3]">
+        <div className="min-h-screen bg-[#fafafa]">
             <div className="page-container space-y-8">
 
                 {/* Header */}

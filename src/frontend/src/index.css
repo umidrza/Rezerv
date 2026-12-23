@@ -56,7 +56,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.66 0.19 43);
+  --primary: oklch(0.58 0.16 43);
   --primary-foreground: oklch(0.99 0.005 70);
   --secondary: oklch(0.96 0.01 75);
   --secondary-foreground: oklch(0.28 0.025 255);
@@ -152,7 +152,7 @@
 }
 
 @layer components {
-  .page-container { @apply mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8; }
-  .surface-card { @apply rounded-xl border border-slate-200/80 bg-white shadow-sm; }
-  .field-control { @apply box-border h-12 w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100; }
+  .page-container { @apply mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8; }
+  .surface-card { @apply rounded-[16px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]; }
+  .field-control { @apply box-border h-12 w-full min-w-0 max-w-full rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-[#18181b] outline-none transition placeholder:text-[#71717a] focus:border-[#c84b09] focus:ring-2 focus:ring-[#fff7ed]; }
 }

@@ -26,7 +26,7 @@ export default function BookingCard({
     disabled,
 }: BookingCardProps) {
     return (
-        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <div className="rounded-[16px] border border-[#e4e4e7] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p className="text-sm text-slate-500">Hotel</p>

@@ -39,11 +39,11 @@ export default function MyFavoritesPage() {
   if (loading) return <LoadingState />;
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-12">
+    <div className="min-h-screen bg-[#fafafa] px-6 py-12">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">My Favorites</h1>
+            <h1 className="text-[32px] font-bold tracking-[-0.4px] text-[#18181b]">My Favorites</h1>
             <p className="mt-2 text-slate-500">
               Hotels you've saved for later.
             </p>
@@ -51,7 +51,7 @@ export default function MyFavoritesPage() {
 
           <Link
             to="/hotels"
-            className="rounded-lg bg-orange-500 px-4 py-2 font-semibold text-white hover:bg-orange-800"
+            className="rounded-[10px] bg-[#c84b09] px-4 py-2 font-semibold text-white hover:bg-[#9f3b07]"
           >
             Explore hotels
           </Link>
