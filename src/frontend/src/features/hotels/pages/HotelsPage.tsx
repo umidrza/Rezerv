@@ -485,64 +485,6 @@ export default function HotelsPage() {
           ))}
         </div>
       </section>
-
-      <section className="mx-auto max-w-[1280px] px-6 pb-10">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-[16px] border border-[#e4e4e7] bg-white p-6">
-            <h2 className="text-[18px] font-bold text-[#18181b]">
-              Trusted by Travelers Worldwide
-            </h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {[
-                "Finding our Amalfi suite took under five minutes. The room details and cancellation terms were clear throughout.",
-                "Checkout was effortless, and support helped us adjust our dates without extra fees.",
-              ].map((quote, index) => (
-                <div key={quote} className="border-l border-[#e4e4e7] pl-4">
-                  <div className="flex gap-0.5 text-amber-400">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} size={12} className="fill-current" />
-                    ))}
-                  </div>
-                  <p className="mt-2 text-[12px] leading-5 text-[#52525b]">
-                    {quote}
-                  </p>
-                  <p className="mt-3 text-[11px] font-semibold text-[#18181b]">
-                    {index === 0 ? "Elena Rossi" : "Marc Dubois"}
-                    <span className="block font-normal text-[#71717a]">
-                      {index === 0
-                        ? "Stayed in Amalfi Coast"
-                        : "Stayed in Lisbon"}
-                    </span>
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="rounded-[16px] border border-[#e4e4e7] bg-white p-6">
-            <h2 className="text-[18px] font-bold text-[#18181b]">
-              Get Member-Only Hotel Deals
-            </h2>
-            <p className="mt-2 text-[12px] text-[#52525b]">
-              Receive curated selections of offers and early access to new
-              properties.
-            </p>
-            <div className="mt-4 flex gap-2">
-              <input
-                aria-label="Email address"
-                type="email"
-                placeholder="you@example.com"
-                className="h-10 min-w-0 flex-1 rounded-[10px] border border-[#e4e4e7] px-3 text-[13px]"
-              />
-              <button
-                type="button"
-                className="h-10 rounded-[10px] bg-[#c84b09] px-4 text-[12px] font-semibold text-white"
-              >
-                Subscribe
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
