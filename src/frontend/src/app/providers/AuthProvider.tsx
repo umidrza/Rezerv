@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 import { ApiError } from "../../services/api";
 import { getCurrentUser, logoutUser } from "../../services/authService";
 import type { AuthUser } from "../../types/auth";
-import { AuthContext } from "../../features/auth";
-import { getUserRoles } from "../../features/auth/utils/tokenUtils";
+import { AuthContext, getUserRoles } from "../../features/auth";
 
 interface AuthProviderProps {
   children: ReactNode;

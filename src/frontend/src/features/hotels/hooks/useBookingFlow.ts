@@ -5,7 +5,7 @@ import {
   createBooking,
 } from "../../../services/bookingService";
 import type { Booking, BookingDraft } from "../../../types/booking";
-import { validateBookingRequest } from "../../bookings/utils/bookingUtils";
+import { validateBookingRequest } from "../../bookings";
 
 interface UseBookingFlowProps {
   hotelId: string | undefined;

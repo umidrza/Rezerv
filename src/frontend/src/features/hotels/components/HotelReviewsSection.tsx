@@ -1,7 +1,7 @@
 import HotelReviewForm from "./HotelReviewForm";
 import type { Hotel } from "../../../types/hotel";
 import type { HotelReview, CreateHotelReviewRequest } from "../../../types/hotelReview";
-import { formatBookingDate } from "../../bookings/utils/bookingUtils";
+import { formatBookingDate } from "../../bookings";
 
 interface HotelReviewsState {
   reviews: HotelReview[];

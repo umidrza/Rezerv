@@ -7,7 +7,7 @@ import API_BASE_URL from "../../../services/api";
 import { createTestBooking, createTestUser } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { renderWithProviders } from "../../../test/test-utils";
-import ProtectedRoute from "../../auth/ProtectedRoute";
+import { ProtectedRoute } from "../../auth";
 import BookingDetailsPage from "./BookingDetailsPage";
 import HotelBookingsPage from "./HotelBookingsPage";
 import MyBookingsPage from "./MyBookingsPage";

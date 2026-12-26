@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import BookingConfirmationModal from "../components/BookingConfirmationModal";
-import { useAuth } from "../../auth/hooks/useAuth";
+import { useAuth } from "../../auth";
 import { useHotelDetails } from "../hooks/useHotelDetails";
 import { useHotelReviews } from "../hooks/useHotelReviews";
 import { useHotelBooking } from "../hooks/useHotelBooking";

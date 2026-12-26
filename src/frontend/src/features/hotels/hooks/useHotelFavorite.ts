@@ -6,7 +6,7 @@ import {
   isFavorite as checkIsFavorite,
   removeFavorite,
 } from "../../../services/hotelFavoriteService";
-import { useAuth } from "../../auth/hooks/useAuth";
+import { useAuth } from "../../auth";
 
 export function useHotelFavorite(hotelId: string | undefined) {
   const { isCustomer } = useAuth();

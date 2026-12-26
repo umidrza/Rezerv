@@ -2,10 +2,7 @@ import ModalShell from "../../../components/ModalShell";
 import ErrorMessage from "../../../components/ErrorMessage";
 import type { Booking } from "../../../types/booking";
 import { formatCurrency } from "../../../utils/formatCurrency";
-import {
-    calculateNights,
-    formatBookingDate,
-} from "../../bookings/utils/bookingUtils";
+import { calculateNights, formatBookingDate } from "../../bookings";
 
 interface BookingConfirmationModalProps {
     isOpen: boolean;

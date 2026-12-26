@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
-import { useAuth } from "../../auth/hooks/useAuth";
+import { useAuth } from "../../auth";
 import { getAssetUrl } from "../../../services/api";
 import RoomDetailsGallery from "../components/RoomDetailsGallery";
 import RoomDetailsSections from "../components/RoomDetailsSections";
