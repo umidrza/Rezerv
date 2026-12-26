@@ -1,7 +1,7 @@
 
 import { Link } from "react-router";
 
-import type { Booking } from "../../../types/booking";
+import type { Booking } from "../types/booking";
 import { bookingDetailsPath } from "../../../constants/routes";
 
 import BookingStatusBadge from "./BookingStatusBadge";

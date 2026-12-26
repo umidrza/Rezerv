@@ -5,7 +5,7 @@ import {
     approveBooking,
     rejectBooking,
     cancelBooking,
-} from "../../../services/bookingService";
+} from "../api/bookingService";
 
 export type BookingAction = "approve" | "reject" | "cancel";
 

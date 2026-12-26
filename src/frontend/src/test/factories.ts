@@ -1,5 +1,5 @@
 import type { AuthUser } from "../types/auth";
-import type { Booking } from "../types/booking";
+import type { Booking } from "../features/bookings";
 import type { Dashboard } from "../types/dashboard";
 import type { Hotel, HotelImage } from "../types/hotel";
 import type { HotelReview } from "../types/hotelReview";

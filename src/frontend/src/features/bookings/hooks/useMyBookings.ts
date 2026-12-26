@@ -1,4 +1,4 @@
-import { getMyBookings } from "../../../services/bookingService";
+import { getMyBookings } from "../api/bookingService";
 import { useBookings } from "./useBookings";
 
 export function useMyBookings() {

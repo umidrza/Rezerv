@@ -1,4 +1,4 @@
-import type { Booking } from "../../../types/booking";
+import type { Booking } from "../types/booking";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 
 interface UseBookingsProps {

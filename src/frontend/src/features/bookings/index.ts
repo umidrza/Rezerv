@@ -1,6 +1,25 @@
 export { default as BookingStatusBadge } from "./components/BookingStatusBadge";
 export { default as BookingPageHeader } from "./components/BookingPageHeader";
 export {
+  approveBooking,
+  cancelBooking,
+  checkRoomAvailability,
+  createBooking,
+  createPaymentCheckout,
+  getBookingById,
+  getHotelBookings,
+  getMyBookings,
+  rejectBooking,
+} from "./api/bookingService";
+export type { PaymentCheckout } from "./api/bookingService";
+export type {
+  Booking,
+  BookingDraft,
+  BookingStatus,
+  BookingStatusName,
+  CreateBookingRequest,
+} from "./types/booking";
+export {
   calculateNights,
   formatBookingDate,
   getStatusLabel,

@@ -4,7 +4,7 @@ import {
     getJson,
     postJson,
     putJson,
-} from "./api";
+} from "../../../services/api";
 
 import type {
     Booking,
@@ -14,7 +14,7 @@ import type {
 import type {
     CheckRoomAvailabilityRequest,
     CheckRoomAvailabilityResponse,
-} from "../types/room";
+} from "../../../types/room";
 
 export function checkRoomAvailability(
     request: CheckRoomAvailabilityRequest

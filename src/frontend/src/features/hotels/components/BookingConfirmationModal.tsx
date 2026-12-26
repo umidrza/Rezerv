@@ -1,6 +1,6 @@
 import ModalShell from "../../../components/ModalShell";
 import ErrorMessage from "../../../components/ErrorMessage";
-import type { Booking } from "../../../types/booking";
+import type { Booking } from "../../bookings";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import { calculateNights, formatBookingDate } from "../../bookings";
 

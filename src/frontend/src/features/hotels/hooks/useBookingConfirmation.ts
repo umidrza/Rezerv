@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   cancelBooking,
   createPaymentCheckout,
-} from "../../../services/bookingService";
-import type { Booking, BookingDraft } from "../../../types/booking";
+} from "../../bookings";
+import type { Booking, BookingDraft } from "../../bookings";
 
 interface UseBookingConfirmationProps {
   hotelId: string | undefined;

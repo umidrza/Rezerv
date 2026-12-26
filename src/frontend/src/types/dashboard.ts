@@ -1,4 +1,4 @@
-import type { Booking } from "./booking";
+import type { Booking } from "../features/bookings";
 
 export interface Dashboard {
     totalBookings: number;

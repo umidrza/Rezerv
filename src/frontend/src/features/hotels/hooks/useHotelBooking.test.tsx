@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import API_BASE_URL from "../../../services/api";
 import { createTestBooking, createTestHotel } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
-import type { BookingDraft } from "../../../types/booking";
+import type { BookingDraft } from "../../bookings";
 import { getDateError, useHotelBooking } from "./useHotelBooking";
 
 const hotel = createTestHotel({ id: "hotel-1" });

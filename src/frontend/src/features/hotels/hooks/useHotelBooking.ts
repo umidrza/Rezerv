@@ -1,5 +1,5 @@
 import type { Hotel } from "../../../types/hotel";
-import type { BookingDraft } from "../../../types/booking";
+import type { BookingDraft } from "../../bookings";
 import { getDateError } from "../../bookings";
 import { useBookingFlow } from "./useBookingFlow";
 import { useBookingConfirmation } from "./useBookingConfirmation";

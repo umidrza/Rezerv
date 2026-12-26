@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { getHotelBookings } from "../../../services/bookingService";
+import { getHotelBookings } from "../api/bookingService";
 import { useBookings } from "./useBookings";
 
 export function useHotelBookings(hotelId: string | undefined) {
