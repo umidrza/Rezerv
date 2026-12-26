@@ -10,6 +10,18 @@ import {
 } from "./bookingUtils";
 
 describe("booking utilities", () => {
+    it("rejects missing, equal, or reversed stay dates", () => {
+        const invalidDateMessage = "Please select valid check-in and check-out dates.";
+
+        expect(getDateError("", "2035-05-12")).toBe(invalidDateMessage);
+        expect(getDateError("2035-05-10", "")).toBe(invalidDateMessage);
+        expect(getDateError("2035-05-10", "2035-05-10"))
+            .toBe(invalidDateMessage);
+        expect(getDateError("2035-05-12", "2035-05-10"))
+            .toBe(invalidDateMessage);
+        expect(getDateError("2035-05-10", "2035-05-12")).toBeNull();
+    });
+
     it("calculates positive stay duration and clamps reversed dates to zero", () => {
         expect(calculateNights("2030-10-10", "2030-10-13")).toBe(3);
         expect(calculateNights("2030-10-13", "2030-10-10")).toBe(0);
@@ -52,8 +64,12 @@ describe("booking utilities", () => {
             numberOfGuests: 2,
         })).toBe("Please select a room.");
 
-        expect(getDateError("2035-05-12", "2035-05-10"))
-            .toBe("Please select valid check-in and check-out dates.");
+        expect(validateBookingRequest({
+            roomId: "room-1",
+            checkIn: "2035-05-12",
+            checkOut: "2035-05-10",
+            numberOfGuests: 2,
+        })).toBe("Please select valid check-in and check-out dates.");
 
         expect(validateBookingRequest({
             roomId: "room-1",

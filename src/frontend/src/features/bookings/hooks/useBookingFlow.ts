@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   checkRoomAvailability,
   createBooking,
-  validateBookingRequest,
-} from "../../bookings";
-import type { Booking, BookingDraft } from "../../bookings";
+} from "../api/bookingService";
+import type { Booking, BookingDraft } from "../types/booking";
+import { validateBookingRequest } from "../utils/bookingUtils";
 
 interface UseBookingFlowProps {
   hotelId: string | undefined;

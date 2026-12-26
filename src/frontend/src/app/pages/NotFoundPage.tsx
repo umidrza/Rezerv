@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 
+import { routes } from "../../shared/routing/routes";
+
 export default function NotFoundPage() {
     return (
         <div className="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center">
@@ -17,7 +19,7 @@ export default function NotFoundPage() {
             </p>
 
             <Link
-                to="/"
+                to={routes.home}
                 className="mt-8 rounded-[10px] bg-[#c84b09] px-6 py-3 font-semibold text-white transition hover:bg-[#9f3b07]"
             >
                 Back to home

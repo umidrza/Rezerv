@@ -10,7 +10,7 @@ import RoomDetailsGallery from "../components/RoomDetailsGallery";
 import RoomDetailsSections from "../components/RoomDetailsSections";
 import Breadcrumbs from "../../../shared/components/layout/Breadcrumbs";
 import { routes, hotelDetailsPath, bookingDetailsPath } from "../../../shared/routing/routes";
-import { useBookingFlow } from "../hooks/useBookingFlow";
+import { useBookingFlow } from "../../bookings";
 import RoomBookingPanel from "../components/RoomBookingPanel";
 import { useRoomDetails } from "../hooks/useRoomDetails";
 
@@ -90,7 +90,7 @@ export default function RoomDetailsPage() {
             <div className="mx-auto max-w-3xl px-4 py-16">
                 <ErrorMessage message={error || "Room details not found."} />
                 {hotelId && (
-                    <Link to={`/hotels/${hotelId}`} className="mt-4 inline-block text-[#783200] hover:underline">
+                    <Link to={hotelDetailsPath(hotelId)} className="mt-4 inline-block text-[#783200] hover:underline">
                         Back to hotel
                     </Link>
                 )}

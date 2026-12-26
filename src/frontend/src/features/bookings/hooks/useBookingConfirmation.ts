@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   cancelBooking,
   createPaymentCheckout,
-} from "../../bookings";
-import type { Booking, BookingDraft } from "../../bookings";
+} from "../api/bookingService";
+import type { Booking, BookingDraft } from "../types/booking";
+import { hotelDetailsPath, routes } from "../../../shared/routing/routes";
 
 interface UseBookingConfirmationProps {
   hotelId: string | undefined;
@@ -63,10 +64,19 @@ export function useBookingConfirmation({
       setError("");
 
       const origin = window.location.origin;
+      const bookingId = confirmationBooking.id;
+      const successQuery = new URLSearchParams({
+        payment: "success",
+        bookingId,
+      });
+      const cancelQuery = new URLSearchParams({
+        payment: "cancelled",
+        bookingId,
+      });
       const checkout = await createPaymentCheckout(
-        confirmationBooking.id,
-        `${origin}/my-bookings?payment=success&bookingId=${confirmationBooking.id}`,
-        `${origin}/hotels/${hotelId}?payment=cancelled&bookingId=${confirmationBooking.id}`,
+        bookingId,
+        `${origin}${routes.myBookings}?${successQuery}`,
+        `${origin}${hotelDetailsPath(hotelId)}?${cancelQuery}`,
       );
       setShowConfirmation(false);
       window.location.assign(checkout.checkoutUrl);

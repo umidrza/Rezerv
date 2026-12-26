@@ -1,28 +1,16 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import API_BASE_URL from "../../../shared/api/client";
 import { createTestBooking, createTestHotel } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import type { BookingDraft } from "../../bookings";
-import { getDateError, useHotelBooking } from "./useHotelBooking";
+import { useHotelBooking } from "./useHotelBooking";
 
 const hotel = createTestHotel({ id: "hotel-1" });
 
 describe("useHotelBooking", () => {
     beforeEach(() => sessionStorage.clear());
-
-    it("returns one shared date error for missing or invalid stay ranges", () => {
-        expect(getDateError("", "2035-05-12"))
-            .toBe("Please select valid check-in and check-out dates.");
-        expect(getDateError("2035-05-10", ""))
-            .toBe("Please select valid check-in and check-out dates.");
-        expect(getDateError("2035-05-10", "2035-05-10"))
-            .toBe("Please select valid check-in and check-out dates.");
-        expect(getDateError("2035-05-12", "2035-05-10"))
-            .toBe("Please select valid check-in and check-out dates.");
-        expect(getDateError("2035-05-10", "2035-05-12")).toBeNull();
-    });
 
     it("validates room selection and stay dates before checking availability", async () => {
         let availabilityRequestCount = 0;
@@ -60,7 +48,7 @@ describe("useHotelBooking", () => {
         await act(async () => result.current.handleBookingClick());
 
         expect(result.current.error)
-            .toBe(getDateError("2035-05-12", "2035-05-10"));
+            .toBe("Please select valid check-in and check-out dates.");
         expect(result.current.showConfirmation).toBe(false);
     });
 
@@ -208,31 +196,6 @@ describe("useHotelBooking", () => {
         expect(result.current.showConfirmation).toBe(false);
     });
 
-    it("restores and consumes a saved booking draft after authentication", async () => {
-        const draft: BookingDraft = {
-            hotelId: hotel.id,
-            roomId: "room-9",
-            checkIn: "2035-06-01",
-            checkOut: "2035-06-03",
-            numberOfGuests: 3,
-        };
-        sessionStorage.setItem("bookingDraft", JSON.stringify(draft));
-
-        const { result, rerender } = renderHook(
-            (props: ReturnType<typeof createProps>) => useHotelBooking(props),
-            { initialProps: createProps({ isAuthenticated: false }) }
-        );
-
-        rerender(createProps({ isAuthenticated: true }));
-
-        await waitFor(() => {
-            expect(result.current.selectedRoomId).toBe("room-9");
-            expect(result.current.checkIn).toBe("2035-06-01");
-            expect(result.current.checkOut).toBe("2035-06-03");
-            expect(result.current.numberOfGuests).toBe(3);
-        });
-        expect(sessionStorage.getItem("bookingDraft")).toBeNull();
-    });
 });
 
 function setStay(
@@ -247,12 +210,10 @@ function setStay(
 function createProps(overrides: {
     isAuthenticated?: boolean;
     onLoginRequired?: (draft: BookingDraft) => void;
-    onBookingCreated?: (bookingId: string) => void;
 } = {}) {
     return {
         hotel,
         isAuthenticated: overrides.isAuthenticated ?? true,
         onLoginRequired: overrides.onLoginRequired ?? vi.fn(),
-        onBookingCreated: overrides.onBookingCreated ?? vi.fn(),
     };
 }

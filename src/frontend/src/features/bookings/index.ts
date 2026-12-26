@@ -1,5 +1,7 @@
 export { default as BookingStatusBadge } from "./components/BookingStatusBadge";
 export { default as BookingPageHeader } from "./components/BookingPageHeader";
+export { useBookingConfirmation } from "./hooks/useBookingConfirmation";
+export { useBookingFlow } from "./hooks/useBookingFlow";
 export {
   approveBooking,
   cancelBooking,

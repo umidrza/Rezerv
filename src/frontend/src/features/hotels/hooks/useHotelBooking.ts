@@ -1,16 +1,15 @@
 import type { Hotel } from "../types/hotel";
 import type { BookingDraft } from "../../bookings";
-import { getDateError } from "../../bookings";
-import { useBookingFlow } from "./useBookingFlow";
-import { useBookingConfirmation } from "./useBookingConfirmation";
+import {
+  useBookingConfirmation,
+  useBookingFlow,
+} from "../../bookings";
 
 interface UseHotelBookingProps {
   hotel: Hotel | null;
   isAuthenticated: boolean;
   onLoginRequired: (draft: BookingDraft) => void;
 }
-
-export { getDateError };
 
 export function useHotelBooking({
   hotel,
