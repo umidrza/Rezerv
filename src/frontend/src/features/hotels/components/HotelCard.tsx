@@ -11,7 +11,8 @@ interface HotelCardProps {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   favoriteLoading?: boolean;
-  variant?: "grid" | "horizontal";
+  variant?: "grid" | "horizontal" | "saved";
+  savedLayout?: "grid" | "list";
   image?: string;
   nights?: number;
 }
@@ -22,10 +23,11 @@ export default function HotelCard({
   onToggleFavorite,
   favoriteLoading = false,
   variant = "grid",
+  savedLayout = "grid",
   image,
   nights = 4,
 }: HotelCardProps) {
-  const lowestPrice = useLowestRoomPrice(hotel.id, variant === "horizontal");
+  const lowestPrice = useLowestRoomPrice(hotel.id, variant !== "grid");
 
   if (variant === "horizontal") {
     return (
@@ -65,6 +67,73 @@ export default function HotelCard({
               )}
             </div>
             <Link to={hotelDetailsPath(hotel.id)} className="h-9 rounded-[10px] bg-[#c84b09] px-6 py-2 text-[14px] font-semibold text-white">View Details</Link>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  if (variant === "saved") {
+    const hotelPath = hotelDetailsPath(hotel.id);
+
+    return (
+      <article className={`overflow-hidden rounded-[16px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] ${savedLayout === "list" ? "md:grid md:grid-cols-[300px_minmax(0,1fr)]" : ""}`}>
+        <div className={`relative overflow-hidden bg-[#f4f4f5] ${savedLayout === "list" ? "aspect-[2.4/1] md:aspect-auto md:min-h-[250px]" : "aspect-[2.4/1]"}`}>
+          {hotel.primaryImageUrl ? (
+            <img
+              src={getAssetUrl(hotel.primaryImageUrl)}
+              alt={hotel.name}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-[#71717a]">
+              No image available
+            </div>
+          )}
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              disabled={favoriteLoading}
+              aria-label="Remove from favorites"
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#c84b09] shadow transition hover:bg-[#fff7ed] disabled:opacity-50"
+            >
+              <Heart size={19} className="fill-current" />
+            </button>
+          )}
+        </div>
+        <div className="p-5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="rounded-md bg-[#fff7ed] px-2 py-1 text-[12px] font-semibold text-[#783200]">
+              {hotel.starRating}★
+            </span>
+            {hotel.averageRating > 0 && (
+              <span className="rounded-md bg-[#c84b09] px-2 py-1 text-[11px] font-semibold text-white">
+                {hotel.averageRating.toFixed(1)} · {hotel.reviewCount} reviews
+              </span>
+            )}
+          </div>
+          <h2 className="mt-3 text-[20px] font-semibold tracking-[-0.15px] text-[#18181b]">
+            {hotel.name}
+          </h2>
+          <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#71717a]">
+            <MapPin size={14} className="shrink-0" /> {hotel.address || `${hotel.city}, ${hotel.country}`}
+          </p>
+          <p className="mt-2 text-[13px] leading-5 text-[#52525b]">{hotel.description}</p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#f4f4f5] pt-4">
+            <p className="text-[19px] font-semibold text-[#18181b]">
+              {lowestPrice !== null ? formatCurrency(lowestPrice) : "Price unavailable"}
+              {lowestPrice !== null && <span className="ml-1 text-[12px] font-normal text-[#71717a]">/ night</span>}
+            </p>
+            <div className="flex gap-2">
+              <Link to={hotelPath} className="inline-flex h-10 items-center rounded-[10px] border border-[#e4e4e7] px-4 text-[13px] font-semibold text-[#18181b] hover:bg-[#fafafa]">
+                View Hotel
+              </Link>
+              <Link to={hotelPath} className="inline-flex h-10 items-center rounded-[10px] bg-[#c84b09] px-4 text-[13px] font-semibold text-white hover:bg-[#9f3b07]">
+                Book Now
+              </Link>
+            </div>
           </div>
         </div>
       </article>

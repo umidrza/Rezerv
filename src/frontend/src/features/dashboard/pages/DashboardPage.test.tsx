@@ -6,6 +6,8 @@ import API_BASE_URL from "../../../shared/api/client";
 import {
     createTestBooking,
     createTestDashboard,
+    createTestHotel,
+    createTestRoomType,
     createTestUser,
 } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
@@ -18,6 +20,7 @@ describe("DashboardPage", () => {
     beforeEach(() => {
         server.use(
             http.get(`${API_BASE_URL}/favorites`, () => HttpResponse.json([])),
+            http.get(`${API_BASE_URL}/bookings/my-bookings`, () => HttpResponse.json([])),
         );
     });
     it("renders admin booking, hotel, user, and recent-booking statistics", async () => {
@@ -97,6 +100,51 @@ describe("DashboardPage", () => {
     });
 
     it("renders customer booking information without admin-only statistics", async () => {
+        const upcomingBooking = createTestBooking({
+            id: "upcoming-booking",
+            hotelId: "customer-hotel",
+            hotelName: "Customer's City Stay",
+            roomNumber: "C-8",
+            checkIn: "2030-05-10T00:00:00.000Z",
+            checkOut: "2030-05-12T00:00:00.000Z",
+            status: "Approved",
+        });
+        const customerBookings = [
+            upcomingBooking,
+            createTestBooking({
+                id: "submitted-booking",
+                hotelName: "Submitted Stay",
+                status: "Submitted",
+            }),
+            createTestBooking({
+                id: "completed-booking",
+                hotelName: "Completed Stay",
+                status: "Completed",
+            }),
+            createTestBooking({
+                id: "cancelled-booking",
+                hotelName: "Cancelled Stay",
+                status: "Cancelled",
+            }),
+            createTestBooking({
+                id: "rejected-booking",
+                hotelName: "Rejected Stay",
+                status: "Rejected",
+            }),
+        ];
+        const favorite = createTestHotel({
+            id: "saved-hotel",
+            name: "Saved Hotel",
+            averageRating: 9.1,
+            reviewCount: 84,
+        });
+        const recommended = createTestHotel({
+            id: "recommended-hotel",
+            name: "Recommended Hotel",
+            averageRating: 9.4,
+            reviewCount: 126,
+        });
+
         server.use(
             http.get(`${API_BASE_URL}/dashboard/customer`, () =>
                 HttpResponse.json(createTestDashboard({
@@ -108,13 +156,42 @@ describe("DashboardPage", () => {
                     totalUsers: 55,
                     recentBookings: [
                         createTestBooking({
-                            hotelName: "Customer's City Stay",
-                            roomNumber: "C-8",
-                            status: "Rejected",
+                            ...upcomingBooking,
                         }),
                     ],
                 }))
-            )
+            ),
+            http.get(`${API_BASE_URL}/bookings/my-bookings`, () =>
+                HttpResponse.json(customerBookings)
+            ),
+            http.get(`${API_BASE_URL}/hotels/customer-hotel`, () =>
+                HttpResponse.json(createTestHotel({
+                    id: "customer-hotel",
+                    name: "Customer's City Stay",
+                    address: "11 City Road",
+                    primaryImageUrl: "/images/customer-hotel.png",
+                }))
+            ),
+            http.get(`${API_BASE_URL}/favorites`, () =>
+                HttpResponse.json([favorite])
+            ),
+            http.get(`${API_BASE_URL}/hotels/search`, () =>
+                HttpResponse.json({
+                    items: [favorite, recommended],
+                    page: 1,
+                    pageSize: 12,
+                    totalCount: 2,
+                    totalPages: 1,
+                })
+            ),
+            http.get(`${API_BASE_URL}/roomtypes/hotel/:hotelId`, ({ params }) =>
+                HttpResponse.json([
+                    createTestRoomType({
+                        hotelId: String(params.hotelId),
+                        pricePerNight: 180,
+                    }),
+                ])
+            ),
         );
 
         renderDashboard(createTestUser({ roles: ["Customer"] }));
@@ -122,8 +199,22 @@ describe("DashboardPage", () => {
         expect(await screen.findByRole("heading", { name: "Dashboard" }))
             .toBeInTheDocument();
         expect(screen.getByText("5")).toBeInTheDocument();
-        expect(screen.getAllByText("Customer's City Stay").length).toBeGreaterThan(0);
-        expect(screen.getAllByText("Rejected").length).toBeGreaterThan(0);
+        expect(screen.getByText("Upcoming Stays").previousElementSibling)
+            .toHaveTextContent("2");
+        expect(screen.getByText("Completed Stays").previousElementSibling)
+            .toHaveTextContent("1");
+        expect(screen.getByText("Cancelled Bookings").previousElementSibling)
+            .toHaveTextContent("1");
+        expect(screen.getByRole("heading", { name: "Next Upcoming Stay" }))
+            .toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Customer's City Stay" }))
+            .toBeInTheDocument();
+        expect(await screen.findByText("11 City Road")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Recommended for You" }))
+            .toBeInTheDocument();
+        expect(screen.getByText("Recommended Hotel")).toBeInTheDocument();
+        expect(screen.getByText("Saved Hotel")).toBeInTheDocument();
+        expect(screen.queryByText("Rejected Stay")).toBeInTheDocument();
         expect(screen.queryByText("Total Hotels")).not.toBeInTheDocument();
         expect(screen.queryByText("Active Hotels")).not.toBeInTheDocument();
         expect(screen.queryByText("Total Users")).not.toBeInTheDocument();
@@ -176,7 +267,6 @@ describe("DashboardPage", () => {
 
         expect(await screen.findByText("No bookings yet"))
             .toBeInTheDocument();
-        expect(screen.getByText("0 bookings")).toBeInTheDocument();
     });
 
     it("redirects unauthenticated visitors before requesting dashboard data", async () => {

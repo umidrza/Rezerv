@@ -41,11 +41,11 @@ export default function MainLayout() {
                 onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
             />
 
-            <main id="main-content" tabIndex={-1} className={`flex-1 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[190px]" : ""}`}>
+            <main id="main-content" tabIndex={-1} className={`flex-1 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[256px]" : ""}`}>
                 <Outlet />
             </main>
             <Footer
-                className={`relative z-20 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[190px]" : ""}`}
+                className={`relative z-20 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[256px]" : ""}`}
             />
         </div>
     );

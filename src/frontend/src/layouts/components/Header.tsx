@@ -249,7 +249,7 @@ export default function Header({
             </nav>
           )}
         </header>
-        <aside className={`fixed bottom-0 left-0 top-[64px] z-30 hidden flex-col border-r border-[#e4e4e7] bg-white transition-[width] duration-200 lg:flex ${sidebarCollapsed ? "w-[72px]" : "w-[190px]"}`}>
+        <aside className={`fixed bottom-0 left-0 top-[64px] z-30 hidden flex-col border-r border-[#e4e4e7] bg-white transition-[width] duration-200 lg:flex ${sidebarCollapsed ? "w-[72px]" : "w-[256px]"}`}>
         <nav className="mt-3 flex-1 space-y-1 px-3" aria-label="Authenticated navigation">
           <Link to={routes.dashboard} onClick={closeMenu} title="Dashboard" className={`${sidebarLinkClass(routes.dashboard)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
             <LayoutDashboard size={15} /> {!sidebarCollapsed && "Dashboard"}

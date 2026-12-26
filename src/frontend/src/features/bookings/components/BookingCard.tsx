@@ -28,10 +28,21 @@ export default function BookingCard({
     isCancelling,
     disabled,
 }: BookingCardProps) {
+    const imageOptions = [
+        "/images/hotel-exterior.png",
+        "/images/hotel-pool.png",
+        "/images/explore-casa.png",
+        "/images/hotel-ocean-suite.png",
+    ];
+    const imageIndex = Array.from(booking.hotelId).reduce(
+        (hash, character) => (hash + character.charCodeAt(0)) % imageOptions.length,
+        0,
+    );
+
     return (
         <article className="grid overflow-hidden rounded-[12px] border border-[#e4e4e7] bg-white md:grid-cols-[240px_minmax(0,1fr)]">
             <div className="relative min-h-[190px] md:min-h-[210px]">
-                <img src="/images/hotel-exterior.png" alt={booking.hotelName} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={imageOptions[imageIndex]} alt={booking.hotelName} className="absolute inset-0 h-full w-full object-cover" />
             </div>
             <div className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-4">

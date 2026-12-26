@@ -78,7 +78,7 @@ export default function MyBookingsPage() {
       if (activeTab === "Completed" && label !== "Completed") return false;
       if (activeTab === "Cancelled" && label !== "Cancelled") return false;
       if (location !== "All" && booking.hotelName !== location) return false;
-      if (search && !`${booking.hotelName} ${booking.roomTypeName} ${booking.roomNumber}`
+      if (search && !`${booking.hotelName} ${booking.roomTypeName} ${booking.roomNumber} ${booking.id}`
         .toLowerCase().includes(search.toLowerCase())) return false;
       return true;
     })
@@ -90,7 +90,7 @@ export default function MyBookingsPage() {
     });
 
   return (
-    <div className="min-h-screen bg-[#1d2937] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#18181b] px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-[1350px]">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -135,7 +135,7 @@ export default function MyBookingsPage() {
         </div>
 
         <section className="mt-4 rounded-[10px] border border-[#e4e4e7] bg-white">
-          <div className="flex gap-5 overflow-x-auto border-b border-[#f4f4f5] px-4">
+          <div className="flex gap-2 overflow-x-auto border-b border-[#f4f4f5] px-4 py-2">
             {[
               ["All bookings", "All", bookings.length],
               ["Upcoming", "Upcoming", upcomingCount],
@@ -146,18 +146,17 @@ export default function MyBookingsPage() {
                 key={value as string}
                 type="button"
                 onClick={() => setActiveTab(value as string)}
-                className={`relative shrink-0 py-3 text-[11px] font-semibold ${activeTab === value ? "text-[#783200]" : "text-[#71717a] hover:text-[#18181b]"}`}
+                className={`relative shrink-0 rounded-full px-3 py-1.5 text-[10px] font-semibold transition-colors ${activeTab === value ? "bg-[#c84b09] text-white" : "text-[#71717a] hover:bg-[#fafafa] hover:text-[#18181b]"}`}
               >
                 {label as string} ({count as number})
-                {activeTab === value && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#c84b09]" />}
               </button>
             ))}
           </div>
           <div className="grid gap-3 p-4 md:grid-cols-[minmax(180px,1fr)_150px_150px_auto]">
-            <label className="text-[10px] font-semibold text-[#52525b]">Search
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Hotel or room" className="field-control mt-1 h-10 text-[11px]" />
+            <label className="text-[10px] font-semibold text-[#52525b]">Search hotel or reference
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Hotel or booking reference" className="field-control mt-1 h-10 text-[11px]" />
             </label>
-            <label className="text-[10px] font-semibold text-[#52525b]">Location
+            <label className="text-[10px] font-semibold text-[#52525b]">Hotel
               <select value={location} onChange={(event) => setLocation(event.target.value)} className="field-control mt-1 h-10 text-[11px]">
                 <option value="All">All Locations</option>
                 {locations.map((item) => <option key={item} value={item}>{item}</option>)}
