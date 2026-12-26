@@ -1,11 +1,20 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router";
-import Navbar from "./components/Navbar";
+import Header from "./components/Header";
 import Footer from "./components/Footer";
+import { useAuth } from "../features/auth";
 
 export default function MainLayout() {
     const location = useLocation();
+    const { isAuthenticated } = useAuth();
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const isSidebarPage =
+        isAuthenticated &&
+        (location.pathname === "/dashboard" ||
+            location.pathname === "/my-bookings" ||
+            location.pathname === "/my-favorites" ||
+            location.pathname === "/my-hotels");
 
     useEffect(() => {
         if (!location.hash) return;
@@ -27,9 +36,12 @@ export default function MainLayout() {
             >
                 Skip to main content
             </a>
-            <Navbar />
+            <Header
+                sidebarCollapsed={sidebarCollapsed}
+                onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
+            />
 
-            <main id="main-content" tabIndex={-1} className="flex-1">
+            <main id="main-content" tabIndex={-1} className={`flex-1 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[190px]" : ""}`}>
                 <Outlet />
             </main>
             <Footer />

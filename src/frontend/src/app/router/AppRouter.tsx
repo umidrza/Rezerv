@@ -23,6 +23,7 @@ const DashboardPage = lazy(() => import("../../features/dashboard/pages/Dashboar
 const ForgotPasswordPage = lazy(() => import("../../features/auth/pages/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("../../features/auth/pages/ResetPasswordPage"));
 const VerifyEmailPage = lazy(() => import("../../features/auth/pages/VerifyEmailPage"));
+const BookingCheckoutPage = lazy(() => import("../../features/bookings/pages/BookingCheckoutPage"));
 
 function RouteLoadingFallback() {
   return (
@@ -63,6 +64,10 @@ export default function AppRouter() {
           <Route path={routePatterns.roomDetails} element={<LazyRoute><RoomDetailsPage /></LazyRoute>} />
 
           <Route element={<ProtectedRoute />}>
+            <Route
+              path="/checkout/:id"
+              element={<LazyRoute><BookingCheckoutPage /></LazyRoute>}
+            />
             <Route path={routePatterns.bookingDetails} element={<LazyRoute><BookingDetailsPage /></LazyRoute>} />
             <Route path={routes.dashboard} element={<LazyRoute><DashboardPage /></LazyRoute>} />
           </Route>

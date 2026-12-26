@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { HttpResponse, delay, http } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import API_BASE_URL from "../../../shared/api/client";
 import {
     createTestBooking,
@@ -15,6 +15,11 @@ import type { AuthUser } from "../../auth";
 import DashboardPage from "./DashboardPage";
 
 describe("DashboardPage", () => {
+    beforeEach(() => {
+        server.use(
+            http.get(`${API_BASE_URL}/favorites`, () => HttpResponse.json([])),
+        );
+    });
     it("renders admin booking, hotel, user, and recent-booking statistics", async () => {
         server.use(
             http.get(`${API_BASE_URL}/dashboard/admin`, () =>
@@ -117,8 +122,8 @@ describe("DashboardPage", () => {
         expect(await screen.findByRole("heading", { name: "Dashboard" }))
             .toBeInTheDocument();
         expect(screen.getByText("5")).toBeInTheDocument();
-        expect(screen.getByText("Customer's City Stay")).toBeInTheDocument();
-        expect(screen.getByText("Rejected")).toBeInTheDocument();
+        expect(screen.getAllByText("Customer's City Stay").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Rejected").length).toBeGreaterThan(0);
         expect(screen.queryByText("Total Hotels")).not.toBeInTheDocument();
         expect(screen.queryByText("Active Hotels")).not.toBeInTheDocument();
         expect(screen.queryByText("Total Users")).not.toBeInTheDocument();

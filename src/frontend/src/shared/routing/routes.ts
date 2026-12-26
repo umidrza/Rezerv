@@ -10,6 +10,7 @@ export const routes = {
   myBookings: "/my-bookings",
   myFavorites: "/my-favorites",
   myHotels: "/my-hotels",
+  checkout: "/checkout",
 } as const;
 
 export const routePatterns = {
@@ -31,6 +32,10 @@ export function roomDetailsPath(hotelId: string, roomTypeId: string): string {
 
 export function bookingDetailsPath(bookingId: string): string {
   return `/bookings/${encodeURIComponent(bookingId)}`;
+}
+
+export function bookingCheckoutPath(bookingId: string): string {
+  return `/checkout/${encodeURIComponent(bookingId)}`;
 }
 
 export function hotelBookingsPath(hotelId: string): string {

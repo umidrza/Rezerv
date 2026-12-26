@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   cancelBooking,
-  createPaymentCheckout,
 } from "../api/bookingService";
 import type { Booking, BookingDraft } from "../types/booking";
-import { hotelDetailsPath, routes } from "../../../shared/routing/routes";
+import { bookingCheckoutPath } from "../../../shared/routing/routes";
 
 interface UseBookingConfirmationProps {
   hotelId: string | undefined;
@@ -59,32 +58,10 @@ export function useBookingConfirmation({
       return;
     }
 
-    try {
-      setLoading(true);
-      setError("");
-
-      const origin = window.location.origin;
-      const bookingId = confirmationBooking.id;
-      const successQuery = new URLSearchParams({
-        payment: "success",
-        bookingId,
-      });
-      const cancelQuery = new URLSearchParams({
-        payment: "cancelled",
-        bookingId,
-      });
-      const checkout = await createPaymentCheckout(
-        bookingId,
-        `${origin}${routes.myBookings}?${successQuery}`,
-        `${origin}${hotelDetailsPath(hotelId)}?${cancelQuery}`,
-      );
-      setShowConfirmation(false);
-      window.location.assign(checkout.checkoutUrl);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to start payment checkout.");
-    } finally {
-      setLoading(false);
-    }
+    setShowConfirmation(false);
+    const checkoutPath = bookingCheckoutPath(confirmationBooking.id);
+    window.history.pushState({}, "", checkoutPath);
+    window.dispatchEvent(new PopStateEvent("popstate"));
   }
 
   async function closeConfirmation() {

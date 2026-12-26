@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import Navbar from "./Navbar";
+import Header from "./Header";
 import { useAuth } from "../../features/auth";
 
 vi.mock("../../features/auth", () => ({ useAuth: vi.fn() }));
 
-describe("Navbar", () => {
+describe("Header", () => {
     beforeEach(() => vi.clearAllMocks());
 
     it("shows links appropriate to the authenticated customer role", () => {
@@ -16,7 +16,7 @@ describe("Navbar", () => {
         });
         render(
             <MemoryRouter>
-                <Navbar />
+                <Header />
             </MemoryRouter>
         );
 
@@ -33,7 +33,7 @@ describe("Navbar", () => {
         });
         render(
             <MemoryRouter>
-                <Navbar />
+                <Header />
             </MemoryRouter>
         );
 

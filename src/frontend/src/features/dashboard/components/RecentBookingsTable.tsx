@@ -5,11 +5,11 @@ import type { Dashboard } from "../types/dashboard";
 
 export default function RecentBookingsTable({ bookings }: { bookings: Dashboard["recentBookings"] }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+    <section className="overflow-hidden rounded-[12px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex items-center justify-between border-b border-[#f4f4f5] px-5 py-4">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Recent Bookings</h2>
-          <p className="mt-1 text-sm text-slate-500">Latest booking activity</p>
+          <p className="mt-1 text-[12px] text-[#71717a]">Latest booking activity</p>
         </div>
         <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">{bookings.length} bookings</span>
       </div>
