@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 
-import AuthLayout from "../components/AuthLayout";
+import AuthPageShell from "../components/AuthPageShell";
+import { routes } from "../../../constants/routes";
 import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import SuccessMessage from "../../../components/SuccessMessage";
 import { resetPassword } from "../../../services/authService";
 import { readAuthLinkFragment, removeSensitiveAuthLinkParameters } from "../utils/authLink";
+import { Button } from "../../../components/ui/button";
 
 export default function ResetPasswordPage() {
     const [params] = useSearchParams();
@@ -45,7 +47,7 @@ export default function ResetPasswordPage() {
                 password,
             );
             setMessage(result.message);
-        } catch (err) {
+        } catch {
             setError("Unable to reset password. The link may be invalid or expired.");
         } finally {
             setLoading(false);
@@ -53,10 +55,11 @@ export default function ResetPasswordPage() {
     }
 
     return (
-        <AuthLayout
+        <AuthPageShell
+            variant="compact"
             title="Choose a new password"
             description="Enter and confirm a secure replacement password."
-            footer={<Link to="/login" className="font-semibold text-orange-700">Sign in</Link>}
+            footer={<Link to={routes.login} className="font-semibold text-orange-700">Sign in</Link>}
         >
             <form onSubmit={handleSubmit} className="space-y-5">
                 <FormField label="Email address" htmlFor="reset-email">
@@ -92,14 +95,15 @@ export default function ResetPasswordPage() {
                 </FormField>
                 {error && <ErrorMessage message={error} />}
                 {message && <SuccessMessage message={message} />}
-                <button
+                <Button
                     type="submit"
                     disabled={loading || !tokenParam}
-                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    size="lg"
+                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white hover:bg-orange-800"
                 >
                     {loading ? "Resetting..." : "Reset password"}
-                </button>
+                </Button>
             </form>
-        </AuthLayout>
+        </AuthPageShell>
     );
 }

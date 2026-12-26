@@ -124,7 +124,10 @@ public class AuthService : IAuthService
         if (!result.Succeeded)
             throw new UnauthorizedAccessException("Invalid email or password.");
 
-        return await GenerateTokenAsync(user, cancellationToken);
+        return await GenerateTokenAsync(
+            user,
+            dto.RememberMe,
+            cancellationToken);
     }
 
     public async Task<AuthUserDto?> GetCurrentUserAsync(
@@ -269,6 +272,7 @@ public class AuthService : IAuthService
 
     private async Task<AuthResponseDto> GenerateTokenAsync(
         ApplicationUser user,
+        bool rememberMe,
         CancellationToken cancellationToken)
     {
         var claims = new List<Claim>
@@ -298,7 +302,9 @@ public class AuthService : IAuthService
             audience: _jwtSettings.Audience,
             claims: claims,
             expires: DateTime.UtcNow.AddMinutes(
-                _jwtSettings.ExpirationInMinutes),
+                rememberMe
+                    ? 60 * 24 * 30
+                    : _jwtSettings.ExpirationInMinutes),
             signingCredentials: credentials);
 
         var userDto = new AuthUserDto(

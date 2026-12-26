@@ -2,6 +2,7 @@
 import type { HotelReview } from "../../../types/hotelReview";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
+import { formatBookingDate } from "../../bookings/utils/bookingUtils";
 
 interface HotelReviewsListProps {
     reviews: HotelReview[];
@@ -45,7 +46,7 @@ export default function HotelReviewsList({
                                 </h3>
 
                                 <span className="text-sm text-slate-500">
-                                    {new Date(review.createdAt).toLocaleDateString()}
+                                    {formatBookingDate(review.createdAt)}
                                 </span>
                             </div>
 

@@ -30,7 +30,7 @@ export default class ErrorBoundary extends Component<
     render() {
         if (this.state.hasError) {
             return (
-                <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+                <section className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
                     <section
                         role="alert"
                         aria-live="assertive"
@@ -58,7 +58,7 @@ export default class ErrorBoundary extends Component<
                             </a>
                         </div>
                     </section>
-                </main>
+                </section>
             );
         }
 

@@ -1,6 +1,7 @@
 import { CalendarDays, Images, Pencil, Star } from "lucide-react";
 import { Link } from "react-router";
 import type { Hotel } from "../../../types/hotel";
+import { hotelDetailsPath, hotelBookingsPath } from "../../../constants/routes";
 import { getAssetUrl } from "../../../services/api";
 
 interface MyHotelCardProps {
@@ -13,7 +14,7 @@ interface MyHotelCardProps {
 export default function MyHotelCard({ hotel, onEdit, onToggleStatus, onManageImages }: MyHotelCardProps) {
   return (
     <article className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-      <Link to={`/hotels/${hotel.id}`} aria-label={`View ${hotel.name}`} className="group relative block overflow-hidden">
+      <Link to={hotelDetailsPath(hotel.id)} aria-label={`View ${hotel.name}`} className="group relative block overflow-hidden">
         {hotel.primaryImageUrl ? (
           <img src={getAssetUrl(hotel.primaryImageUrl)} alt={hotel.name} loading="lazy"
             className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
@@ -46,7 +47,7 @@ export default function MyHotelCard({ hotel, onEdit, onToggleStatus, onManageIma
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
             <Images size={16} /> Images
           </button>
-          <Link to={`/hotels/${hotel.id}/bookings`}
+          <Link to={hotelBookingsPath(hotel.id)}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-orange-700 px-3 text-sm font-semibold text-white transition hover:bg-orange-800">
             <CalendarDays size={16} /> Bookings
           </Link>

@@ -5,6 +5,8 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import { useState } from "react";
+import LoadingState from "../../../components/LoadingState";
+import { validateImageFiles } from "../../../utils/imageValidation";
 
 interface HotelImagesManagerProps {
     hotelId: string;
@@ -38,8 +40,13 @@ export default function HotelImagesManager({
 
         if (!file) return;
 
-        if (file.size > 5 * 1024 * 1024) {
-            setUploadLimitError("Image size cannot exceed 5 MB.");
+        const validationError = validateImageFiles([file]);
+        if (validationError) {
+            setUploadLimitError(
+                file.size > 5 * 1024 * 1024
+                    ? "Image size cannot exceed 5 MB."
+                    : validationError,
+            );
             event.target.value = "";
             return;
         }
@@ -57,7 +64,7 @@ export default function HotelImagesManager({
     }
 
     if (loading) {
-        return <p className="py-6 text-slate-500">Loading images...</p>;
+        return <LoadingState message="Loading images..." />;
     }
 
     return (

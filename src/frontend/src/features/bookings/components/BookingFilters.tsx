@@ -1,20 +1,11 @@
 
 import FormField from "../../../components/FormField";
+import { BOOKING_STATUS_OPTIONS } from "../utils/bookingUtils";
 
 interface BookingFiltersProps {
   status: string;
   onStatusChange: (status: string) => void;
 }
-
-const statuses = [
-  "All",
-  "Draft",
-  "Submitted",
-  "Approved",
-  "Rejected",
-  "Cancelled",
-  "Completed",
-];
 
 export default function BookingFilters({
   status,
@@ -33,7 +24,7 @@ export default function BookingFilters({
         onChange={(event) => onStatusChange(event.target.value)}
         className="w-full rounded-lg border border-slate-300 px-3 py-2 sm:w-64"
       >
-        {statuses.map((item) => (
+        {BOOKING_STATUS_OPTIONS.map((item) => (
           <option key={item} value={item}>
             {item}
           </option>

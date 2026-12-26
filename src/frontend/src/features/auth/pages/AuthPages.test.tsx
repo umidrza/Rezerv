@@ -68,6 +68,7 @@ describe("login page", () => {
                 submittedCredentials = await request.json() as {
                     email: string;
                     password: string;
+                        rememberMe: boolean;
                 };
                 await delay(80);
                 return HttpResponse.json(createTestUser({
@@ -94,6 +95,7 @@ describe("login page", () => {
         expect(submittedCredentials).toEqual({
             email: "guest@example.com",
             password: "password123",
+            rememberMe: true,
         });
     });
 

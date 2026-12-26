@@ -2,12 +2,18 @@ import type { Hotel } from "../../../types/hotel";
 import { Link } from "react-router";
 import { ArrowRight, Heart, MapPin, Star } from "lucide-react";
 import { getAssetUrl } from "../../../services/api";
+import { hotelDetailsPath } from "../../../constants/routes";
+import { formatCurrency } from "../../../utils/formatCurrency";
+import { useLowestRoomPrice } from "../hooks/useLowestRoomPrice";
 
 interface HotelCardProps {
   hotel: Hotel;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   favoriteLoading?: boolean;
+  variant?: "grid" | "horizontal";
+  image?: string;
+  nights?: number;
 }
 
 export default function HotelCard({
@@ -15,7 +21,56 @@ export default function HotelCard({
   isFavorite = false,
   onToggleFavorite,
   favoriteLoading = false,
+  variant = "grid",
+  image,
+  nights = 4,
 }: HotelCardProps) {
+  const lowestPrice = useLowestRoomPrice(hotel.id, variant === "horizontal");
+
+  if (variant === "horizontal") {
+    return (
+      <article className="grid overflow-hidden rounded-[16px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] md:grid-cols-12">
+        <div className="relative h-56 md:col-span-4 md:h-[253px]">
+          <img src={image ?? (hotel.primaryImageUrl ? getAssetUrl(hotel.primaryImageUrl) : "/images/explore-solis.png")} alt={hotel.name} className="h-full w-full object-cover" />
+        </div>
+        <div className="flex min-h-[253px] flex-col gap-3 p-6 md:col-span-8">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-[20px] font-semibold tracking-[-0.15px] text-[#18181b]">{hotel.name}</h2>
+                <span className="rounded-md bg-[#fff7ed] px-2 py-1 text-[12px] font-semibold text-[#783200]">{hotel.starRating}★</span>
+              </div>
+              <p className="mt-1 text-[13px] font-medium tracking-[0.1px] text-[#71717a]">{hotel.address || `${hotel.city}, ${hotel.country}`}</p>
+            </div>
+            {hotel.averageRating > 0 && (
+              <div className="flex items-center gap-2">
+                <div className="text-right">
+                  <p className="text-[13px] font-medium text-[#18181b]">{hotel.averageRating >= 9 ? "Wonderful" : "Good"}</p>
+                  <p className="text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">{hotel.reviewCount} reviews</p>
+                </div>
+                <span className="rounded-md bg-[#c84b09] px-2 py-1 text-[13px] font-medium text-white">{hotel.averageRating.toFixed(1)}</span>
+              </div>
+            )}
+          </div>
+          <p className="line-clamp-2 text-[14px] leading-5 text-[#52525b]">{hotel.description}</p>
+          <div className="mt-auto flex items-end justify-between border-t border-[#f4f4f5] pt-3">
+            <div>
+              {lowestPrice !== null ? (
+                <>
+                  <p className="text-[18px] font-semibold text-[#18181b]">{formatCurrency(lowestPrice, "USD")} <span className="text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">/ night</span></p>
+                  <p className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">{formatCurrency(lowestPrice * nights, "USD")} total for {nights} nights</p>
+                </>
+              ) : (
+                <p className="text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">Select dates for availability</p>
+              )}
+            </div>
+            <Link to={hotelDetailsPath(hotel.id)} className="h-9 rounded-[10px] bg-[#c84b09] px-6 py-2 text-[14px] font-semibold text-white">View Details</Link>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <article className="group relative overflow-hidden rounded-[16px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/10">
       {onToggleFavorite && (
@@ -26,7 +81,7 @@ export default function HotelCard({
         </button>
       )}
 
-      <Link to={`/hotels/${hotel.id}`} className="block">
+      <Link to={hotelDetailsPath(hotel.id)} className="block">
         {hotel.primaryImageUrl ? (
           <img src={getAssetUrl(hotel.primaryImageUrl)} alt={hotel.name} loading="lazy"
             className="h-48 w-full object-cover transition duration-500 group-hover:scale-[1.03]" />

@@ -1,8 +1,12 @@
 import { getJson, postJson } from "./api";
 import type { AuthUser } from "../types/auth";
 
-export function loginUser(email: string, password: string): Promise<AuthUser> {
-  return postJson<AuthUser>("/auth/login", { email, password });
+export function loginUser(
+  email: string,
+  password: string,
+  rememberMe = false,
+): Promise<AuthUser> {
+  return postJson<AuthUser>("/auth/login", { email, password, rememberMe });
 }
 
 export function registerUser(

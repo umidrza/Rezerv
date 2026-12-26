@@ -3,12 +3,12 @@ import { useState } from "react";
 import { format, isValid, parseISO, startOfDay } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar } from "./ui/calendar";
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "@/components/ui/popover";
+} from "./ui/popover";
 
 interface DatePickerProps {
     value: string;

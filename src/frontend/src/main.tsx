@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App";
-import { AuthProvider } from "./features/auth/AuthContext";
+import { AuthProvider } from "./app/providers/AuthProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
 
 import "./index.css";

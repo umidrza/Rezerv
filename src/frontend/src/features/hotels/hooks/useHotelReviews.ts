@@ -58,11 +58,17 @@ export function useHotelReviews(
   }, [hotelId, isCustomer]);
 
   useEffect(() => {
-    checkEligibility();
+    const frame = window.requestAnimationFrame(() => {
+      void checkEligibility();
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [checkEligibility]);
 
   useEffect(() => {
-    fetchReviews();
+    const frame = window.requestAnimationFrame(() => {
+      void fetchReviews();
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [fetchReviews]);
 
   const submitReview = async (data: CreateHotelReviewRequest) => {

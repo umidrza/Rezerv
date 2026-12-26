@@ -2,12 +2,14 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
 
-import AuthLayout from "../components/AuthLayout";
+import AuthPageShell from "../components/AuthPageShell";
+import { routes } from "../../../constants/routes";
 import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import SuccessMessage from "../../../components/SuccessMessage";
 import { forgotPassword } from "../../../services/authService";
+import { Button } from "../../../components/ui/button";
 
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState("");
@@ -32,10 +34,11 @@ export default function ForgotPasswordPage() {
     }
 
     return (
-        <AuthLayout
+        <AuthPageShell
+            variant="compact"
             title="Reset your password"
             description="Enter your email and we will send reset instructions if an account exists."
-            footer={<Link to="/login" className="font-semibold text-orange-700">Back to sign in</Link>}
+            footer={<Link to={routes.login} className="font-semibold text-orange-700">Back to sign in</Link>}
         >
             <form onSubmit={handleSubmit} className="space-y-5">
                 <FormField label="Email address" htmlFor="forgot-email">
@@ -50,14 +53,15 @@ export default function ForgotPasswordPage() {
                 </FormField>
                 {error && <ErrorMessage message={error} />}
                 {message && <SuccessMessage message={message} />}
-                <button
+                <Button
                     type="submit"
                     disabled={loading}
-                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    size="lg"
+                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white hover:bg-orange-800"
                 >
                     {loading ? "Sending..." : "Send reset link"}
-                </button>
+                </Button>
             </form>
-        </AuthLayout>
+        </AuthPageShell>
     );
 }

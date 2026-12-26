@@ -1,5 +1,8 @@
 
 import { Link } from "react-router";
+import { routes } from "../constants/routes";
+import BrandLink from "./layout/BrandLink";
+import { footerExploreLinks } from "../constants/navigation";
 
 export default function Footer() {
   const headingClass = "text-[14px] font-semibold text-[#18181b]";
@@ -13,20 +16,7 @@ export default function Footer() {
 
         {/* Brand */}
         <div className="max-w-[310px]">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2"
-            aria-label="Rezerv home"
-          >
-            <img
-              src="/images/icon.png"
-              alt=""
-              className="h-8 w-8 object-contain"
-            />
-            <span className="text-[20px] font-semibold tracking-[-0.5px] text-[#f97316]">
-              Rezerv
-            </span>
-          </Link>
+          <BrandLink compact ariaLabel="Rezerv home" className="inline-flex items-center gap-2" />
 
           <p className="mt-2 text-[14px] font-medium leading-6 text-[#71717a]">
             Curated hotels, transparent pricing, and effortless stays worldwide.
@@ -37,15 +27,14 @@ export default function Footer() {
         <div>
           <h2 className={headingClass}>Explore</h2>
           <nav className="mt-4 flex flex-col gap-2" aria-label="Explore">
-            <Link to="/hotels" className={linkClass}>
-              All Hotels
-            </Link>
-            <a href="#why-rezerv" className={linkClass}>
+            {footerExploreLinks.map((link) => (
+              <Link key={link.to} to={link.to} className={linkClass}>
+                {link.label}
+              </Link>
+            ))}
+            <Link to="/#why-rezerv" className={linkClass}>
               About Us
-            </a>
-            <a href="#faq" className={linkClass}>
-              FAQ
-            </a>
+            </Link>
           </nav>
         </div>
 
@@ -53,13 +42,13 @@ export default function Footer() {
         <div>
           <h2 className={headingClass}>Account</h2>
           <nav className="mt-4 flex flex-col gap-2" aria-label="Account">
-            <Link to="/login" className={linkClass}>
+            <Link to={routes.login} className={linkClass}>
               Sign In
             </Link>
-            <Link to="/dashboard" className={linkClass}>
+            <Link to={routes.dashboard} className={linkClass}>
               Customer Dashboard
             </Link>
-            <Link to="/my-bookings" className={linkClass}>
+            <Link to={routes.myBookings} className={linkClass}>
               My Bookings
             </Link>
           </nav>

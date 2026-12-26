@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
     useEffect,
     type ComponentType,
@@ -9,8 +10,8 @@ import {
     type RenderOptions,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { AuthProvider } from "../features/auth/AuthContext";
-import { useAuth } from "../features/auth/hooks/useAuth";
+import { AuthProvider } from "../app/providers/AuthProvider";
+import { useAuth } from "../features/auth";
 import type { AuthUser } from "../types/auth";
 
 type ProviderProps = PropsWithChildren<{

@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+
+import { ApiError } from "../../services/api";
+import { getCurrentUser, logoutUser } from "../../services/authService";
+import type { AuthUser } from "../../types/auth";
+import { AuthContext } from "../../features/auth";
+import { getUserRoles } from "../../features/auth/utils/tokenUtils";
+
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const sessionGeneration = useRef(0);
+
+  const roles = getUserRoles(user);
+  const isAuthenticated = Boolean(user);
+  const isAdmin = roles.includes("Admin");
+  const isHotelManager = roles.includes("HotelManager");
+  const isCustomer = roles.includes("Customer");
+
+  const login = useCallback((authenticatedUser: AuthUser) => {
+    sessionGeneration.current += 1;
+    setUser(authenticatedUser);
+    setIsLoading(false);
+  }, []);
+
+  const logout = useCallback(async () => {
+    const generation = ++sessionGeneration.current;
+    await logoutUser();
+    if (generation === sessionGeneration.current) {
+      setUser(null);
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    const generation = sessionGeneration.current;
+
+    async function hydrateUser() {
+      try {
+        const currentUser = await getCurrentUser();
+        if (isMounted && generation === sessionGeneration.current) {
+          setUser(currentUser);
+        }
+      } catch (error) {
+        if (
+          isMounted &&
+          generation === sessionGeneration.current &&
+          !(error instanceof ApiError && error.status === 401)
+        ) {
+          console.error("Failed to restore the current session.", error);
+        }
+      } finally {
+        if (isMounted && generation === sessionGeneration.current) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void hydrateUser();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      sessionGeneration.current += 1;
+      setUser(null);
+      setIsLoading(false);
+    }
+
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => {
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+    };
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated,
+        isLoading,
+        isAdmin,
+        isHotelManager,
+        isCustomer,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}

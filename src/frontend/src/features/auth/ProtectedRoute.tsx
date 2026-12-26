@@ -1,5 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "./hooks/useAuth";
+import LoadingState from "../../components/LoadingState";
+import { routes } from "../../constants/routes";
 
 type Role = "Admin" | "HotelManager" | "Customer";
 
@@ -21,13 +23,13 @@ export default function ProtectedRoute({
   const location = useLocation();
 
   if (isLoading) {
-    return <p role="status" className="p-6 text-center text-slate-500">Checking your session...</p>;
+    return <LoadingState message="Checking your session..." />;
   }
 
   if (!isAuthenticated) {
     return (
       <Navigate
-        to="/login"
+        to={routes.login}
         state={{ from: location }}
         replace
       />
@@ -44,7 +46,7 @@ export default function ProtectedRoute({
     });
 
     if (!hasRequiredRole) {
-      return <Navigate to="/" replace />;
+      return <Navigate to={routes.home} replace />;
     }
   }
 

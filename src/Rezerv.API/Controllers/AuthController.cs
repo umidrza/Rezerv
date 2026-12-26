@@ -15,6 +15,9 @@ namespace Rezerv.API.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ApiControllerBase
 {
+    private static readonly TimeSpan RememberMeLifetime =
+        TimeSpan.FromDays(30);
+
     private readonly IAuthService _authService;
     private readonly JwtSettings _jwtSettings;
     private readonly IHostEnvironment _environment;
@@ -59,7 +62,7 @@ public class AuthController : ApiControllerBase
         try
         {
             var result = await _authService.LoginAsync(dto, cancellationToken);
-            SetAuthCookie(result.Token);
+            SetAuthCookie(result.Token, dto.RememberMe);
             return Ok(result.User);
         }
         catch (UnauthorizedAccessException)
@@ -184,7 +187,7 @@ public class AuthController : ApiControllerBase
         }
     }
 
-    private void SetAuthCookie(string token)
+    private void SetAuthCookie(string token, bool rememberMe)
     {
         Response.Cookies.Append(AuthCookieDefaults.Name, token, new CookieOptions
         {
@@ -192,8 +195,9 @@ public class AuthController : ApiControllerBase
             Secure = ShouldUseSecureCookie(),
             SameSite = SameSiteMode.Lax,
             Path = AuthCookieDefaults.Path,
-            Expires = DateTimeOffset.UtcNow.AddMinutes(
-                _jwtSettings.ExpirationInMinutes)
+            Expires = rememberMe
+                ? DateTimeOffset.UtcNow.Add(RememberMeLifetime)
+                : null
         });
     }
 

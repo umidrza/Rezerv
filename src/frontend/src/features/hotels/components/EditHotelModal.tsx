@@ -4,6 +4,7 @@ import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import ModalShell from "../../../components/ModalShell";
 import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
+import ModalFormActions from "../../../components/ui/ModalFormActions";
 
 interface EditHotelModalProps {
   hotel: Hotel | null;
@@ -167,24 +168,12 @@ function EditHotelForm({ hotel, saving, onClose, onSave }: EditHotelFormProps) {
           />
         </FormField>
 
-        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:gap-3">
-          <button
-            type="submit"
-            disabled={saving}
-            className="h-12 flex-1 rounded-lg bg-orange-700 px-4 font-semibold text-white transition hover:bg-orange-800 disabled:opacity-50"
-          >
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="h-12 flex-1 rounded-lg border border-slate-300 px-4 font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            Cancel
-          </button>
-        </div>
+        <ModalFormActions
+          saving={saving}
+          onCancel={onClose}
+          submitLabel="Save Changes"
+          className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:gap-3"
+        />
       </form>
     </ModalShell>
   );

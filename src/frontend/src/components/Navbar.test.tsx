@@ -2,9 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Navbar from "./Navbar";
-import { useAuth } from "../features/auth/hooks/useAuth";
+import { useAuth } from "../features/auth";
 
-vi.mock("../features/auth/hooks/useAuth", () => ({ useAuth: vi.fn() }));
+vi.mock("../features/auth", () => ({ useAuth: vi.fn() }));
 
 describe("Navbar", () => {
     beforeEach(() => vi.clearAllMocks());

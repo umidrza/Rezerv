@@ -70,8 +70,6 @@ export function useAsyncData<T>({
     useEffect(() => {
         if (!enabled) {
             activeControllerRef.current?.abort();
-            setLoading(false);
-            setError("");
             return;
         }
 

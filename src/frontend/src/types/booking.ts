@@ -15,10 +15,20 @@ export interface Booking extends CreateBookingRequest {
     roomTypeName: string;
     pricePerNight: number;
     totalPrice: number;
-    status: string | number;
+    status: BookingStatus;
     createdAt: string;
     paymentStatus: "Pending" | "Processing" | "Paid" | "Failed" | "Refunded" | "PartiallyRefunded";
     refundedAmount: number;
 }
 
-export interface BookingDraft extends CreateBookingRequest { }
+export type BookingStatusName =
+    | "Draft"
+    | "Submitted"
+    | "Approved"
+    | "Rejected"
+    | "Cancelled"
+    | "Completed";
+
+export type BookingStatus = BookingStatusName | number;
+
+export type BookingDraft = CreateBookingRequest;

@@ -5,6 +5,7 @@ import { Link } from "react-router";
 
 import HotelCard from "../components/HotelCard";
 import EmptyState from "../../../components/EmptyState";
+import { routes } from "../../../constants/routes";
 import LoadingState from "../../../components/LoadingState";
 import {
   getMyFavorites,
@@ -50,7 +51,7 @@ export default function MyFavoritesPage() {
           </div>
 
           <Link
-            to="/hotels"
+            to={routes.hotels}
             className="rounded-[10px] bg-[#c84b09] px-4 py-2 font-semibold text-white hover:bg-[#9f3b07]"
           >
             Explore hotels

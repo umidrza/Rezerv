@@ -1,16 +1,24 @@
 
-const bookingStatuses = [
+export const BOOKING_STATUSES = [
     "Draft",
     "Submitted",
     "Approved",
     "Rejected",
     "Cancelled",
     "Completed",
-];
+] as const;
+
+export type BookingStatus = typeof BOOKING_STATUSES[number];
+
+export const BOOKING_STATUS_OPTIONS = ["All", ...BOOKING_STATUSES] as const;
+
+export function isSubmittedStatus(status: string | number): boolean {
+    return getStatusLabel(status) === "Submitted";
+}
 
 export function getStatusLabel(status: string | number): string {
     if (typeof status === "number") {
-        return bookingStatuses[status] ?? "Unknown";
+        return BOOKING_STATUSES[status] ?? "Unknown";
     }
 
     return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
@@ -76,4 +84,54 @@ export function calculateNights(checkIn: string, checkOut: string): number {
         0,
         Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
     );
+}
+
+export function toInputDate(date: Date): string {
+    const offset = date.getTimezoneOffset();
+    return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
+}
+
+export function getDateError(checkIn: string, checkOut: string): string | null {
+    if (!checkIn || !checkOut || checkOut <= checkIn) {
+        return "Please select valid check-in and check-out dates.";
+    }
+
+    if (checkIn < toInputDate(new Date())) {
+        return "Check-in cannot be in the past.";
+    }
+
+    return null;
+}
+
+export interface BookingValidationInput {
+    roomId: string;
+    checkIn: string;
+    checkOut: string;
+    numberOfGuests: number;
+    roomCapacity?: number;
+}
+
+export function validateBookingRequest({
+    roomId,
+    checkIn,
+    checkOut,
+    numberOfGuests,
+    roomCapacity,
+}: BookingValidationInput): string | null {
+    if (!roomId) {
+        return "Please select a room.";
+    }
+
+    const dateError = getDateError(checkIn, checkOut);
+    if (dateError) return dateError;
+
+    if (numberOfGuests < 1) {
+        return "Please select at least one guest.";
+    }
+
+    if (roomCapacity !== undefined && numberOfGuests > roomCapacity) {
+        return `This room type accommodates up to ${roomCapacity} guests.`;
+    }
+
+    return null;
 }

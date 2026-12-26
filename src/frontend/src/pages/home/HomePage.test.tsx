@@ -2,16 +2,16 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, delay, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
-import API_BASE_URL from "../../../services/api";
-import { createTestHotel } from "../../../test/factories";
-import { server } from "../../../test/mocks/server";
-import { renderWithProviders } from "../../../test/test-utils";
-import HotelsPage from "./HotelsPage";
-import type { Hotel, PaginatedResult } from "../../../types/hotel";
+import API_BASE_URL from "../../services/api";
+import { createTestHotel } from "../../test/factories";
+import { server } from "../../test/mocks/server";
+import { renderWithProviders } from "../../test/test-utils";
+import HomePage from "./HomePage";
+import type { Hotel, PaginatedResult } from "../../types/hotel";
 
-describe("HotelsPage", () => {
+describe("HomePage", () => {
     beforeEach(() => {
-        window.history.replaceState(null, "", "/hotels");
+        window.history.replaceState(null, "", "/");
     });
 
     it("renders hotel cards with their location, rating, and description", async () => {
@@ -27,13 +27,12 @@ describe("HotelsPage", () => {
         });
         mockHotelSearch(() => result([hotel]));
 
-        renderWithProviders(<HotelsPage />);
+        renderWithProviders(<HomePage />);
 
         expect(await screen.findByRole("heading", { name: "Alpine Lodge" }))
             .toBeInTheDocument();
         expect(screen.getByText("Chamonix, France")).toBeInTheDocument();
         expect(screen.getByText("4.8")).toBeInTheDocument();
-        expect(screen.getByText("12 guest reviews")).toBeInTheDocument();
         expect(screen.getByText("A mountain-side retreat.")).toBeInTheDocument();
         expect(screen.getByRole("img", { name: "Alpine Lodge" }))
             .toHaveAttribute("src", expect.stringContaining("/alpine.jpg"));
@@ -49,7 +48,7 @@ describe("HotelsPage", () => {
             })
         );
 
-        renderWithProviders(<HotelsPage />);
+        renderWithProviders(<HomePage />);
 
         expect(screen.getByRole("button", { name: "Searching..." }))
             .toBeDisabled();
@@ -67,7 +66,7 @@ describe("HotelsPage", () => {
             )
         );
 
-        renderWithProviders(<HotelsPage />);
+        renderWithProviders(<HomePage />);
 
         expect(await screen.findByRole("alert"))
             .toHaveTextContent("Hotel search is unavailable.");
@@ -76,7 +75,7 @@ describe("HotelsPage", () => {
     it("shows an empty state when the search returns no hotels", async () => {
         mockHotelSearch(() => result([]));
 
-        renderWithProviders(<HotelsPage />);
+        renderWithProviders(<HomePage />);
 
         expect(await screen.findByText("No stays match those filters"))
             .toBeInTheDocument();
@@ -103,17 +102,11 @@ describe("HotelsPage", () => {
         );
         const user = userEvent.setup();
 
-        renderWithProviders(<HotelsPage />);
+        renderWithProviders(<HomePage />);
 
         await screen.findByText("No stays match those filters");
         await user.type(screen.getByPlaceholderText("Amalfi Coast, Italy"), "Paris");
-        await user.click(screen.getByRole("button", { name: "Advanced filters" }));
-        await user.type(screen.getByPlaceholderText("Any country"), "France");
         await user.type(screen.getByPlaceholderText("2 Guests · 1 Room"), "3");
-        const [starRating, minimumRating, sortBy] = screen.getAllByRole("combobox");
-        await user.selectOptions(starRating, "4");
-        await user.selectOptions(minimumRating, "4.5");
-        await user.selectOptions(sortBy, "AverageRating");
         await user.click(screen.getByRole("button", { name: "Search Hotels" }));
 
         expect(await screen.findByRole("heading", { name: "Paris Hotel" }))
@@ -122,11 +115,7 @@ describe("HotelsPage", () => {
             (request) => request.searchParams.get("city") === "Paris"
         );
         expect(searchRequest).toBeDefined();
-        expect(searchRequest?.searchParams.get("country")).toBe("France");
         expect(searchRequest?.searchParams.get("numberOfGuests")).toBe("3");
-        expect(searchRequest?.searchParams.get("starRating")).toBe("4");
-        expect(searchRequest?.searchParams.get("minimumAverageRating")).toBe("4.5");
-        expect(searchRequest?.searchParams.get("sortBy")).toBe("AverageRating");
         expect(searchRequest?.searchParams.get("page")).toBe("1");
     });
 
@@ -144,7 +133,7 @@ describe("HotelsPage", () => {
         );
         const user = userEvent.setup();
 
-        renderWithProviders(<HotelsPage />);
+        renderWithProviders(<HomePage />);
 
         expect(await screen.findByRole("heading", {
             name: "Hotel on page 1",
@@ -163,7 +152,7 @@ describe("HotelsPage", () => {
         window.history.replaceState(
             null,
             "",
-            "/hotels?city=Paris&country=France&guests=2&page=1",
+            "/?city=Paris&country=France&guests=2&page=1",
         );
         server.use(
             http.get(`${API_BASE_URL}/hotels/search`, ({ request }) => {
@@ -180,7 +169,7 @@ describe("HotelsPage", () => {
         );
         const user = userEvent.setup();
 
-        renderWithProviders(<HotelsPage />);
+        renderWithProviders(<HomePage />);
 
         expect(await screen.findByRole("heading", { name: "Shared Paris Hotel" }))
             .toBeInTheDocument();

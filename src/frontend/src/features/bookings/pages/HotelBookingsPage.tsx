@@ -17,7 +17,8 @@ import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
 import ConfirmDialog from "../../../components/ConfirmDialog";
-import { getStatusLabel } from "../utils/bookingUtils";
+import { isSubmittedStatus } from "../utils/bookingUtils";
+import EmptyState from "../../../components/EmptyState";
 
 export default function HotelBookingsPage() {
     const [successMessage, setSuccessMessage] = useState("");
@@ -104,10 +105,11 @@ export default function HotelBookingsPage() {
             </div>
 
             {bookings.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-                    <p className="font-semibold text-slate-800">No booking requests yet</p>
-                    <p className="mt-1 text-sm text-slate-500">New reservations for this property will appear here.</p>
-                </div>
+                <EmptyState
+                    title="No booking requests yet"
+                    message="New reservations for this property will appear here."
+                    className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"
+                />
             ) : (
                 <BookingList>
                     {bookings.map((booking) => (
@@ -141,7 +143,7 @@ export default function HotelBookingsPage() {
                                     totalPrice={booking.totalPrice}
                                 />
 
-                                {getStatusLabel(booking.status) === "Submitted" && (
+                                {isSubmittedStatus(booking.status) && (
                                     <BookingActions
                                         onApprove={() => handleAction(booking.id, "approve")}
                                         onReject={() => handleAction(booking.id, "reject")}

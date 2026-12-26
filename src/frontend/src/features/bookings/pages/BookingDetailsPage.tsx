@@ -10,6 +10,7 @@ import BookingInfo from "../components/BookingInfo";
 import DetailItem from "../components/DetailItem";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
+import { routes } from "../../../constants/routes";
 import BookingStatusBadge from "../components/BookingStatusBadge";
 
 import { useBookingDetails } from "../hooks/useBookingDetails";
@@ -41,7 +42,7 @@ export default function BookingDetailsPage() {
     return (
         <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
             <Link
-                to="/my-bookings"
+                to={routes.myBookings}
                 className="font-medium text-orange-700 hover:text-orange-700"
             >
                 ← Back to my bookings

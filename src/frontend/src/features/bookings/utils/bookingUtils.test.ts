@@ -3,6 +3,10 @@ import {
     calculateNights,
     canCancelBooking,
     formatBookingDate,
+    getDateError,
+    validateBookingRequest,
+    BOOKING_STATUS_OPTIONS,
+    isSubmittedStatus,
 } from "./bookingUtils";
 
 describe("booking utilities", () => {
@@ -23,5 +27,55 @@ describe("booking utilities", () => {
         expect(canCancelBooking("Rejected")).toBe(false);
         expect(canCancelBooking(4)).toBe(false);
         expect(canCancelBooking("Completed")).toBe(false);
+    });
+
+    it("provides centralized status options and submitted-status detection", () => {
+        expect(BOOKING_STATUS_OPTIONS).toEqual([
+            "All",
+            "Draft",
+            "Submitted",
+            "Approved",
+            "Rejected",
+            "Cancelled",
+            "Completed",
+        ]);
+        expect(isSubmittedStatus("Submitted")).toBe(true);
+        expect(isSubmittedStatus(1)).toBe(true);
+        expect(isSubmittedStatus("Approved")).toBe(false);
+    });
+
+    it("validates selected rooms, stay dates, guests, and room capacity", () => {
+        expect(validateBookingRequest({
+            roomId: "",
+            checkIn: "2035-05-10",
+            checkOut: "2035-05-12",
+            numberOfGuests: 2,
+        })).toBe("Please select a room.");
+
+        expect(getDateError("2035-05-12", "2035-05-10"))
+            .toBe("Please select valid check-in and check-out dates.");
+
+        expect(validateBookingRequest({
+            roomId: "room-1",
+            checkIn: "2035-05-10",
+            checkOut: "2035-05-12",
+            numberOfGuests: 0,
+        })).toBe("Please select at least one guest.");
+
+        expect(validateBookingRequest({
+            roomId: "room-1",
+            checkIn: "2035-05-10",
+            checkOut: "2035-05-12",
+            numberOfGuests: 3,
+            roomCapacity: 2,
+        })).toBe("This room type accommodates up to 2 guests.");
+
+        expect(validateBookingRequest({
+            roomId: "room-1",
+            checkIn: "2035-05-10",
+            checkOut: "2035-05-12",
+            numberOfGuests: 2,
+            roomCapacity: 2,
+        })).toBeNull();
     });
 });

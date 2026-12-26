@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 
-import AuthLayout from "../components/AuthLayout";
+import AuthPageShell from "../components/AuthPageShell";
+import { routes } from "../../../constants/routes";
 import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
 import {
@@ -9,6 +10,7 @@ import {
     verifyEmail,
 } from "../../../services/authService";
 import { readAuthLinkFragment, removeSensitiveAuthLinkParameters } from "../utils/authLink";
+import { Button } from "../../../components/ui/button";
 
 export default function VerifyEmailPage() {
     const [params] = useSearchParams();
@@ -30,20 +32,23 @@ export default function VerifyEmailPage() {
         if (!email || !token) return;
 
         let active = true;
-        setLoading(true);
-        verifyEmail(email, token)
-            .then((result) => {
-                if (active) setMessage(result.message);
-            })
-            .catch(() => {
-                if (active) setError("Email verification failed. The link may be invalid or expired.");
-            })
-            .finally(() => {
-                if (active) setLoading(false);
-            });
+        const frame = window.requestAnimationFrame(() => {
+            setLoading(true);
+            verifyEmail(email, token)
+                .then((result) => {
+                    if (active) setMessage(result.message);
+                })
+                .catch(() => {
+                    if (active) setError("Email verification failed. The link may be invalid or expired.");
+                })
+                .finally(() => {
+                    if (active) setLoading(false);
+                });
+        });
 
         return () => {
             active = false;
+            window.cancelAnimationFrame(frame);
         };
     }, [email, token]);
 
@@ -62,24 +67,27 @@ export default function VerifyEmailPage() {
     }
 
     return (
-        <AuthLayout
+        <AuthPageShell
+            variant="compact"
             title="Verify your email"
             description="Confirm your address before signing in."
-            footer={<Link to="/login" className="font-semibold text-orange-700">Continue to sign in</Link>}
+            footer={<Link to={routes.login} className="font-semibold text-orange-700">Continue to sign in</Link>}
         >
             {loading && <p className="text-slate-600">Processing verification...</p>}
             {error && <ErrorMessage message={error} />}
             {message && <SuccessMessage message={message} />}
             {!token && email && (
-                <button
+                <Button
                     type="button"
                     onClick={resend}
                     disabled={loading}
-                    className="mt-5 h-12 w-full rounded-lg border border-orange-200 bg-orange-50 font-semibold text-orange-800 transition hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    size="lg"
+                    variant="outline"
+                    className="mt-5 h-12 w-full rounded-lg border-orange-200 bg-orange-50 font-semibold text-orange-800 hover:bg-orange-100"
                 >
                     Resend verification email
-                </button>
+                </Button>
             )}
-        </AuthLayout>
+        </AuthPageShell>
     );
 }

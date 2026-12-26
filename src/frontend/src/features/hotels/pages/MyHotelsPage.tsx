@@ -14,6 +14,7 @@ import ConfirmDialog from "../../../components/ConfirmDialog";
 
 
 import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
+import PropertyManagementHeader from "../components/PropertyManagementHeader";
 
 export default function MyHotelsPage() {
     const {
@@ -67,16 +68,10 @@ export default function MyHotelsPage() {
 
     return (
         <div className="page-container">
-            <div className="mb-8">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">Property management</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-                    My Hotels
-                </h1>
-
-                <p className="mt-2 text-slate-600">
-                    Manage your hotels and update their information.
-                </p>
-            </div>
+            <PropertyManagementHeader
+                title="My Hotels"
+                description="Manage your hotels and update their information."
+            />
 
             {error && (
                 <div className="mb-4">

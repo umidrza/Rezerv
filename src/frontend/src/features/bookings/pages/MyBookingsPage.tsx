@@ -5,7 +5,7 @@ import { useBookingActions } from "../hooks/useBookingActions";
 import BookingPageHeader from "../components/BookingPageHeader";
 import BookingList from "../components/BookingList";
 import BookingCard from "../components/BookingCard";
-import BookingEmptyState from "../components/BookingEmptyState";
+import EmptyState from "../../../components/EmptyState";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
@@ -74,7 +74,12 @@ export default function MyBookingsPage() {
       )}
 
       {bookings.length === 0 ? (
-        <BookingEmptyState />
+        <EmptyState
+          title="No bookings yet"
+          message="Your bookings will appear here after you submit a booking request."
+          className="rounded-xl border border-slate-200 bg-white p-8 text-center"
+          messageClassName="mt-2 text-slate-500"
+        />
       ) : (
         <BookingList>
           {bookings.map((booking) => (

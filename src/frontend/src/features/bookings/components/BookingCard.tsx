@@ -2,6 +2,7 @@
 import { Link } from "react-router";
 
 import type { Booking } from "../../../types/booking";
+import { bookingDetailsPath } from "../../../constants/routes";
 
 import BookingStatusBadge from "./BookingStatusBadge";
 import BookingActions from "./BookingActions";
@@ -9,8 +10,8 @@ import { formatCurrency } from "../../../utils/formatCurrency";
 
 import {
     canCancelBooking,
-    formatBookingDate,
 } from "../utils/bookingUtils";
+import BookingStaySummary from "./BookingStaySummary";
 
 interface BookingCardProps {
     booking: Booking;
@@ -38,28 +39,11 @@ export default function BookingCard({
                 <BookingStatusBadge status={booking.status} />
             </div>
 
-            <div className="mt-5 grid gap-4 rounded-lg bg-slate-50 p-4 sm:grid-cols-3">
-                <div>
-                    <p className="text-sm text-slate-500">Check-in</p>
-                    <p className="font-medium">
-                        {formatBookingDate(booking.checkIn)}
-                    </p>
-                </div>
-
-                <div>
-                    <p className="text-sm text-slate-500">Check-out</p>
-                    <p className="font-medium">
-                        {formatBookingDate(booking.checkOut)}
-                    </p>
-                </div>
-
-                <div>
-                    <p className="text-sm text-slate-500">Guests</p>
-                    <p className="font-medium">
-                        {booking.numberOfGuests}
-                    </p>
-                </div>
-            </div>
+            <BookingStaySummary
+                checkIn={booking.checkIn}
+                checkOut={booking.checkOut}
+                numberOfGuests={booking.numberOfGuests}
+            />
 
             <div className="mt-5 border-t border-slate-100 pt-4">
                 <p className="text-sm text-slate-500">Total price</p>
@@ -70,7 +54,7 @@ export default function BookingCard({
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
                 <Link
-                    to={`/bookings/${booking.id}`}
+                    to={bookingDetailsPath(booking.id)}
                     className="font-medium text-orange-700 hover:text-orange-700"
                 >
                     View details →

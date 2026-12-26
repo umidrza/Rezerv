@@ -11,6 +11,9 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
 
 import type { Room } from "../../../types/room";
+import EmptyState from "../../../components/EmptyState";
+import PropertyManagementHeader from "../components/PropertyManagementHeader";
+import { Button } from "../../../components/ui/button";
 
 export default function RoomManagementPage() {
     const { roomTypeId } = useParams();
@@ -63,25 +66,19 @@ export default function RoomManagementPage() {
 
     return (
         <div className="page-container">
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">Property management</p>
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-                        Room Management
-                    </h1>
-                    <p className="mt-2 text-slate-600">
-                        Manage rooms for this room type.
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    onClick={handleAddRoom}
-                    className="rounded-lg bg-orange-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-800"
-                >
-                    Add Room
-                </button>
-            </div>
+            <PropertyManagementHeader
+                title="Room Management"
+                description="Manage rooms for this room type."
+                action={
+                    <Button
+                        type="button"
+                        onClick={handleAddRoom}
+                        className="rounded-lg bg-orange-700 px-5 py-3 text-sm font-semibold text-white hover:bg-orange-800"
+                    >
+                        Add Room
+                    </Button>
+                }
+            />
 
             {error && (
                 <div className="mb-4">
@@ -97,11 +94,11 @@ export default function RoomManagementPage() {
             )}
 
             {rooms.length === 0 ? (
-                <div className="rounded-xl bg-white p-10 text-center shadow-sm">
-                    <p className="text-slate-600">
-                        No rooms have been added to this room type yet.
-                    </p>
-                </div>
+                <EmptyState
+                    message="No rooms have been added to this room type yet."
+                    className="rounded-xl bg-white p-10 text-center shadow-sm"
+                    messageClassName="text-slate-600"
+                />
             ) : (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {rooms.map((room) => (

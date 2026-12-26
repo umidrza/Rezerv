@@ -50,6 +50,14 @@
 }
 
 :root {
+  --brand-primary: #c84b09;
+  --brand-primary-dark: #9f3b07;
+  --brand-accent-text: #783200;
+  --surface-border: #e4e4e7;
+  --surface-muted: #fafafa;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
   --background: oklch(0.98 0.004 75);
   --foreground: oklch(0.22 0.025 255);
   --card: oklch(1 0 0);
@@ -153,6 +161,8 @@
 
 @layer components {
   .page-container { @apply mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8; }
-  .surface-card { @apply rounded-[16px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]; }
-  .field-control { @apply box-border h-12 w-full min-w-0 max-w-full rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-[#18181b] outline-none transition placeholder:text-[#71717a] focus:border-[#c84b09] focus:ring-2 focus:ring-[#fff7ed]; }
+  .surface-card { @apply rounded-[16px] border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]; border-color: var(--surface-border); }
+  .field-control { @apply box-border h-12 w-full min-w-0 max-w-full rounded-[10px] border px-3 outline-none transition; border-color: var(--surface-border); background: var(--surface-muted); color: var(--text-primary); }
+  .field-control::placeholder { color: var(--text-muted); }
+  .field-control:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 2px #fff7ed; }
 }

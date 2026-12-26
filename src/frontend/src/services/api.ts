@@ -26,6 +26,11 @@ export class ApiError extends Error {
 
 type ApiRequestOptions = Omit<RequestInit, "body" | "method">;
 type QueryParamValue = string | number | boolean | null | undefined;
+interface ApiErrorPayload {
+    message?: string;
+    detail?: string;
+    errors?: Record<string, string[] | string>;
+}
 
 export async function apiRequest<T>(
     endpoint: string,
@@ -57,7 +62,7 @@ export async function apiRequest<T>(
             window.dispatchEvent(new Event("auth:unauthorized"));
         }
 
-        const error = await response.json().catch(() => null);
+        const error = await response.json().catch(() => null) as ApiErrorPayload | null;
         throw new ApiError(
             error?.message || "Your session has expired. Please log in again.",
             response.status
@@ -65,7 +70,7 @@ export async function apiRequest<T>(
     }
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null);
+        const error = await response.json().catch(() => null) as ApiErrorPayload | null;
         const validationMessage = error?.errors
             ? Object.values(error.errors).flat()[0]
             : undefined;

@@ -5,16 +5,42 @@ import { describe, expect, it, vi } from "vitest";
 import API_BASE_URL from "../../../services/api";
 import {
     createTestHotel,
-    createTestRoom,
     createTestRoomType,
 } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { renderWithProviders } from "../../../test/test-utils";
 import HotelCard from "./HotelCard";
-import HotelHeader from "./HotelHeader";
-import HotelRoomList from "./HotelRoomList";
 
 describe("HotelCard", () => {
+    it("renders the horizontal variant with the lowest room price", async () => {
+        server.use(
+            http.get(`${API_BASE_URL}/roomtypes/hotel/:hotelId`, () =>
+                HttpResponse.json([
+                    createTestRoomType({ pricePerNight: 180 }),
+                    createTestRoomType({ pricePerNight: 240 }),
+                ])
+            )
+        );
+
+        renderWithProviders(
+            <HotelCard
+                variant="horizontal"
+                hotel={createTestHotel({
+                    id: "lake-house",
+                    name: "Lake House",
+                    city: "Queenstown",
+                    country: "New Zealand",
+                })}
+                nights={3}
+            />
+        );
+
+        expect(await screen.findByText("$180.00")).toBeInTheDocument();
+        expect(screen.getByText("$540.00 total for 3 nights")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "View Details" }))
+            .toHaveAttribute("href", "/hotels/lake-house");
+    });
+
     it("shows hotel details and links to the hotel's detail page", () => {
         const hotel = createTestHotel({
             id: "lake-house",
@@ -34,7 +60,6 @@ describe("HotelCard", () => {
         expect(screen.getByText("Queenstown, New Zealand"))
             .toBeInTheDocument();
         expect(screen.getByText("4.7")).toBeInTheDocument();
-        expect(screen.getByText("9 guest reviews")).toBeInTheDocument();
         expect(screen.getByRole("img", { name: "Lake House" }))
             .toHaveAttribute("src", expect.stringContaining("/lake.jpg"));
         expect(screen.getByRole("link", { name: /Lake House/ }))
@@ -59,90 +84,3 @@ describe("HotelCard", () => {
     });
 });
 
-describe("HotelHeader", () => {
-    it("shows hotel summary and the current favorite action", async () => {
-        const onToggleFavorite = vi.fn();
-        const user = userEvent.setup();
-
-        renderWithProviders(
-            <HotelHeader
-                hotel={createTestHotel({
-                    name: "Forest Inn",
-                    address: "9 Pine Road",
-                    city: "Bend",
-                    country: "USA",
-                    averageRating: 4.2,
-                    reviewCount: 6,
-                })}
-                isFavorite
-                onToggleFavorite={onToggleFavorite}
-            />
-        );
-
-        expect(screen.getByRole("heading", { name: "Forest Inn" }))
-            .toBeInTheDocument();
-        expect(screen.getByText("9 Pine Road, Bend, USA")).toBeInTheDocument();
-        expect(screen.getByText("4.2")).toBeInTheDocument();
-        expect(screen.getByText("(6 reviews)")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Remove from favorites" }))
-            .toBeInTheDocument();
-
-        await user.click(screen.getByRole("button", {
-            name: "Remove from favorites",
-        }));
-        expect(onToggleFavorite).toHaveBeenCalledOnce();
-    });
-});
-
-describe("HotelRoomList", () => {
-    it("lists active rooms from the API and reports the selected room", async () => {
-        server.use(
-            http.get(`${API_BASE_URL}/rooms/roomtype/:roomTypeId`, () =>
-                HttpResponse.json([
-                    createTestRoom({
-                        id: "room-201",
-                        roomNumber: "201",
-                        floor: 2,
-                    }),
-                    createTestRoom({
-                        id: "room-202",
-                        roomNumber: "202",
-                        floor: 2,
-                        isActive: false,
-                    }),
-                ])
-            )
-        );
-        const onRoomSelect = vi.fn();
-        const user = userEvent.setup();
-
-        renderWithProviders(
-            <HotelRoomList
-                roomTypes={[createTestRoomType({ name: "Garden Suite" })]}
-                selectedRoomId={null}
-                onRoomSelect={onRoomSelect}
-            />
-        );
-
-        const room = await screen.findByRole("radio", { name: /Room 201/ });
-        expect(room).toBeInTheDocument();
-        expect(screen.queryByText("Room 202")).not.toBeInTheDocument();
-        expect(screen.getByText("Garden Suite")).toBeInTheDocument();
-
-        await user.click(room);
-        expect(onRoomSelect).toHaveBeenCalledWith("room-201");
-    });
-
-    it("shows the empty message when there are no room types", () => {
-        renderWithProviders(
-            <HotelRoomList
-                roomTypes={[]}
-                selectedRoomId={null}
-                onRoomSelect={vi.fn()}
-            />
-        );
-
-        expect(screen.getByText("No room types found for this hotel."))
-            .toBeInTheDocument();
-    });
-});

@@ -1,9 +1,24 @@
 
-import { Outlet } from "react-router";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
 export default function MainLayout() {
+    const location = useLocation();
+
+    useEffect(() => {
+        if (!location.hash) return;
+
+        const frame = window.requestAnimationFrame(() => {
+            document
+                .getElementById(location.hash.slice(1))
+                ?.scrollIntoView({ block: "start" });
+        });
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [location.hash, location.pathname]);
+
     return (
         <div className="flex min-h-screen flex-col bg-[#fafafa]">
             <a

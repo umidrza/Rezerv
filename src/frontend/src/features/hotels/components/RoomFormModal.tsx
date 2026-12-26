@@ -4,6 +4,7 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import ModalShell from "../../../components/ModalShell";
+import ModalFormActions from "../../../components/ui/ModalFormActions";
 
 import type {
   Room,
@@ -115,28 +116,11 @@ function RoomForm({
             <ErrorMessage message={error} className="text-sm text-red-600" />
           )}
 
-          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="h-11 w-full rounded-lg border border-slate-300 px-4 text-sm text-slate-700 hover:bg-slate-50 sm:w-auto"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="h-11 w-full rounded-lg bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800 disabled:opacity-50 sm:w-auto"
-            >
-              {saving
-                ? "Saving..."
-                : isEditing
-                  ? "Save Changes"
-                  : "Create Room"}
-            </button>
-          </div>
+          <ModalFormActions
+            saving={saving}
+            onCancel={onClose}
+            submitLabel={isEditing ? "Save Changes" : "Create Room"}
+          />
         </form>
       </div>
     </ModalShell>

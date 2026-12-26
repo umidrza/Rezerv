@@ -39,7 +39,10 @@ export function useHotelImages(
     const [success, setSuccess] = useState("");
 
     useEffect(() => {
-        setPrimaryImageId(initialPrimaryImageId);
+        const frame = window.requestAnimationFrame(() => {
+            setPrimaryImageId(initialPrimaryImageId);
+        });
+        return () => window.cancelAnimationFrame(frame);
     }, [initialPrimaryImageId]);
 
     async function uploadImage(file: File) {
