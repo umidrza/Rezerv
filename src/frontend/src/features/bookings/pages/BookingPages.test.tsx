@@ -43,7 +43,7 @@ describe("MyBookingsPage", () => {
 
         expect(await screen.findByRole("heading", { name: "My Bookings" }))
             .toBeInTheDocument();
-        expect(screen.getAllByText("Test Hotel")).toHaveLength(3);
+        expect(screen.getAllByRole("heading", { name: "Test Hotel" })).toHaveLength(3);
         expect(screen.getByText("Submitted")).toBeInTheDocument();
         expect(screen.getByText("Approved")).toBeInTheDocument();
         expect(screen.getByText("Rejected")).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe("MyBookingsPage", () => {
             name: "Cancel booking",
         }));
         expect(cancellationUrl).toContain("/bookings/submitted/cancel");
-        expect(await screen.findByText("Cancelled")).toBeInTheDocument();
+        expect((await screen.findAllByText("Cancelled")).length).toBeGreaterThan(0);
         expect(screen.queryByRole("button", { name: "Cancel Booking" }))
             .not.toBeInTheDocument();
     });

@@ -4,14 +4,18 @@ import { routes } from "../../shared/routing/routes";
 import BrandLink from "../../shared/components/layout/BrandLink";
 import { footerExploreLinks } from "../navigation";
 
-export default function Footer() {
+interface FooterProps {
+  className?: string;
+}
+
+export default function Footer({ className = "" }: FooterProps) {
   const headingClass = "text-[14px] font-semibold text-[#18181b]";
 
   const linkClass =
     "text-[14px] font-medium leading-6 text-[#71717a] transition-colors hover:text-[#18181b]";
 
   return (
-    <footer id="footer" className="mt-12 border-t border-[#e4e4e7] bg-white">
+    <footer id="footer" className={`mt-12 border-t border-[#e4e4e7] bg-white ${className}`}>
       <div className="mx-auto grid max-w-[1280px] gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1fr_0.75fr_0.75fr_0.85fr] lg:gap-12">
 
         {/* Brand */}

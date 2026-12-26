@@ -2,7 +2,6 @@
 import { useMyBookings } from "../hooks/useMyBookings";
 import { useBookingActions } from "../hooks/useBookingActions";
 
-import BookingPageHeader from "../components/BookingPageHeader";
 import BookingList from "../components/BookingList";
 import BookingCard from "../components/BookingCard";
 import EmptyState from "../../../shared/components/EmptyState";
@@ -12,10 +11,16 @@ import SuccessMessage from "../../../shared/components/SuccessMessage";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import { useSearchParams } from "react-router";
 import { useState } from "react";
+import { CalendarDays, CircleCheck, Clock3, Ban } from "lucide-react";
+import { getStatusLabel } from "../utils/bookingUtils";
 
 export default function MyBookingsPage() {
   const [searchParams] = useSearchParams();
   const [cancelBookingId, setCancelBookingId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("All");
+  const [search, setSearch] = useState("");
+  const [location, setLocation] = useState("All");
+  const [sortBy, setSortBy] = useState("Newest");
   const {
     bookings,
     setBookings,
@@ -55,34 +60,137 @@ export default function MyBookingsPage() {
     return <LoadingState message="Loading your bookings..." />;
   }
 
-  return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <BookingPageHeader
-        title="My Bookings"
-        description="View and manage your hotel reservations."
-      />
+  const labelFor = (booking: (typeof bookings)[number]) => getStatusLabel(booking.status);
+  const completedCount = bookings.filter((booking) => labelFor(booking) === "Completed").length;
+  const cancelledCount = bookings.filter((booking) => labelFor(booking) === "Cancelled").length;
+  const upcomingCount = bookings.filter((booking) =>
+    ["Submitted", "Approved"].includes(labelFor(booking))
+  ).length;
 
-      <div className="mb-6">
-        <ErrorMessage message={loadingError || actionError} />
-      </div>
+  const locations = Array.from(new Set(
+    bookings.map((booking) => booking.hotelName).filter(Boolean),
+  ));
+
+  const visibleBookings = bookings
+    .filter((booking) => {
+      const label = labelFor(booking);
+      if (activeTab === "Upcoming" && !["Submitted", "Approved"].includes(label)) return false;
+      if (activeTab === "Completed" && label !== "Completed") return false;
+      if (activeTab === "Cancelled" && label !== "Cancelled") return false;
+      if (location !== "All" && booking.hotelName !== location) return false;
+      if (search && !`${booking.hotelName} ${booking.roomTypeName} ${booking.roomNumber}`
+        .toLowerCase().includes(search.toLowerCase())) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === "Check-in") {
+        return a.checkIn.localeCompare(b.checkIn);
+      }
+      return b.createdAt.localeCompare(a.createdAt);
+    });
+
+  return (
+    <div className="min-h-screen bg-[#1d2937] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1350px]">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h1 className="text-[24px] font-bold tracking-[-0.35px] text-white">My Bookings</h1>
+            <p className="mt-1 text-[12px] text-[#d1d5db]">View and manage all your hotel reservations in one place.</p>
+          </div>
+          <a href="/hotels" className="hidden rounded-[8px] bg-[#c84b09] px-4 py-2.5 text-[12px] font-bold text-white hover:bg-[#9f3b07] sm:inline-flex">
+            Find Hotels
+          </a>
+        </div>
+
+        {(loadingError || actionError) && (
+          <div className="mt-5">
+            <ErrorMessage message={loadingError || actionError} />
+          </div>
+        )}
 
       {searchParams.get("payment") === "success" && (
         <SuccessMessage
           message="Checkout completed. Your booking request remains submitted and awaits hotel manager approval."
-          className="mb-6 rounded-lg bg-green-100 p-4 text-green-700"
+          className="mt-5 rounded-lg bg-green-100 p-4 text-green-700"
         />
       )}
+
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {([
+            ["Total Bookings", bookings.length, CalendarDays],
+            ["Upcoming", upcomingCount, Clock3],
+            ["Completed", completedCount, CircleCheck],
+            ["Cancelled", cancelledCount, Ban],
+          ] as const).map(([label, value, Icon]) => (
+            <div key={label} className="flex min-h-[72px] items-center justify-between rounded-[10px] border border-[#e4e4e7] bg-white px-4 py-3">
+              <div>
+                <p className="text-[11px] text-[#71717a]">{label}</p>
+                <p className="mt-1 text-[22px] font-bold leading-7 text-[#18181b]">{value}</p>
+              </div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#fff7ed] text-[#783200]">
+                <Icon size={16} aria-hidden="true" />
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <section className="mt-4 rounded-[10px] border border-[#e4e4e7] bg-white">
+          <div className="flex gap-5 overflow-x-auto border-b border-[#f4f4f5] px-4">
+            {[
+              ["All bookings", "All", bookings.length],
+              ["Upcoming", "Upcoming", upcomingCount],
+              ["Completed", "Completed", completedCount],
+              ["Cancelled", "Cancelled", cancelledCount],
+            ].map(([label, value, count]) => (
+              <button
+                key={value as string}
+                type="button"
+                onClick={() => setActiveTab(value as string)}
+                className={`relative shrink-0 py-3 text-[11px] font-semibold ${activeTab === value ? "text-[#783200]" : "text-[#71717a] hover:text-[#18181b]"}`}
+              >
+                {label as string} ({count as number})
+                {activeTab === value && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#c84b09]" />}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-3 p-4 md:grid-cols-[minmax(180px,1fr)_150px_150px_auto]">
+            <label className="text-[10px] font-semibold text-[#52525b]">Search
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Hotel or room" className="field-control mt-1 h-10 text-[11px]" />
+            </label>
+            <label className="text-[10px] font-semibold text-[#52525b]">Location
+              <select value={location} onChange={(event) => setLocation(event.target.value)} className="field-control mt-1 h-10 text-[11px]">
+                <option value="All">All Locations</option>
+                {locations.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+            <label className="text-[10px] font-semibold text-[#52525b]">Sort by
+              <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="field-control mt-1 h-10 text-[11px]">
+                <option>Newest first</option>
+                <option>Check-in</option>
+              </select>
+            </label>
+            <button type="button" onClick={() => { setSearch(""); setLocation("All"); setSortBy("Newest"); }} className="mt-auto h-10 rounded-[8px] border border-[#e4e4e7] px-3 text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa]">
+              Clear Filters
+            </button>
+          </div>
+        </section>
 
       {bookings.length === 0 ? (
         <EmptyState
           title="No bookings yet"
           message="Your bookings will appear here after you submit a booking request."
-          className="rounded-xl border border-slate-200 bg-white p-8 text-center"
-          messageClassName="mt-2 text-slate-500"
+          className="mt-4 rounded-xl border border-[#e4e4e7] bg-white p-8 text-center"
+          messageClassName="mt-2 text-[#71717a]"
+        />
+      ) : visibleBookings.length === 0 ? (
+        <EmptyState
+          title="No matching bookings"
+          message="Try changing your search or filters."
+          className="mt-4 rounded-xl border border-[#e4e4e7] bg-white p-8 text-center"
         />
       ) : (
-        <BookingList>
-          {bookings.map((booking) => (
+        <BookingList className="mt-4 space-y-4">
+          {visibleBookings.map((booking) => (
             <BookingCard
               key={booking.id}
               booking={booking}
@@ -102,6 +210,7 @@ export default function MyBookingsPage() {
         onCancel={() => setCancelBookingId(null)}
         onConfirm={() => void confirmCancellation()}
       />
+      </div>
     </div>
   );
 }

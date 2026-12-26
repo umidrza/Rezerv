@@ -41,7 +41,7 @@ export default function BookingActions({
             type="button"
             onClick={onReject}
             disabled={disabled}
-            className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:opacity-50"
+            className="rounded-[8px] border border-[#ef4444] bg-white px-3 py-2 text-[10px] font-bold text-[#ef4444] hover:bg-red-50 disabled:opacity-50"
           >
             {loading && loadingAction === "reject"
               ? "Rejecting..."
