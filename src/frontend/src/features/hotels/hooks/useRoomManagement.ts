@@ -5,13 +5,13 @@ import {
     createRoom,
     updateRoom,
     toggleRoomStatus,
-} from "../../../services/roomService";
+} from "../api/roomService";
 
 import type {
     Room,
     CreateRoomRequest,
     UpdateRoomRequest,
-} from "../../../types/room";
+} from "../types/room";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 

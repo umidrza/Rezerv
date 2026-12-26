@@ -1,5 +1,5 @@
 
-import type { HotelReview } from "../../../types/hotelReview";
+import type { HotelReview } from "../types/hotelReview";
 import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import { formatBookingDate } from "../../bookings";

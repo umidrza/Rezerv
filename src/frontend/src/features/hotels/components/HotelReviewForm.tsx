@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CreateHotelReviewRequest, HotelReview } from "../../../types/hotelReview";
+import type { CreateHotelReviewRequest, HotelReview } from "../types/hotelReview";
 import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 

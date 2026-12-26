@@ -1,4 +1,4 @@
-import type { Hotel } from "../../../types/hotel";
+import type { Hotel } from "../types/hotel";
 import { getAssetUrl } from "../../../services/api";
 import EmptyState from "../../../components/EmptyState";
 import ErrorMessage from "../../../components/ErrorMessage";

@@ -1,4 +1,4 @@
-import { apiRequest, deleteJson, getJson, putJson } from "./api";
+import { apiRequest, deleteJson, getJson, putJson } from "../../../services/api";
 import type { HotelImage } from "../types/hotel";
 
 export async function uploadHotelImage(

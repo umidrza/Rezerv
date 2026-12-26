@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
-import type { Room } from "../../../types/room";
-import type { RoomType } from "../../../types/roomType";
+import type { Room } from "../types/room";
+import type { RoomType } from "../types/roomType";
 import { roomDetailsPath } from "../../../constants/routes";
 import { formatCurrency } from "../../../utils/formatCurrency";
 

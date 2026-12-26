@@ -1,4 +1,4 @@
-import type { Hotel } from "../../../types/hotel";
+import type { Hotel } from "../types/hotel";
 import { Link } from "react-router";
 import { ArrowRight, Heart, MapPin, Star } from "lucide-react";
 import { getAssetUrl } from "../../../services/api";

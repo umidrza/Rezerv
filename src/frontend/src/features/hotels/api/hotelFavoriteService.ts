@@ -1,4 +1,4 @@
-import { deleteJson, getJson, postJson } from "./api";
+import { deleteJson, getJson, postJson } from "../../../services/api";
 import type { Hotel } from "../types/hotel";
 
 export function getMyFavorites(): Promise<Hotel[]> {

@@ -9,7 +9,7 @@ import {
   Wind,
 } from "lucide-react";
 
-import type { Hotel } from "../../../types/hotel";
+import type { Hotel } from "../types/hotel";
 
 interface HotelPropertySectionsProps {
   hotel: Hotel;

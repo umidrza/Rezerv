@@ -6,8 +6,8 @@ import {
   reorderRoomImages,
   setPrimaryRoomImage,
   uploadRoomImages,
-} from "../../../services/roomImageService";
-import type { RoomImage } from "../../../types/room";
+} from "../api/roomImageService";
+import type { RoomImage } from "../types/room";
 
 export function useRoomImages(roomId: string) {
   const [images, setImages] = useState<RoomImage[]>([]);

@@ -2,8 +2,8 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import { toInputDate } from "../../bookings";
-import type { Room } from "../../../types/room";
-import type { RoomType } from "../../../types/roomType";
+import type { Room } from "../types/room";
+import type { RoomType } from "../types/roomType";
 
 interface RoomBookingPanelProps {
   roomType: RoomType;

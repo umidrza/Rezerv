@@ -1,6 +1,6 @@
 import { MapPin } from "lucide-react";
 
-import type { Hotel } from "../../../types/hotel";
+import type { Hotel } from "../types/hotel";
 
 export default function HotelLocationSection({ hotel }: { hotel: Hotel }) {
   return (

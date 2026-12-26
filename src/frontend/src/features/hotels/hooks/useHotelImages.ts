@@ -5,9 +5,9 @@ import {
     uploadHotelImage,
     setPrimaryHotelImage,
     deleteHotelImage,
-} from "../../../services/hotelImageService";
+} from "../api/hotelImageService";
 
-import type { HotelImage } from "../../../types/hotel";
+import type { HotelImage } from "../types/hotel";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 

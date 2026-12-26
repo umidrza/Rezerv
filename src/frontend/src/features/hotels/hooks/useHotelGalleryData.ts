@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { getAssetUrl } from "../../../services/api";
-import { getHotelImages } from "../../../services/hotelImageService";
+import { getHotelImages } from "../api/hotelImageService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 
 export interface GalleryImage {

@@ -10,7 +10,7 @@ import LoadingState from "../../../components/LoadingState";
 import ErrorMessage from "../../../components/ErrorMessage";
 import SuccessMessage from "../../../components/SuccessMessage";
 
-import type { Room } from "../../../types/room";
+import type { Room } from "../types/room";
 import EmptyState from "../../../components/EmptyState";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
 import { Button } from "../../../components/ui/button";

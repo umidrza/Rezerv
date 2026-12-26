@@ -1,4 +1,4 @@
-import { getJson, patchJson, postJson, putJson } from "./api";
+import { getJson, patchJson, postJson, putJson } from "../../../services/api";
 
 import type {
     Room,

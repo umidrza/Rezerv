@@ -2,9 +2,9 @@ import { MapPin, Users } from "lucide-react";
 import { Link } from "react-router";
 
 import { getAssetUrl } from "../../../services/api";
-import type { Hotel } from "../../../types/hotel";
-import type { Room } from "../../../types/room";
-import type { RoomType } from "../../../types/roomType";
+import type { Hotel } from "../types/hotel";
+import type { Room } from "../types/room";
+import type { RoomType } from "../types/roomType";
 import { hotelDetailsPath } from "../../../constants/routes";
 
 interface RoomDetailsSectionsProps {

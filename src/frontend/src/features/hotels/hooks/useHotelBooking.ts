@@ -1,4 +1,4 @@
-import type { Hotel } from "../../../types/hotel";
+import type { Hotel } from "../types/hotel";
 import type { BookingDraft } from "../../bookings";
 import { getDateError } from "../../bookings";
 import { useBookingFlow } from "./useBookingFlow";

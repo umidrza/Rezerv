@@ -1,10 +1,13 @@
 import type { AuthUser } from "../types/auth";
 import type { Booking } from "../features/bookings";
 import type { Dashboard } from "../types/dashboard";
-import type { Hotel, HotelImage } from "../types/hotel";
-import type { HotelReview } from "../types/hotelReview";
-import type { Room } from "../types/room";
-import type { RoomType } from "../types/roomType";
+import type {
+    Hotel,
+    HotelImage,
+    HotelReview,
+    Room,
+    RoomType,
+} from "../features/hotels";
 
 export function createTestUser(
     overrides: Partial<AuthUser> = {}

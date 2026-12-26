@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import ModalShell from "../../../components/ModalShell";
-import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
+import type { Hotel, UpdateHotelRequest } from "../types/hotel";
 import ModalFormActions from "../../../components/ui/ModalFormActions";
 
 interface EditHotelModalProps {

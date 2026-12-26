@@ -10,7 +10,7 @@ import type {
   Room,
   CreateRoomRequest,
   UpdateRoomRequest,
-} from "../../../types/room";
+} from "../types/room";
 
 interface RoomFormModalProps {
   roomTypeId: string;

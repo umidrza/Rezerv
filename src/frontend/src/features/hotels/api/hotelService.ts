@@ -1,5 +1,5 @@
 
-import { buildQueryString, getJson, putJson } from "./api";
+import { buildQueryString, getJson, putJson } from "../../../services/api";
 
 import type {
     Hotel,

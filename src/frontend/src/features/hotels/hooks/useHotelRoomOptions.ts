@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { getRoomsByRoomType } from "../../../services/roomService";
-import type { Room } from "../../../types/room";
-import type { RoomType } from "../../../types/roomType";
+import { getRoomsByRoomType } from "../api/roomService";
+import type { Room } from "../types/room";
+import type { RoomType } from "../types/roomType";
 
 export function useHotelRoomOptions(roomTypes: RoomType[]) {
   const [roomOptions, setRoomOptions] = useState<Record<string, Room[]>>({});

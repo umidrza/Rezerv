@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { getAssetUrl } from "../../../services/api";
-import { getHotelImages } from "../../../services/hotelImageService";
-import type { Hotel } from "../../../types/hotel";
+import { getHotelImages } from "../api/hotelImageService";
+import type { Hotel } from "../types/hotel";
 
 export function useHotelGallery(hotel: Hotel | null) {
   const [gallery, setGallery] = useState<string[]>([]);

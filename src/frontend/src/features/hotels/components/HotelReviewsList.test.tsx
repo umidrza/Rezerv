@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import HotelReviewsList from "./HotelReviewsList";
-import type { HotelReview } from "../../../types/hotelReview";
+import type { HotelReview } from "../types/hotelReview";
 
 const reviews: HotelReview[] = [{
     id: "review-1",

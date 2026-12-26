@@ -3,10 +3,10 @@ import { useCallback } from "react";
 import {
   getHotelById,
   getRoomTypesByHotel,
-} from "../../../services/hotelService";
+} from "../api/hotelService";
 
-import type { Hotel } from "../../../types/hotel";
-import type { RoomType } from "../../../types/roomType";
+import type { Hotel } from "../types/hotel";
+import type { RoomType } from "../types/roomType";
 
 import { useAsyncData } from "../../../hooks/useAsyncData";
 

@@ -5,9 +5,9 @@ import {
     updateHotel,
     activateHotel,
     deactivateHotel,
-} from "../../../services/hotelService";
+} from "../api/hotelService";
 
-import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
+import type { Hotel, UpdateHotelRequest } from "../types/hotel";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 

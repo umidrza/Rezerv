@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { searchHotels } from "../../../services/hotelService";
-import type { Hotel, PaginatedResult } from "../../../types/hotel";
+import { searchHotels } from "../api/hotelService";
+import type { Hotel, PaginatedResult } from "../types/hotel";
 import { useHotelSearch } from "./useHotelSearch";
 
-vi.mock("../../../services/hotelService", () => ({
+vi.mock("../api/hotelService", () => ({
     searchHotels: vi.fn(),
 }));
 

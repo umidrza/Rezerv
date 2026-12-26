@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { getHotelById, getRoomTypeById } from "../../../services/hotelService";
-import { getRoomsByRoomType } from "../../../services/roomService";
-import type { Hotel } from "../../../types/hotel";
-import type { Room } from "../../../types/room";
-import type { RoomType as RoomTypeEntity } from "../../../types/roomType";
+import { getHotelById, getRoomTypeById } from "../api/hotelService";
+import { getRoomsByRoomType } from "../api/roomService";
+import type { Hotel } from "../types/hotel";
+import type { Room } from "../types/room";
+import type { RoomType as RoomTypeEntity } from "../types/roomType";
 
 export function useRoomDetails(hotelId: string | undefined, roomTypeId: string | undefined) {
   const [hotel, setHotel] = useState<Hotel | null>(null);

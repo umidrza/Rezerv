@@ -1,8 +1,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { searchHotels } from "../../../services/hotelService";
-import type { Hotel } from "../../../types/hotel";
+import { searchHotels } from "../api/hotelService";
+import type { Hotel } from "../types/hotel";
 import {
     filtersFromSearchParams,
     initialSearchFilters,

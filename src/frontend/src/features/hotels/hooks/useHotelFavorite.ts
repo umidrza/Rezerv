@@ -5,7 +5,7 @@ import {
   getMyFavorites,
   isFavorite as checkIsFavorite,
   removeFavorite,
-} from "../../../services/hotelFavoriteService";
+} from "../api/hotelFavoriteService";
 import { useAuth } from "../../auth";
 
 export function useHotelFavorite(hotelId: string | undefined) {

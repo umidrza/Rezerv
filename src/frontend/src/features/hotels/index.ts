@@ -10,3 +10,24 @@ export { useHotelSearchController } from "./hooks/useHotelSearchController";
 export { useHotelGallery } from "./hooks/useHotelGallery";
 export { useRoomDetails } from "./hooks/useRoomDetails";
 export { default as PropertyManagementHeader } from "./components/PropertyManagementHeader";
+export type {
+  CreateHotelImageRequest,
+  Hotel,
+  HotelImage,
+  PaginatedResult,
+  SearchHotelsParams,
+  UpdateHotelRequest,
+} from "./types/hotel";
+export type {
+  CreateHotelReviewRequest,
+  HotelReview,
+} from "./types/hotelReview";
+export type {
+  CheckRoomAvailabilityRequest,
+  CheckRoomAvailabilityResponse,
+  CreateRoomRequest,
+  Room,
+  RoomImage,
+  UpdateRoomRequest,
+} from "./types/room";
+export type { RoomType } from "./types/roomType";

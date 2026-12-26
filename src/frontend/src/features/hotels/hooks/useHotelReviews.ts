@@ -3,13 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 import type {
   HotelReview,
   CreateHotelReviewRequest,
-} from "../../../types/hotelReview";
+} from "../types/hotelReview";
 
 import {
   getHotelReviews,
   createHotelReview,
-} from "../../../services/hotelReviewService";
-import { canReviewHotel } from "../../../services/hotelReviewService";
+} from "../api/hotelReviewService";
+import { canReviewHotel } from "../api/hotelReviewService";
 
 export function useHotelReviews(
   hotelId: string | undefined,

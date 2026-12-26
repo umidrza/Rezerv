@@ -7,7 +7,7 @@ import { createTestHotel } from "../../test/factories";
 import { server } from "../../test/mocks/server";
 import { renderWithProviders } from "../../test/test-utils";
 import HomePage from "./HomePage";
-import type { Hotel, PaginatedResult } from "../../types/hotel";
+import type { Hotel, PaginatedResult } from "../../features/hotels";
 
 describe("HomePage", () => {
     beforeEach(() => {

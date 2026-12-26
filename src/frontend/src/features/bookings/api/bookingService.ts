@@ -14,7 +14,7 @@ import type {
 import type {
     CheckRoomAvailabilityRequest,
     CheckRoomAvailabilityResponse,
-} from "../../../types/room";
+} from "../../hotels";
 
 export function checkRoomAvailability(
     request: CheckRoomAvailabilityRequest

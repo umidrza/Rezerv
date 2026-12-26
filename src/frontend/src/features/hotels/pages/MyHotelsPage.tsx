@@ -13,7 +13,7 @@ import SuccessMessage from "../../../components/SuccessMessage";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 
 
-import type { Hotel, UpdateHotelRequest } from "../../../types/hotel";
+import type { Hotel, UpdateHotelRequest } from "../types/hotel";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
 
 export default function MyHotelsPage() {

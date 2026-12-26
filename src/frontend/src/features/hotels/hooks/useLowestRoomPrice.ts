@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getRoomTypesByHotel } from "../../../services/hotelService";
+import { getRoomTypesByHotel } from "../api/hotelService";
 
 export function useLowestRoomPrice(hotelId: string, enabled: boolean) {
   const [lowestPrice, setLowestPrice] = useState<number | null>(null);

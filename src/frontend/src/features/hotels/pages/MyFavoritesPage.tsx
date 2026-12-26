@@ -10,8 +10,8 @@ import LoadingState from "../../../components/LoadingState";
 import {
   getMyFavorites,
   removeFavorite,
-} from "../../../services/hotelFavoriteService";
-import type { Hotel } from "../../../types/hotel";
+} from "../api/hotelFavoriteService";
+import type { Hotel } from "../types/hotel";
 
 export default function MyFavoritesPage() {
   const {
