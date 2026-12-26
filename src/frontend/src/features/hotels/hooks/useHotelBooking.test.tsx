@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import API_BASE_URL from "../../../services/api";
+import API_BASE_URL from "../../../shared/api/client";
 import { createTestBooking, createTestHotel } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import type { BookingDraft } from "../../bookings";

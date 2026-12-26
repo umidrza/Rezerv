@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { getAssetUrl } from "../../../services/api";
+import { getAssetUrl } from "../../../shared/api/client";
 import { getHotelImages } from "../api/hotelImageService";
 import type { Hotel } from "../types/hotel";
 

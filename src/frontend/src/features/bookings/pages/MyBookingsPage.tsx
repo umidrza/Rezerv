@@ -5,11 +5,11 @@ import { useBookingActions } from "../hooks/useBookingActions";
 import BookingPageHeader from "../components/BookingPageHeader";
 import BookingList from "../components/BookingList";
 import BookingCard from "../components/BookingCard";
-import EmptyState from "../../../components/EmptyState";
-import LoadingState from "../../../components/LoadingState";
-import ErrorMessage from "../../../components/ErrorMessage";
-import SuccessMessage from "../../../components/SuccessMessage";
-import ConfirmDialog from "../../../components/ConfirmDialog";
+import EmptyState from "../../../shared/components/EmptyState";
+import LoadingState from "../../../shared/components/LoadingState";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import SuccessMessage from "../../../shared/components/SuccessMessage";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import { useSearchParams } from "react-router";
 import { useState } from "react";
 

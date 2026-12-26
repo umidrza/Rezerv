@@ -1,6 +1,6 @@
 import { LogOut } from "lucide-react";
 import { Link } from "react-router";
-import { routes } from "../../constants/routes";
+import { routes } from "../../../shared/routing/routes";
 
 interface NavbarActionsProps {
   isLoading: boolean;

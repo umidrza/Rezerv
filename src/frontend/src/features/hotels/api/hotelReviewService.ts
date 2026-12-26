@@ -1,4 +1,4 @@
-import { getJson, postJson } from "../../../services/api";
+import { getJson, postJson } from "../../../shared/api/client";
 import type {
   HotelReview,
   CreateHotelReviewRequest,

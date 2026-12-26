@@ -3,13 +3,13 @@ import type { FormEvent } from "react";
 import { Link } from "react-router";
 
 import AuthPageShell from "../components/AuthPageShell";
-import { routes } from "../../../constants/routes";
-import ErrorMessage from "../../../components/ErrorMessage";
-import FormField from "../../../components/FormField";
-import FormInput from "../../../components/FormInput";
-import SuccessMessage from "../../../components/SuccessMessage";
+import { routes } from "../../../shared/routing/routes";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import FormField from "../../../shared/components/FormField";
+import FormInput from "../../../shared/components/FormInput";
+import SuccessMessage from "../../../shared/components/SuccessMessage";
 import { forgotPassword } from "../api/authService";
-import { Button } from "../../../components/ui/button";
+import { Button } from "../../../shared/components/ui/button";
 
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState("");

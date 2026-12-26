@@ -2,11 +2,11 @@
 import { Link } from "react-router";
 
 import type { Booking } from "../types/booking";
-import { bookingDetailsPath } from "../../../constants/routes";
+import { bookingDetailsPath } from "../../../shared/routing/routes";
 
 import BookingStatusBadge from "./BookingStatusBadge";
 import BookingActions from "./BookingActions";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatCurrency } from "../../../shared/lib/formatCurrency";
 
 import {
     canCancelBooking,

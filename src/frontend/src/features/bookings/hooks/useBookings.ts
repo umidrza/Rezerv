@@ -1,5 +1,5 @@
 import type { Booking } from "../types/booking";
-import { useAsyncData } from "../../../hooks/useAsyncData";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 
 interface UseBookingsProps {
   fetchBookings: () => Promise<Booking[]>;

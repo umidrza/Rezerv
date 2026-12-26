@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import ErrorMessage from "../../../components/ErrorMessage";
-import FormField from "../../../components/FormField";
-import FormInput from "../../../components/FormInput";
-import ModalShell from "../../../components/ModalShell";
-import ModalFormActions from "../../../components/ui/ModalFormActions";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import FormField from "../../../shared/components/FormField";
+import FormInput from "../../../shared/components/FormInput";
+import ModalShell from "../../../shared/components/ModalShell";
+import ModalFormActions from "../../../shared/components/ui/ModalFormActions";
 
 import type {
   Room,

@@ -1,5 +1,5 @@
-import ErrorMessage from "../../../components/ErrorMessage";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import { formatCurrency } from "../../../shared/lib/formatCurrency";
 
 interface HotelBookingPanelProps {
   lowestPrice: number;

@@ -1,5 +1,5 @@
 
-import PageHeader from "../../../components/layout/PageHeader";
+import PageHeader from "../../../shared/components/layout/PageHeader";
 
 interface BookingPageHeaderProps {
   title: string;

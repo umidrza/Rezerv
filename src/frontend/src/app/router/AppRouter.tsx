@@ -2,9 +2,9 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { Outlet, Route, Routes } from "react-router";
 
 import MainLayout from "../../layouts/MainLayout";
-import ErrorBoundary from "../../components/ErrorBoundary";
+import ErrorBoundary from "../../shared/components/ErrorBoundary";
 import { ProtectedRoute } from "../../features/auth";
-import { routePatterns, routes } from "../../constants/routes";
+import { routePatterns, routes } from "../../shared/routing/routes";
 
 const HomePage = lazy(() => import("../../features/home/pages/HomePage"));
 const ExploreHotelsPage = lazy(() => import("../../features/hotels/pages/ExploreHotelsPage"));
@@ -18,7 +18,7 @@ const BookingDetailsPage = lazy(() => import("../../features/bookings/pages/Book
 const HotelBookingsPage = lazy(() => import("../../features/bookings/pages/HotelBookingsPage"));
 const RoomManagementPage = lazy(() => import("../../features/hotels/pages/RoomManagementPage"));
 const MyFavoritesPage = lazy(() => import("../../features/hotels/pages/MyFavoritesPage"));
-const NotFoundPage = lazy(() => import("../../pages/NotFoundPage"));
+const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const DashboardPage = lazy(() => import("../../features/dashboard/pages/DashboardPage"));
 const ForgotPasswordPage = lazy(() => import("../../features/auth/pages/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("../../features/auth/pages/ResetPasswordPage"));

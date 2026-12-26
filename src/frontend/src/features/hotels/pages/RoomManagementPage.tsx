@@ -6,14 +6,14 @@ import { useRoomManagement } from "../hooks/useRoomManagement";
 import RoomManagementCard from "../components/RoomManagementCard";
 import RoomFormModal from "../components/RoomFormModal";
 
-import LoadingState from "../../../components/LoadingState";
-import ErrorMessage from "../../../components/ErrorMessage";
-import SuccessMessage from "../../../components/SuccessMessage";
+import LoadingState from "../../../shared/components/LoadingState";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import SuccessMessage from "../../../shared/components/SuccessMessage";
 
 import type { Room } from "../types/room";
-import EmptyState from "../../../components/EmptyState";
+import EmptyState from "../../../shared/components/EmptyState";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
-import { Button } from "../../../components/ui/button";
+import { Button } from "../../../shared/components/ui/button";
 
 export default function RoomManagementPage() {
     const { roomTypeId } = useParams();

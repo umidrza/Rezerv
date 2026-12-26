@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "./hooks/useAuth";
-import LoadingState from "../../components/LoadingState";
-import { routes } from "../../constants/routes";
+import LoadingState from "../../shared/components/LoadingState";
+import { routes } from "../../shared/routing/routes";
 
 type Role = "Admin" | "HotelManager" | "Customer";
 

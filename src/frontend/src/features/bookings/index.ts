@@ -17,6 +17,8 @@ export type {
   BookingDraft,
   BookingStatus,
   BookingStatusName,
+  CheckRoomAvailabilityRequest,
+  CheckRoomAvailabilityResponse,
   CreateBookingRequest,
 } from "./types/booking";
 export {

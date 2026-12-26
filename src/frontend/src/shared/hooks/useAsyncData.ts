@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getErrorMessage } from "../utils/getErrorMessage";
+import { getErrorMessage } from "../lib/getErrorMessage";
 
 interface UseAsyncDataOptions<T> {
     fetchData: (signal: AbortSignal) => Promise<T>;

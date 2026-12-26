@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, delay, http } from "msw";
 import { describe, expect, it } from "vitest";
-import API_BASE_URL from "../../../services/api";
+import API_BASE_URL from "../../../shared/api/client";
 import { createTestHotelReview } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import HotelReviewsList from "./HotelReviewsList";

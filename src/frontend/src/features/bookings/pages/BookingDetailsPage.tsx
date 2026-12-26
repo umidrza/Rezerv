@@ -8,9 +8,9 @@ import BookingGuestInfo from "../components/BookingGuestInfo";
 import BookingPriceSummary from "../components/BookingPriceSummary";
 import BookingInfo from "../components/BookingInfo";
 import DetailItem from "../components/DetailItem";
-import LoadingState from "../../../components/LoadingState";
-import ErrorMessage from "../../../components/ErrorMessage";
-import { routes } from "../../../constants/routes";
+import LoadingState from "../../../shared/components/LoadingState";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import { routes } from "../../../shared/routing/routes";
 import BookingStatusBadge from "../components/BookingStatusBadge";
 
 import { useBookingDetails } from "../hooks/useBookingDetails";

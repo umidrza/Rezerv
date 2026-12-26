@@ -1,7 +1,7 @@
 import { Heart, MapPin, Share2 } from "lucide-react";
-import ErrorMessage from "../../../components/ErrorMessage";
-import Breadcrumbs from "../../../components/layout/Breadcrumbs";
-import { routes } from "../../../constants/routes";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import Breadcrumbs from "../../../shared/components/layout/Breadcrumbs";
+import { routes } from "../../../shared/routing/routes";
 import type { Hotel } from "../types/hotel";
 
 interface HotelDetailsHeaderProps {

@@ -8,8 +8,8 @@ import {
 } from "../api/hotelImageService";
 
 import type { HotelImage } from "../types/hotel";
-import { useAsyncData } from "../../../hooks/useAsyncData";
-import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 export function useHotelImages(
     hotelId: string,

@@ -12,8 +12,8 @@ import type {
     CreateRoomRequest,
     UpdateRoomRequest,
 } from "../types/room";
-import { useAsyncData } from "../../../hooks/useAsyncData";
-import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 export function useRoomManagement(roomTypeId: string) {
     const fetchRooms = useCallback(

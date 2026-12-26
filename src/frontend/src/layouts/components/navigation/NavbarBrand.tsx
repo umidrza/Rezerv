@@ -1,4 +1,4 @@
-import BrandLink from "./BrandLink";
+import BrandLink from "../../../shared/components/layout/BrandLink";
 
 export default function NavbarBrand({ onNavigate }: { onNavigate: () => void }) {
   return (

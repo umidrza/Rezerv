@@ -3,14 +3,14 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { UserRound } from "lucide-react";
 
-import ErrorMessage from "../../../components/ErrorMessage";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
 import { registerUser } from "../api/authService";
-import EmailField from "../../../components/ui/EmailField";
-import PasswordField from "../../../components/ui/PasswordField";
-import { routes } from "../../../constants/routes";
+import EmailField from "../../../shared/components/ui/EmailField";
+import PasswordField from "../../../shared/components/ui/PasswordField";
+import { routes } from "../../../shared/routing/routes";
 import AuthPageShell from "../components/AuthPageShell";
-import { Button } from "../../../components/ui/button";
-import { verifyEmailPath } from "../../../constants/routes";
+import { Button } from "../../../shared/components/ui/button";
+import { verifyEmailPath } from "../../../shared/routing/routes";
 
 export default function RegisterPage() {
   const navigate = useNavigate();

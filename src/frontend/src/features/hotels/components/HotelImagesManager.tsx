@@ -1,11 +1,11 @@
 
 import { useHotelImages } from "../hooks/useHotelImages";
-import { getAssetUrl } from "../../../services/api";
-import ErrorMessage from "../../../components/ErrorMessage";
-import SuccessMessage from "../../../components/SuccessMessage";
-import ConfirmDialog from "../../../components/ConfirmDialog";
+import { getAssetUrl } from "../../../shared/api/client";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import SuccessMessage from "../../../shared/components/SuccessMessage";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import { useState } from "react";
-import LoadingState from "../../../components/LoadingState";
+import LoadingState from "../../../shared/components/LoadingState";
 import { validateImageFiles } from "../utils/imageValidation";
 
 interface HotelImagesManagerProps {

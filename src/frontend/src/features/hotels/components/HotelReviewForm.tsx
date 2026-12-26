@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CreateHotelReviewRequest, HotelReview } from "../types/hotelReview";
-import ErrorMessage from "../../../components/ErrorMessage";
-import FormField from "../../../components/FormField";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import FormField from "../../../shared/components/FormField";
 
 interface HotelReviewFormProps {
   onSubmit: (data: CreateHotelReviewRequest) => Promise<HotelReview>;

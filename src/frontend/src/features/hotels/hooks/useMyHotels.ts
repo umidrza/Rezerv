@@ -8,8 +8,8 @@ import {
 } from "../api/hotelService";
 
 import type { Hotel, UpdateHotelRequest } from "../types/hotel";
-import { useAsyncData } from "../../../hooks/useAsyncData";
-import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 interface UseMyHotelsResult {
     hotels: Hotel[];

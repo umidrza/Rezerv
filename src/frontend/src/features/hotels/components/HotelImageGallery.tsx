@@ -1,6 +1,6 @@
 
-import ImageGallery from "../../../components/shared/ImageGallery";
-import LoadingState from "../../../components/LoadingState";
+import ImageGallery from "../../../shared/components/ImageGallery";
+import LoadingState from "../../../shared/components/LoadingState";
 import { useHotelGalleryData } from "../hooks/useHotelGalleryData";
 
 interface HotelImageGalleryProps {

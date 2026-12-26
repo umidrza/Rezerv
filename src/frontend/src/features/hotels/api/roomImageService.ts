@@ -1,4 +1,4 @@
-import { apiRequest, getJson, putJson, deleteJson } from "../../../services/api";
+import { apiRequest, getJson, putJson, deleteJson } from "../../../shared/api/client";
 import type { RoomImage } from "../types/room";
 
 export function getRoomImages(roomId: string): Promise<RoomImage[]> {

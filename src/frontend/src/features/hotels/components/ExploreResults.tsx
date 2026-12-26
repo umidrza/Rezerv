@@ -1,7 +1,7 @@
 import type { Hotel } from "../types/hotel";
-import { getAssetUrl } from "../../../services/api";
-import EmptyState from "../../../components/EmptyState";
-import ErrorMessage from "../../../components/ErrorMessage";
+import { getAssetUrl } from "../../../shared/api/client";
+import EmptyState from "../../../shared/components/EmptyState";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
 import HotelCard from "./HotelCard";
 
 interface ExploreResultsProps {

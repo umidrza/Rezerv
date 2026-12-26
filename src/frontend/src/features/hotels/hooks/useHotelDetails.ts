@@ -8,7 +8,7 @@ import {
 import type { Hotel } from "../types/hotel";
 import type { RoomType } from "../types/roomType";
 
-import { useAsyncData } from "../../../hooks/useAsyncData";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 
 export function useHotelDetails(id: string | undefined) {
   const fetchHotelDetails = useCallback(async () => {

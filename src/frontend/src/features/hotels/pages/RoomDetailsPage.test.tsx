@@ -3,7 +3,7 @@ import { HttpResponse, http } from "msw";
 import { Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import API_BASE_URL from "../../../services/api";
+import API_BASE_URL from "../../../shared/api/client";
 import { createTestHotel, createTestRoom, createTestRoomType } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { renderWithProviders } from "../../../test/test-utils";

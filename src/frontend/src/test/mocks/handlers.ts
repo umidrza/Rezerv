@@ -1,5 +1,5 @@
 import { HttpResponse, http } from "msw";
-import API_BASE_URL from "../../services/api";
+import API_BASE_URL from "../../shared/api/client";
 
 export const handlers = [
     http.get(`${API_BASE_URL}/auth/me`, () =>

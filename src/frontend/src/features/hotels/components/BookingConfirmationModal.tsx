@@ -1,7 +1,7 @@
-import ModalShell from "../../../components/ModalShell";
-import ErrorMessage from "../../../components/ErrorMessage";
+import ModalShell from "../../../shared/components/ModalShell";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
 import type { Booking } from "../../bookings";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatCurrency } from "../../../shared/lib/formatCurrency";
 import { calculateNights, formatBookingDate } from "../../bookings";
 
 interface BookingConfirmationModalProps {

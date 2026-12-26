@@ -1,9 +1,9 @@
 import type { Hotel } from "../types/hotel";
 import { Link } from "react-router";
 import { ArrowRight, Heart, MapPin, Star } from "lucide-react";
-import { getAssetUrl } from "../../../services/api";
-import { hotelDetailsPath } from "../../../constants/routes";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { getAssetUrl } from "../../../shared/api/client";
+import { hotelDetailsPath } from "../../../shared/routing/routes";
+import { formatCurrency } from "../../../shared/lib/formatCurrency";
 import { useLowestRoomPrice } from "../hooks/useLowestRoomPrice";
 
 interface HotelCardProps {

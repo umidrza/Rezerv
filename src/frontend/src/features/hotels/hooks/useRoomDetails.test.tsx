@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
-import API_BASE_URL from "../../../services/api";
+import API_BASE_URL from "../../../shared/api/client";
 import { createTestHotel, createTestRoom, createTestRoomType } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { useRoomDetails } from "./useRoomDetails";

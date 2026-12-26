@@ -1,6 +1,6 @@
-import { usePageMetadata } from "../../../hooks/usePageMetadata";
+import { usePageMetadata } from "../../../shared/hooks/usePageMetadata";
 import { useHotelSearch } from "../hooks/useHotelSearch";
-import Breadcrumbs from "../../../components/layout/Breadcrumbs";
+import Breadcrumbs from "../../../shared/components/layout/Breadcrumbs";
 import ExploreSearchToolbar from "../components/ExploreSearchToolbar";
 import ExploreFiltersSidebar from "../components/ExploreFiltersSidebar";
 import ExploreResults from "../components/ExploreResults";

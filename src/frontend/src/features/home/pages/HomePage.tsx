@@ -8,10 +8,10 @@ import {
   useHotelSearchController,
 } from "../../hotels";
 import { useAuth } from "../../auth";
-import ErrorMessage from "../../../components/ErrorMessage";
-import { usePageMetadata } from "../../../hooks/usePageMetadata";
-import FilterChip from "../../../components/ui/FilterChip";
-import EmptyState from "../../../components/EmptyState";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import { usePageMetadata } from "../../../shared/hooks/usePageMetadata";
+import FilterChip from "../../../shared/components/ui/FilterChip";
+import EmptyState from "../../../shared/components/EmptyState";
 import HomeHero from "../components/HomeHero";
 import DestinationSection from "../components/DestinationSection";
 import FeaturedHotelSection from "../components/FeaturedHotelSection";

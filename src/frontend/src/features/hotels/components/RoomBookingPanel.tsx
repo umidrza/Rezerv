@@ -1,6 +1,6 @@
-import ErrorMessage from "../../../components/ErrorMessage";
-import SuccessMessage from "../../../components/SuccessMessage";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import SuccessMessage from "../../../shared/components/SuccessMessage";
+import { formatCurrency } from "../../../shared/lib/formatCurrency";
 import { toInputDate } from "../../bookings";
 import type { Room } from "../types/room";
 import type { RoomType } from "../types/roomType";

@@ -6,7 +6,7 @@ import { HttpResponse, delay, http } from "msw";
 import ProtectedRoute from "../ProtectedRoute";
 import LoginPage from "./LoginPage";
 import RegisterPage from "./RegisterPage";
-import API_BASE_URL from "../../../services/api";
+import API_BASE_URL from "../../../shared/api/client";
 import { useAuth } from "../hooks/useAuth";
 import { createTestUser } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";

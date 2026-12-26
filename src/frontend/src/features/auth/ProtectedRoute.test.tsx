@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { HttpResponse, delay, http } from "msw";
 import { describe, expect, it } from "vitest";
 import { Route, Routes, useLocation } from "react-router";
-import API_BASE_URL from "../../services/api";
+import API_BASE_URL from "../../shared/api/client";
 import { createTestUser } from "../../test/factories";
 import { server } from "../../test/mocks/server";
 import { renderWithProviders } from "../../test/test-utils";

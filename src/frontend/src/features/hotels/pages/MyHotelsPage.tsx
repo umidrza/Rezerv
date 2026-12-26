@@ -6,11 +6,11 @@ import MyHotelCard from "../components/MyHotelCard";
 import EditHotelModal from "../components/EditHotelModal";
 import HotelImagesManager from "../components/HotelImagesManager";
 
-import EmptyState from "../../../components/EmptyState";
-import ErrorMessage from "../../../components/ErrorMessage";
-import LoadingState from "../../../components/LoadingState";
-import SuccessMessage from "../../../components/SuccessMessage";
-import ConfirmDialog from "../../../components/ConfirmDialog";
+import EmptyState from "../../../shared/components/EmptyState";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import LoadingState from "../../../shared/components/LoadingState";
+import SuccessMessage from "../../../shared/components/SuccessMessage";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 
 
 import type { Hotel, UpdateHotelRequest } from "../types/hotel";

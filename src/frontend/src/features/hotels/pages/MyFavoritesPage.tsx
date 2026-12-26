@@ -1,12 +1,12 @@
-import { useAsyncData } from "../../../hooks/useAsyncData";
-import { getErrorMessage } from "../../../utils/getErrorMessage";
-import ErrorMessage from "../../../components/ErrorMessage";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
 import { Link } from "react-router";
 
 import HotelCard from "../components/HotelCard";
-import EmptyState from "../../../components/EmptyState";
-import { routes } from "../../../constants/routes";
-import LoadingState from "../../../components/LoadingState";
+import EmptyState from "../../../shared/components/EmptyState";
+import { routes } from "../../../shared/routing/routes";
+import LoadingState from "../../../shared/components/LoadingState";
 import {
   getMyFavorites,
   removeFavorite,

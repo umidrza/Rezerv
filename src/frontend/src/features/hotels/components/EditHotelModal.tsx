@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import FormField from "../../../components/FormField";
-import FormInput from "../../../components/FormInput";
-import ModalShell from "../../../components/ModalShell";
+import FormField from "../../../shared/components/FormField";
+import FormInput from "../../../shared/components/FormInput";
+import ModalShell from "../../../shared/components/ModalShell";
 import type { Hotel, UpdateHotelRequest } from "../types/hotel";
-import ModalFormActions from "../../../components/ui/ModalFormActions";
+import ModalFormActions from "../../../shared/components/ui/ModalFormActions";
 
 interface EditHotelModalProps {
   hotel: Hotel | null;

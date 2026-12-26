@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { routes } from "../../constants/routes";
+import { routes } from "../../routing/routes";
 
 interface BrandLinkProps {
   onNavigate?: () => void;

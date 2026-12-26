@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { getBookingById } from "../api/bookingService";
 import type { Booking } from "../types/booking";
-import { useAsyncData } from "../../../hooks/useAsyncData";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 
 export function useBookingDetails(id: string | undefined) {
     const fetchBooking = useCallback(() => {

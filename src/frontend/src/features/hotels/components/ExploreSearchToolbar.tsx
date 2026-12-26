@@ -1,7 +1,7 @@
 import { ChevronDown, Search } from "lucide-react";
 import type { FormEvent } from "react";
 
-import DatePicker from "../../../components/DatePicker";
+import DatePicker from "../../../shared/components/DatePicker";
 
 interface ExploreSearchToolbarProps {
   city: string;

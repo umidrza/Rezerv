@@ -1,5 +1,5 @@
 import { BrowserRouter } from "react-router";
-import ErrorBoundary from "./components/ErrorBoundary";
+import ErrorBoundary from "./shared/components/ErrorBoundary";
 import AppRouter from "./app/router/AppRouter";
 
 export default function App() {

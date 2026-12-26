@@ -6,8 +6,8 @@ import API_BASE_URL, {
     getJson,
     getAssetUrl,
     postJson,
-} from "./api";
-import { server } from "../test/mocks/server";
+} from "./client";
+import { server } from "../../test/mocks/server";
 
 afterEach(() => {
     vi.unstubAllGlobals();

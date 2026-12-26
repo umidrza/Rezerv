@@ -1,5 +1,5 @@
 
-import { formatCurrency, PAYMENT_CURRENCY } from "../../../utils/formatCurrency";
+import { formatCurrency, PAYMENT_CURRENCY } from "../../../shared/lib/formatCurrency";
 
 interface BookingPriceSummaryProps {
   pricePerNight?: number;

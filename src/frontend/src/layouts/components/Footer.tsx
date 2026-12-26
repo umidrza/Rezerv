@@ -1,8 +1,8 @@
 
 import { Link } from "react-router";
-import { routes } from "../constants/routes";
-import BrandLink from "./layout/BrandLink";
-import { footerExploreLinks } from "../constants/navigation";
+import { routes } from "../../shared/routing/routes";
+import BrandLink from "../../shared/components/layout/BrandLink";
+import { footerExploreLinks } from "../navigation";
 
 export default function Footer() {
   const headingClass = "text-[14px] font-semibold text-[#18181b]";

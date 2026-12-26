@@ -1,8 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import type { ReactNode } from "react";
-import { routes } from "../../../constants/routes";
-import BrandLink from "../../../components/layout/BrandLink";
+import { routes } from "../../../shared/routing/routes";
+import BrandLink from "../../../shared/components/layout/BrandLink";
 
 interface AuthPageShellProps {
   title: string;

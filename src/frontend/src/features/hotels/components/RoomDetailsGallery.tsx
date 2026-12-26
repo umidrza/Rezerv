@@ -1,4 +1,4 @@
-import ImageGallery from "../../../components/shared/ImageGallery";
+import ImageGallery from "../../../shared/components/ImageGallery";
 
 interface RoomDetailsGalleryProps {
   roomTypeName: string;

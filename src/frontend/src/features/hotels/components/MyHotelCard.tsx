@@ -1,8 +1,8 @@
 import { CalendarDays, Images, Pencil, Star } from "lucide-react";
 import { Link } from "react-router";
 import type { Hotel } from "../types/hotel";
-import { hotelDetailsPath, hotelBookingsPath } from "../../../constants/routes";
-import { getAssetUrl } from "../../../services/api";
+import { hotelDetailsPath, hotelBookingsPath } from "../../../shared/routing/routes";
+import { getAssetUrl } from "../../../shared/api/client";
 
 interface MyHotelCardProps {
   hotel: Hotel;

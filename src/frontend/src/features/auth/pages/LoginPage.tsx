@@ -2,14 +2,14 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 
-import ErrorMessage from "../../../components/ErrorMessage";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
 import { loginUser } from "../api/authService";
 import { useAuth } from "../hooks/useAuth";
-import EmailField from "../../../components/ui/EmailField";
-import PasswordField from "../../../components/ui/PasswordField";
-import { routes } from "../../../constants/routes";
+import EmailField from "../../../shared/components/ui/EmailField";
+import PasswordField from "../../../shared/components/ui/PasswordField";
+import { routes } from "../../../shared/routing/routes";
 import AuthPageShell from "../components/AuthPageShell";
-import { Button } from "../../../components/ui/button";
+import { Button } from "../../../shared/components/ui/button";
 
 export default function LoginPage() {
   const { login } = useAuth();

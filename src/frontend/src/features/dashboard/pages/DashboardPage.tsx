@@ -9,13 +9,13 @@ import {
 } from "../api/dashboardService";
 
 import type { Dashboard } from "../types/dashboard";
-import { useAsyncData } from "../../../hooks/useAsyncData";
-import ErrorMessage from "../../../components/ErrorMessage";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
 import { Building2, CalendarDays, CircleCheck, Clock3, Users } from "lucide-react";
 import DashboardHeader from "../components/DashboardHeader";
 import DashboardStatistics from "../components/DashboardStatistics";
 import RecentBookingsTable from "../components/RecentBookingsTable";
-import LoadingState from "../../../components/LoadingState";
+import LoadingState from "../../../shared/components/LoadingState";
 
 export default function DashboardPage() {
     const { isAdmin, isHotelManager, isCustomer } = useAuth();

@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse, delay, http } from "msw";
 import { describe, expect, it } from "vitest";
-import API_BASE_URL from "../../../services/api";
+import API_BASE_URL from "../../../shared/api/client";
 import { server } from "../../../test/mocks/server";
 import { useBookingActions } from "./useBookingActions";
 

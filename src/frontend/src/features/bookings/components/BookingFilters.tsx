@@ -1,5 +1,5 @@
 
-import FormField from "../../../components/FormField";
+import FormField from "../../../shared/components/FormField";
 import { BOOKING_STATUS_OPTIONS } from "../utils/bookingUtils";
 
 interface BookingFiltersProps {

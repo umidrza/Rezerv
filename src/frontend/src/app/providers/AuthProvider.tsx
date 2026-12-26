@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { ApiError } from "../../services/api";
+import { ApiError } from "../../shared/api/client";
 import {
   AuthContext,
   getCurrentUser,

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useState } from "react";
 
-import ModalShell from "../ModalShell";
+import ModalShell from "./ModalShell";
 
 export interface GalleryImage {
   src: string;

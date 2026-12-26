@@ -1,4 +1,4 @@
-import { getAssetUrl } from "../../../services/api";
+import { getAssetUrl } from "../../../shared/api/client";
 import type { RoomImage } from "../types/room";
 
 interface RoomImageCardProps {

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import DatePicker from "../../../components/DatePicker";
-import FormField from "../../../components/FormField";
-import FormInput from "../../../components/FormInput";
+import DatePicker from "../../../shared/components/DatePicker";
+import FormField from "../../../shared/components/FormField";
+import FormInput from "../../../shared/components/FormInput";
 import { parseISO } from "date-fns";
 import {
   MapPin,

@@ -7,6 +7,16 @@ export interface CreateBookingRequest {
     numberOfGuests: number;
 }
 
+export interface CheckRoomAvailabilityRequest {
+    roomId: string;
+    checkIn: string;
+    checkOut: string;
+}
+
+export interface CheckRoomAvailabilityResponse {
+    isAvailable: boolean;
+}
+
 export interface Booking extends CreateBookingRequest {
     id: string;
     userId: string;

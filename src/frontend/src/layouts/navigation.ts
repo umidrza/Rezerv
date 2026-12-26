@@ -1,4 +1,4 @@
-import { routes } from "./routes";
+import { routes } from "../shared/routing/routes";
 
 export interface NavigationLink {
   label: string;

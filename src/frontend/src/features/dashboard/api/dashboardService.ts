@@ -1,4 +1,4 @@
-import { getJson } from "../../../services/api";
+import { getJson } from "../../../shared/api/client";
 import type { Dashboard } from "../types/dashboard";
 
 export function getAdminDashboard(): Promise<Dashboard> {

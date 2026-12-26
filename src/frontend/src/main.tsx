@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 
 import App from "./App";
 import { AuthProvider } from "./app/providers/AuthProvider";
-import ErrorBoundary from "./components/ErrorBoundary";
+import ErrorBoundary from "./shared/components/ErrorBoundary";
 
 import "./index.css";
 

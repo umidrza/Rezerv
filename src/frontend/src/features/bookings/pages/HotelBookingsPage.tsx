@@ -13,12 +13,12 @@ import BookingDates from "../components/BookingDates";
 import BookingGuestInfo from "../components/BookingGuestInfo";
 import BookingPriceSummary from "../components/BookingPriceSummary";
 import BookingActions from "../components/BookingActions";
-import LoadingState from "../../../components/LoadingState";
-import ErrorMessage from "../../../components/ErrorMessage";
-import SuccessMessage from "../../../components/SuccessMessage";
-import ConfirmDialog from "../../../components/ConfirmDialog";
+import LoadingState from "../../../shared/components/LoadingState";
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import SuccessMessage from "../../../shared/components/SuccessMessage";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import { isSubmittedStatus } from "../utils/bookingUtils";
-import EmptyState from "../../../components/EmptyState";
+import EmptyState from "../../../shared/components/EmptyState";
 
 export default function HotelBookingsPage() {
     const [successMessage, setSuccessMessage] = useState("");

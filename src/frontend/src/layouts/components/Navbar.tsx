@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Menu, X } from "lucide-react";
-import ErrorMessage from "./ErrorMessage";
-import { useAuth } from "../features/auth";
-import { routes } from "../constants/routes";
-import NavbarBrand from "./layout/NavbarBrand";
-import NavbarActions from "./layout/NavbarActions";
-import { publicNavigationLinks, publicAnchorLinks } from "../constants/navigation";
+import ErrorMessage from "../../shared/components/ErrorMessage";
+import { useAuth } from "../../features/auth";
+import { routes } from "../../shared/routing/routes";
+import NavbarBrand from "./navigation/NavbarBrand";
+import NavbarActions from "./navigation/NavbarActions";
+import { publicNavigationLinks, publicAnchorLinks } from "../navigation";
 
 export default function Navbar() {
   const {

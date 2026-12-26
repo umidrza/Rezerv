@@ -23,8 +23,6 @@ export type {
   HotelReview,
 } from "./types/hotelReview";
 export type {
-  CheckRoomAvailabilityRequest,
-  CheckRoomAvailabilityResponse,
   CreateRoomRequest,
   Room,
   RoomImage,
