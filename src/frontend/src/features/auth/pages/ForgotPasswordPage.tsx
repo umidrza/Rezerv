@@ -8,7 +8,7 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import SuccessMessage from "../../../components/SuccessMessage";
-import { forgotPassword } from "../../../services/authService";
+import { forgotPassword } from "../api/authService";
 import { Button } from "../../../components/ui/button";
 
 export default function ForgotPasswordPage() {

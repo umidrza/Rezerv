@@ -5,19 +5,19 @@ import {
   HotelSearchForm,
   useHotelFavorites,
   useHotelSearch,
-} from "../../features/hotels";
-import { useAuth } from "../../features/auth";
-import ErrorMessage from "../../components/ErrorMessage";
-import { usePageMetadata } from "../../hooks/usePageMetadata";
-import FilterChip from "../../components/ui/FilterChip";
-import EmptyState from "../../components/EmptyState";
-import HomeHero from "./components/HomeHero";
-import DestinationSection from "./components/DestinationSection";
-import FeaturedHotelSection from "./components/FeaturedHotelSection";
-import SeasonalOffer from "./components/SeasonalOffer";
-import BenefitsSection from "./components/BenefitsSection";
-import { popularDestinations } from "./homeContent";
-import { useHotelSearchController } from "../../features/hotels/hooks/useHotelSearchController";
+  useHotelSearchController,
+} from "../../hotels";
+import { useAuth } from "../../auth";
+import ErrorMessage from "../../../components/ErrorMessage";
+import { usePageMetadata } from "../../../hooks/usePageMetadata";
+import FilterChip from "../../../components/ui/FilterChip";
+import EmptyState from "../../../components/EmptyState";
+import HomeHero from "../components/HomeHero";
+import DestinationSection from "../components/DestinationSection";
+import FeaturedHotelSection from "../components/FeaturedHotelSection";
+import SeasonalOffer from "../components/SeasonalOffer";
+import BenefitsSection from "../components/BenefitsSection";
+import { popularDestinations } from "../homeContent";
 
 export default function HomePage() {
   usePageMetadata({

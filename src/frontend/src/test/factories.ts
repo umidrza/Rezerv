@@ -1,6 +1,6 @@
-import type { AuthUser } from "../types/auth";
+import type { AuthUser } from "../features/auth";
 import type { Booking } from "../features/bookings";
-import type { Dashboard } from "../types/dashboard";
+import type { Dashboard } from "../features/dashboard";
 import type {
     Hotel,
     HotelImage,

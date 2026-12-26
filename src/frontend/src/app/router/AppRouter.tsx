@@ -6,7 +6,7 @@ import ErrorBoundary from "../../components/ErrorBoundary";
 import { ProtectedRoute } from "../../features/auth";
 import { routePatterns, routes } from "../../constants/routes";
 
-const HomePage = lazy(() => import("../../pages/home/HomePage"));
+const HomePage = lazy(() => import("../../features/home/pages/HomePage"));
 const ExploreHotelsPage = lazy(() => import("../../features/hotels/pages/ExploreHotelsPage"));
 const HotelDetailsPage = lazy(() => import("../../features/hotels/pages/HotelDetailsPage"));
 const RoomDetailsPage = lazy(() => import("../../features/hotels/pages/RoomDetailsPage"));
@@ -19,7 +19,7 @@ const HotelBookingsPage = lazy(() => import("../../features/bookings/pages/Hotel
 const RoomManagementPage = lazy(() => import("../../features/hotels/pages/RoomManagementPage"));
 const MyFavoritesPage = lazy(() => import("../../features/hotels/pages/MyFavoritesPage"));
 const NotFoundPage = lazy(() => import("../../pages/NotFoundPage"));
-const DashboardPage = lazy(() => import("../../pages/DashboardPage"));
+const DashboardPage = lazy(() => import("../../features/dashboard/pages/DashboardPage"));
 const ForgotPasswordPage = lazy(() => import("../../features/auth/pages/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("../../features/auth/pages/ResetPasswordPage"));
 const VerifyEmailPage = lazy(() => import("../../features/auth/pages/VerifyEmailPage"));

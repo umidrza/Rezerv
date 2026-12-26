@@ -6,7 +6,7 @@ import SuccessMessage from "../../../components/SuccessMessage";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import { useState } from "react";
 import LoadingState from "../../../components/LoadingState";
-import { validateImageFiles } from "../../../utils/imageValidation";
+import { validateImageFiles } from "../utils/imageValidation";
 
 interface HotelImagesManagerProps {
     hotelId: string;

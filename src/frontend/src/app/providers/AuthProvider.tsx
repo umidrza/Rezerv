@@ -2,9 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ApiError } from "../../services/api";
-import { getCurrentUser, logoutUser } from "../../services/authService";
-import type { AuthUser } from "../../types/auth";
-import { AuthContext, getUserRoles } from "../../features/auth";
+import {
+  AuthContext,
+  getCurrentUser,
+  getUserRoles,
+  logoutUser,
+  type AuthUser,
+} from "../../features/auth";
 
 interface AuthProviderProps {
   children: ReactNode;

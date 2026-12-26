@@ -1,8 +1,7 @@
-import { BookingStatusBadge } from "../../features/bookings";
-import { formatBookingDate } from "../../features/bookings";
-import { formatCurrency } from "../../utils/formatCurrency";
-import EmptyState from "../../components/EmptyState";
-import type { Dashboard } from "../../types/dashboard";
+import { BookingStatusBadge, formatBookingDate } from "../../bookings";
+import { formatCurrency } from "../../../utils/formatCurrency";
+import EmptyState from "../../../components/EmptyState";
+import type { Dashboard } from "../types/dashboard";
 
 export default function RecentBookingsTable({ bookings }: { bookings: Dashboard["recentBookings"] }) {
   return (

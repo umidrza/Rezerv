@@ -2,12 +2,12 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, delay, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
-import API_BASE_URL from "../../services/api";
-import { createTestHotel } from "../../test/factories";
-import { server } from "../../test/mocks/server";
-import { renderWithProviders } from "../../test/test-utils";
+import API_BASE_URL from "../../../services/api";
+import { createTestHotel } from "../../../test/factories";
+import { server } from "../../../test/mocks/server";
+import { renderWithProviders } from "../../../test/test-utils";
 import HomePage from "./HomePage";
-import type { Hotel, PaginatedResult } from "../../features/hotels";
+import type { Hotel, PaginatedResult } from "../../hotels";
 
 describe("HomePage", () => {
     beforeEach(() => {

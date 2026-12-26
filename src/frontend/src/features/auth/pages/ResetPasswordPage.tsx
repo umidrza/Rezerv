@@ -8,7 +8,7 @@ import ErrorMessage from "../../../components/ErrorMessage";
 import FormField from "../../../components/FormField";
 import FormInput from "../../../components/FormInput";
 import SuccessMessage from "../../../components/SuccessMessage";
-import { resetPassword } from "../../../services/authService";
+import { resetPassword } from "../api/authService";
 import { readAuthLinkFragment, removeSensitiveAuthLinkParameters } from "../utils/authLink";
 import { Button } from "../../../components/ui/button";
 

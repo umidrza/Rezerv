@@ -12,7 +12,7 @@ import {
 import { MemoryRouter } from "react-router";
 import { AuthProvider } from "../app/providers/AuthProvider";
 import { useAuth } from "../features/auth";
-import type { AuthUser } from "../types/auth";
+import type { AuthUser } from "../features/auth";
 
 type ProviderProps = PropsWithChildren<{
     user?: AuthUser;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { validateImageFiles } from "../../../utils/imageValidation";
+import { validateImageFiles } from "../utils/imageValidation";
 import { useRoomImagePreviews } from "../hooks/useRoomImagePreviews";
 import RoomImageCard from "./RoomImageCard";
 import { useRoomImages } from "../hooks/useRoomImages";

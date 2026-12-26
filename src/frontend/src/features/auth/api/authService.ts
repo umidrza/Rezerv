@@ -1,4 +1,4 @@
-import { getJson, postJson } from "./api";
+import { getJson, postJson } from "../../../services/api";
 import type { AuthUser } from "../types/auth";
 
 export function loginUser(

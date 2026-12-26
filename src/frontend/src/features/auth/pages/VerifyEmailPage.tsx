@@ -8,7 +8,7 @@ import SuccessMessage from "../../../components/SuccessMessage";
 import {
     resendEmailVerification,
     verifyEmail,
-} from "../../../services/authService";
+} from "../api/authService";
 import { readAuthLinkFragment, removeSensitiveAuthLinkParameters } from "../utils/authLink";
 import { Button } from "../../../components/ui/button";
 

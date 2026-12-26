@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 
 import ErrorMessage from "../../../components/ErrorMessage";
-import { loginUser } from "../../../services/authService";
+import { loginUser } from "../api/authService";
 import { useAuth } from "../hooks/useAuth";
 import EmailField from "../../../components/ui/EmailField";
 import PasswordField from "../../../components/ui/PasswordField";

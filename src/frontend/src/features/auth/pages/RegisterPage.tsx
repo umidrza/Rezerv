@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { UserRound } from "lucide-react";
 
 import ErrorMessage from "../../../components/ErrorMessage";
-import { registerUser } from "../../../services/authService";
+import { registerUser } from "../api/authService";
 import EmailField from "../../../components/ui/EmailField";
 import PasswordField from "../../../components/ui/PasswordField";
 import { routes } from "../../../constants/routes";
