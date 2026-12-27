@@ -8,9 +8,6 @@ export interface NavigationLink {
 export const publicNavigationLinks: NavigationLink[] = [
   { label: "Home", to: routes.home },
   { label: "Explore Hotels", to: routes.hotels },
-];
-
-export const publicAnchorLinks = [
   { label: "About Us", to: routes.about },
   { label: "Contact", to: routes.contact },
   { label: "FAQ", to: routes.faq },

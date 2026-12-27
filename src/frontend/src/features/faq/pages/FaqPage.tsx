@@ -144,7 +144,7 @@ export default function FaqPage() {
                   className={`rounded-full border px-2 py-1 text-[9px] font-medium leading-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] ${
                     isSelected
                       ? "border-[#fff7ed] bg-[#fff7ed] text-[#783200]"
-                      : "border-[#71717a] bg-transparent text-white hover:border-white"
+                      : "border-[#71717a] bg-transparent text-[#52525B] hover:border-white"
                   }`}
                 >
                   {topic}

@@ -10,6 +10,7 @@ const HomePage = lazy(() => import("../../features/home/pages/HomePage"));
 const AboutPage = lazy(() => import("../../features/about/pages/AboutPage"));
 const ContactPage = lazy(() => import("../../features/contact/pages/ContactPage"));
 const FaqPage = lazy(() => import("../../features/faq/pages/FaqPage"));
+const LegalPage = lazy(() => import("../../features/legal/pages/LegalPage"));
 const ExploreHotelsPage = lazy(() => import("../../features/hotels/pages/ExploreHotelsPage"));
 const HotelDetailsPage = lazy(() => import("../../features/hotels/pages/HotelDetailsPage"));
 const RoomDetailsPage = lazy(() => import("../../features/hotels/pages/RoomDetailsPage"));
@@ -65,6 +66,7 @@ export default function AppRouter() {
           <Route path={routes.about} element={<LazyRoute><AboutPage /></LazyRoute>} />
           <Route path={routes.contact} element={<LazyRoute><ContactPage /></LazyRoute>} />
           <Route path={routes.faq} element={<LazyRoute><FaqPage /></LazyRoute>} />
+          <Route path={routes.legal} element={<LazyRoute><LegalPage /></LazyRoute>} />
           <Route path={routes.hotels} element={<LazyRoute><ExploreHotelsPage /></LazyRoute>} />
           <Route path={routes.forgotPassword} element={<LazyRoute><ForgotPasswordPage /></LazyRoute>} />
           <Route path={routes.resetPassword} element={<LazyRoute><ResetPasswordPage /></LazyRoute>} />

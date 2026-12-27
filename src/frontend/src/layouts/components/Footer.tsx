@@ -58,6 +58,9 @@ export default function Footer({ className = "" }: FooterProps) {
             <Link to={routes.myBookings} className={linkClass}>
               My Bookings
             </Link>
+            <Link to={routes.legal} className={linkClass}>
+              Privacy &amp; Terms
+            </Link>
           </nav>
         </div>
 

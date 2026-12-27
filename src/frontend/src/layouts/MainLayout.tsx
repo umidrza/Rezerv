@@ -13,7 +13,8 @@ export default function MainLayout() {
     const isSimplePublicPage =
         location.pathname === routes.about ||
         location.pathname === routes.contact ||
-        location.pathname === routes.faq;
+        location.pathname === routes.faq ||
+        location.pathname === routes.legal;
     const isSidebarPage =
         isAuthenticated &&
         (location.pathname === "/dashboard" ||

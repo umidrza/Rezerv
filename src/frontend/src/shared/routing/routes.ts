@@ -3,6 +3,7 @@ export const routes = {
   about: "/about",
   contact: "/contact",
   faq: "/faq",
+  legal: "/legal",
   login: "/login",
   register: "/register",
   forgotPassword: "/forgot-password",

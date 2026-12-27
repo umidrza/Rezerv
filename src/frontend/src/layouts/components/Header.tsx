@@ -21,7 +21,7 @@ import { useAuth } from "../../features/auth";
 import { routes } from "../../shared/routing/routes";
 import NavbarBrand from "./navigation/NavbarBrand";
 import NavbarActions from "./navigation/NavbarActions";
-import { publicNavigationLinks, publicAnchorLinks } from "../navigation";
+import { publicNavigationLinks } from "../navigation";
 import { getUnreadNotificationCount } from "../../features/notifications/api/notificationService";
 import { useAsyncData } from "../../shared/hooks/useAsyncData";
 
@@ -120,33 +120,10 @@ export default function Header({
           key={link.to}
           to={link.to}
           onClick={closeMenu}
+          aria-current={location.pathname === link.to ? "page" : undefined}
           className={linkClass(link.to)}
         >
           {link.to === routes.hotels ? t("nav.searchHotels") : link.label}
-        </Link>
-      ))}
-      {publicAnchorLinks.map((link) => (
-        <Link
-          key={link.to}
-          to={link.to}
-          onClick={closeMenu}
-          aria-current={
-            (link.to === routes.contact ||
-              link.to === routes.about ||
-              link.to === routes.faq) &&
-            location.pathname === link.to
-              ? "page"
-              : undefined
-          }
-          className={
-            link.to === routes.contact ||
-            link.to === routes.about ||
-            link.to === routes.faq
-              ? linkClass(link.to)
-              : "whitespace-nowrap py-5 text-[14px] font-semibold text-[#52525b] transition-colors hover:text-[#18181b]"
-          }
-        >
-          {link.label}
         </Link>
       ))}
     </>
