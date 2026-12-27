@@ -279,6 +279,7 @@ public static class DevelopmentDataSeeder
                     Name = item.Name,
                     Description = item.Description,
                     Capacity = item.Capacity,
+                    MaximumAdults = item.Capacity,
                     PricePerNight = item.Price
                 };
 

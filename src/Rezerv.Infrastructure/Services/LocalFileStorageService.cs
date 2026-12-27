@@ -98,7 +98,12 @@ public class LocalFileStorageService : IFileStorageService
             }
         }
 
-        var safeFolder = storageFolder.Equals("rooms", StringComparison.OrdinalIgnoreCase) ? "rooms" : "hotels";
+        var safeFolder = storageFolder.ToLowerInvariant() switch
+        {
+            "rooms" => "rooms",
+            "room-types" => "room-types",
+            _ => "hotels"
+        };
         var uploadsFolder = Path.Combine(UploadsRoot, safeFolder);
         Directory.CreateDirectory(uploadsFolder);
 
@@ -138,7 +143,11 @@ public class LocalFileStorageService : IFileStorageService
         if (string.IsNullOrWhiteSpace(fileName))
             return Task.CompletedTask;
 
-        var folder = imageUrl.Contains("/uploads/rooms/", StringComparison.OrdinalIgnoreCase) ? "rooms" : "hotels";
+        var folder = imageUrl.Contains("/uploads/rooms/", StringComparison.OrdinalIgnoreCase)
+            ? "rooms"
+            : imageUrl.Contains("/uploads/room-types/", StringComparison.OrdinalIgnoreCase)
+                ? "room-types"
+                : "hotels";
         var filePath = Path.Combine(UploadsRoot, folder, fileName);
         File.Delete(filePath);
 

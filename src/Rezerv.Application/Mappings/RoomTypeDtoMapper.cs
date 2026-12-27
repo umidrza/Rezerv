@@ -14,15 +14,30 @@ public static class RoomTypeDtoMapper
             Name = roomType.Name,
             Description = roomType.Description,
             Capacity = roomType.Capacity,
+            RoomSizeSquareMeters = roomType.RoomSizeSquareMeters,
+            MaximumAdults = roomType.MaximumAdults,
+            MaximumChildren = roomType.MaximumChildren,
             PricePerNight = roomType.PricePerNight,
             PhysicalRoomCount = roomType.Rooms.Count,
             ActiveRoomCount = roomType.Rooms.Count(room => room.IsActive),
-            ImageUrl = roomType.Rooms
-                .OrderBy(room => room.RoomNumber)
-                .Select(room => room.PrimaryImage == null
-                    ? null
-                    : room.PrimaryImage.ImageUrl)
-                .FirstOrDefault(imageUrl => imageUrl != null)
+            ImageUrl = roomType.Images
+                .OrderBy(image => image.DisplayOrder)
+                .Select(image => image.ImageUrl)
+                .FirstOrDefault()
+                ?? roomType.Rooms
+                    .OrderBy(room => room.RoomNumber)
+                    .Select(room => room.PrimaryImage == null
+                        ? null
+                        : room.PrimaryImage.ImageUrl)
+                    .FirstOrDefault(imageUrl => imageUrl != null),
+            Beds = roomType.Beds
+                .OrderBy(bed => bed.BedType)
+                .Select(bed => new RoomTypeBedDto(bed.BedType, bed.Quantity))
+                .ToList(),
+            Amenities = roomType.Amenities
+                .OrderBy(amenity => amenity.Name)
+                .Select(amenity => amenity.Name)
+                .ToList()
         };
     }
 }

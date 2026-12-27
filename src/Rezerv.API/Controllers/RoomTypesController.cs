@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Rezerv.Application.DTOs.RoomType;
 using Rezerv.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Rezerv.Application.Constants;
 namespace Rezerv.API.Controllers;
 
 [ApiController]
@@ -33,6 +35,35 @@ public class RoomTypesController : ApiControllerBase
             cancellationToken);
 
         return Ok(roomType);
+    }
+
+    /// <summary>Creates a room type and generates its physical rooms.</summary>
+    [HttpPost("wizard")]
+    [Authorize(Roles = "Admin,HotelManager")]
+    [RequestSizeLimit(ImageUploadLimits.MaxRoomTypeMultipartRequestSizeBytes)]
+    [RequestFormLimits(
+        MultipartBodyLengthLimit = ImageUploadLimits.MaxRoomTypeMultipartRequestSizeBytes)]
+    [ProducesResponseType(typeof(RoomTypeDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CreateRoomTypeWizard(
+        [FromForm] CreateRoomTypeWizardDto dto,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var roomType = await _roomTypeService.CreateRoomTypeWizardAsync(
+            dto,
+            userId,
+            User.IsInRole("Admin"),
+            cancellationToken);
+
+        return CreatedAtAction(
+            nameof(GetRoomType),
+            new { id = roomType.Id },
+            roomType);
     }
 
     [HttpPut("{id:guid}")]

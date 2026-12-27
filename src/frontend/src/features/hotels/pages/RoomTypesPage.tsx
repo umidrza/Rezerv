@@ -87,8 +87,9 @@ export default function RoomTypesPage() {
       <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#fed7aa] bg-[#fff7ed] px-4 py-3 text-xs leading-5 text-[#783200]">
         <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p>
-          Each <strong>Room Type</strong> defines a sellable category. Add
-          physical rooms to a type to make units available for booking.
+          Each <strong>Room Type</strong> defines a sellable category. Creating
+          one also adds its initial physical rooms, which you can manage from
+          the availability page.
         </p>
       </div>
 

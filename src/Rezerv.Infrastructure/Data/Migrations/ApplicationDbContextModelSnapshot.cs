@@ -704,6 +704,16 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<Guid>("HotelId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("MaximumAdults")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("MaximumChildren")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -712,11 +722,104 @@ namespace Rezerv.Infrastructure.Data.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
+                    b.Property<decimal>("RoomSizeSquareMeters")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasDefaultValue(0m);
+
                     b.HasKey("Id");
 
                     b.HasIndex("HotelId");
 
                     b.ToTable("RoomTypes");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomTypeAmenity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("RoomTypeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomTypeId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("RoomTypeAmenities");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomTypeBed", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BedType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RoomTypeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomTypeId", "BedType")
+                        .IsUnique();
+
+                    b.ToTable("RoomTypeBeds");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomTypeImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AltText")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("RoomTypeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomTypeId")
+                        .IsUnique()
+                        .HasFilter("\"IsPrimary\" = TRUE");
+
+                    b.HasIndex("RoomTypeId", "DisplayOrder")
+                        .IsUnique();
+
+                    b.ToTable("RoomTypeImages");
                 });
 
             modelBuilder.Entity("Rezerv.Domain.Entities.UserNotification", b =>
@@ -1126,6 +1229,39 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Navigation("Room");
                 });
 
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomTypeAmenity", b =>
+                {
+                    b.HasOne("Rezerv.Domain.Entities.RoomType", "RoomType")
+                        .WithMany("Amenities")
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RoomType");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomTypeBed", b =>
+                {
+                    b.HasOne("Rezerv.Domain.Entities.RoomType", "RoomType")
+                        .WithMany("Beds")
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RoomType");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.RoomTypeImage", b =>
+                {
+                    b.HasOne("Rezerv.Domain.Entities.RoomType", "RoomType")
+                        .WithMany("Images")
+                        .HasForeignKey("RoomTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RoomType");
+                });
+
             modelBuilder.Entity("Rezerv.Domain.Entities.RoomType", b =>
                 {
                     b.HasOne("Rezerv.Domain.Entities.Hotel", "Hotel")
@@ -1188,6 +1324,12 @@ namespace Rezerv.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Rezerv.Domain.Entities.RoomType", b =>
                 {
+                    b.Navigation("Amenities");
+
+                    b.Navigation("Beds");
+
+                    b.Navigation("Images");
+
                     b.Navigation("Rooms");
                 });
 #pragma warning restore 612, 618

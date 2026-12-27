@@ -16,6 +16,9 @@ public interface IRoomTypeRepository
     Task<List<RoomType>> GetByHotelIdWithInventoryAsync(
         Guid hotelId,
         CancellationToken cancellationToken = default);
+    Task<List<string>> GetRoomNumbersByHotelIdAsync(
+        Guid hotelId,
+        CancellationToken cancellationToken = default);
     Task AddAsync(
         RoomType roomType,
         CancellationToken cancellationToken = default);

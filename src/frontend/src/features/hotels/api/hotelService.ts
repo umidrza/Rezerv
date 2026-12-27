@@ -1,5 +1,6 @@
 
 import {
+  apiRequest,
   buildQueryString,
   getJson,
   postJson,
@@ -15,6 +16,7 @@ import type {
 
 import type {
   CreateRoomTypeRequest,
+  CreateRoomTypeWizardRequest,
   RoomType,
   UpdateRoomTypeRequest,
 } from "../types/roomType";
@@ -61,6 +63,35 @@ export function createRoomType(
   data: CreateRoomTypeRequest
 ): Promise<RoomType> {
   return postJson<RoomType>("/roomtypes", data);
+}
+
+export function createRoomTypeWizard(
+  data: CreateRoomTypeWizardRequest
+): Promise<RoomType> {
+  const formData = new FormData();
+  formData.append("HotelId", data.hotelId);
+  formData.append("Name", data.name);
+  formData.append("Description", data.description);
+  formData.append("RoomSizeSquareMeters", String(data.roomSizeSquareMeters));
+  formData.append("NumberOfPhysicalRooms", String(data.numberOfPhysicalRooms));
+  formData.append("MaximumAdults", String(data.maximumAdults));
+  formData.append("MaximumChildren", String(data.maximumChildren));
+  formData.append("RoomNumberPrefix", data.roomNumberPrefix);
+  formData.append("Floor", String(data.floor));
+  formData.append("PricePerNight", String(data.pricePerNight));
+  data.beds.forEach((bed, index) => {
+    formData.append(`Beds[${index}].BedType`, bed.bedType);
+    formData.append(`Beds[${index}].Quantity`, String(bed.quantity));
+  });
+  data.amenities.forEach((amenity, index) => {
+    formData.append(`Amenities[${index}]`, amenity);
+  });
+  data.images.forEach((image) => formData.append("Images", image));
+
+  return apiRequest<RoomType>("/roomtypes/wizard", {
+    method: "POST",
+    body: formData,
+  });
 }
 
 export function updateRoomType(

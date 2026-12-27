@@ -64,6 +64,15 @@ export default function RoomTypeCard({
           {physicalRoomCount}{" "}
           {physicalRoomCount === 1 ? "physical room" : "physical rooms"}
         </p>
+        {(roomType.roomSizeSquareMeters || roomType.beds?.length) && (
+          <p className="mt-1 text-[11px] text-[#71717a]">
+            {roomType.roomSizeSquareMeters
+              ? `${roomType.roomSizeSquareMeters} m²`
+              : ""}
+            {roomType.roomSizeSquareMeters && roomType.beds?.length ? " · " : ""}
+            {roomType.beds?.map((bed) => `${bed.quantity} × ${bed.bedType}`).join(", ")}
+          </p>
+        )}
         <p className="mt-1 text-[11px] font-semibold text-[#783200]">
           {activeRoomCount} available{" "}
           {activeRoomCount === 1 ? "unit" : "units"}

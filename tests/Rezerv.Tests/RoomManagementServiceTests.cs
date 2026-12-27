@@ -503,7 +503,7 @@ public sealed class RoomManagementServiceTests
     {
         var roomType = CreateRoomType();
         var roomTypeRepository = new Mock<IRoomTypeRepository>();
-        roomTypeRepository.Setup(x => x.GetByIdAsync(
+        roomTypeRepository.Setup(x => x.GetByIdWithInventoryAsync(
                 roomType.Id,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(roomType);

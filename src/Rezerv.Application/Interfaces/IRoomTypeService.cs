@@ -9,6 +9,11 @@ public interface IRoomTypeService
         Guid userId,
         bool isAdmin,
         CancellationToken cancellationToken = default);
+    Task<RoomTypeDto> CreateRoomTypeWizardAsync(
+        CreateRoomTypeWizardDto dto,
+        Guid userId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default);
     Task<RoomTypeDto?> UpdateRoomTypeAsync(
         Guid id,
         UpdateRoomTypeDto dto,

@@ -15,6 +15,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
     public DbSet<Hotel> Hotels { get; set; }
     public DbSet<RoomType> RoomTypes { get; set; }
+    public DbSet<RoomTypeBed> RoomTypeBeds { get; set; }
+    public DbSet<RoomTypeAmenity> RoomTypeAmenities { get; set; }
+    public DbSet<RoomTypeImage> RoomTypeImages { get; set; }
     public DbSet<Room> Rooms { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<HotelManager> HotelManagers { get; set; }
@@ -112,7 +115,61 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
         modelBuilder.Entity<RoomType>(entity =>
         {
+            entity.Property(roomType => roomType.RoomSizeSquareMeters)
+                .HasPrecision(8, 2)
+                .HasDefaultValue(0m);
+            entity.Property(roomType => roomType.MaximumAdults)
+                .HasDefaultValue(0);
+            entity.Property(roomType => roomType.MaximumChildren)
+                .HasDefaultValue(0);
             entity.HasIndex(roomType => roomType.HotelId);
+        });
+
+        modelBuilder.Entity<RoomTypeBed>(entity =>
+        {
+            entity.HasKey(bed => bed.Id);
+            entity.Property(bed => bed.BedType)
+                .IsRequired()
+                .HasMaxLength(40);
+            entity.HasOne(bed => bed.RoomType)
+                .WithMany(roomType => roomType.Beds)
+                .HasForeignKey(bed => bed.RoomTypeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(bed => new { bed.RoomTypeId, bed.BedType })
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<RoomTypeAmenity>(entity =>
+        {
+            entity.HasKey(amenity => amenity.Id);
+            entity.Property(amenity => amenity.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.HasOne(amenity => amenity.RoomType)
+                .WithMany(roomType => roomType.Amenities)
+                .HasForeignKey(amenity => amenity.RoomTypeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(amenity => new { amenity.RoomTypeId, amenity.Name })
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<RoomTypeImage>(entity =>
+        {
+            entity.HasKey(image => image.Id);
+            entity.Property(image => image.ImageUrl)
+                .IsRequired()
+                .HasMaxLength(2048);
+            entity.Property(image => image.AltText)
+                .HasMaxLength(500);
+            entity.HasOne(image => image.RoomType)
+                .WithMany(roomType => roomType.Images)
+                .HasForeignKey(image => image.RoomTypeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(image => new { image.RoomTypeId, image.DisplayOrder })
+                .IsUnique();
+            entity.HasIndex(image => image.RoomTypeId)
+                .IsUnique()
+                .HasFilter("\"IsPrimary\" = TRUE");
         });
 
         modelBuilder.Entity<Room>(entity =>

@@ -28,8 +28,12 @@ public class RoomTypeRepository : IRoomTypeRepository
         CancellationToken cancellationToken = default)
     {
         return await _context.RoomTypes
+            .AsSplitQuery()
             .Include(roomType => roomType.Rooms)
                 .ThenInclude(room => room.PrimaryImage)
+            .Include(roomType => roomType.Beds)
+            .Include(roomType => roomType.Amenities)
+            .Include(roomType => roomType.Images)
             .FirstOrDefaultAsync(rt => rt.Id == id, cancellationToken);
     }
 
@@ -49,8 +53,23 @@ public class RoomTypeRepository : IRoomTypeRepository
     {
         return await _context.RoomTypes
             .Where(rt => rt.HotelId == hotelId)
+            .AsSplitQuery()
             .Include(roomType => roomType.Rooms)
                 .ThenInclude(room => room.PrimaryImage)
+            .Include(roomType => roomType.Beds)
+            .Include(roomType => roomType.Amenities)
+            .Include(roomType => roomType.Images)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<string>> GetRoomNumbersByHotelIdAsync(
+        Guid hotelId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Rooms
+            .Where(room => room.RoomType.HotelId == hotelId)
+            .Select(room => room.RoomNumber)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
     }
