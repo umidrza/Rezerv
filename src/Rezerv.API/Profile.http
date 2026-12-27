@@ -1,0 +1,26 @@
+@baseUrl = http://localhost:5218/api
+
+### Get the authenticated user's profile
+GET {{baseUrl}}/profile
+
+### Save personal information
+PUT {{baseUrl}}/profile/personal-information
+Content-Type: application/json
+
+{
+  "firstName": "Alex",
+  "lastName": "Vance",
+  "phoneNumber": "+994 50 555 0142",
+  "dateOfBirth": "1992-06-14",
+  "countryOrRegion": "Azerbaijan"
+}
+
+### Save stay preferences
+PUT {{baseUrl}}/profile/stay-preferences
+Content-Type: application/json
+
+{
+  "preferredBedType": "King Bed",
+  "floorPreference": "High floor, away from elevator",
+  "specialRequests": "Non-smoking room; early check-in preferred when available."
+}

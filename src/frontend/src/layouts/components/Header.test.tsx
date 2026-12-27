@@ -62,6 +62,7 @@ describe("Header", () => {
         ["/my-bookings", "My Bookings"],
         ["/my-favorites", "My Favorites"],
         ["/my-hotels", "My Hotels"],
+        ["/profile", "My Profile"],
     ])("uses the same sidebar style on %s", (path, label) => {
         mockAuth({
             isAuthenticated: true,
@@ -112,6 +113,7 @@ function mockAuth(overrides: Partial<ReturnType<typeof useAuth>>) {
         isHotelManager: false,
         isCustomer: false,
         login: vi.fn(),
+        updateName: vi.fn(),
         logout: vi.fn().mockResolvedValue(undefined),
         ...overrides,
     });

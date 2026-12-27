@@ -11,6 +11,7 @@ export const routes = {
   myBookings: "/my-bookings",
   myFavorites: "/my-favorites",
   myHotels: "/my-hotels",
+  profile: "/profile",
   checkout: "/checkout",
 } as const;
 

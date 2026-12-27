@@ -9,6 +9,7 @@ interface AuthContextType {
     isHotelManager: boolean;
     isCustomer: boolean;
     login: (user: AuthUser) => void;
+    updateName: (name: string) => void;
     logout: () => Promise<void>;
 }
 

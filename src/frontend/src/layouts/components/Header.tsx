@@ -11,6 +11,7 @@ import {
   Menu,
   Search,
   Settings,
+  UserRound,
   X,
 } from "lucide-react";
 import ErrorMessage from "../../shared/components/ErrorMessage";
@@ -149,6 +150,13 @@ export default function Header({
       >
         Notifications
       </Link>
+      <Link
+        to={routes.profile}
+        onClick={closeMenu}
+        className={linkClass(routes.profile)}
+      >
+        My Profile
+      </Link>
 
       {isCustomer && (
         <>
@@ -187,7 +195,8 @@ export default function Header({
       location.pathname === routes.notifications ||
       location.pathname === routes.myBookings ||
       location.pathname === routes.myFavorites ||
-      location.pathname === routes.myHotels;
+      location.pathname === routes.myHotels ||
+      location.pathname === routes.profile;
 
     if (!isSidebarPage) {
       return (
@@ -255,7 +264,7 @@ export default function Header({
           <div className="ml-5 hidden items-center border-l border-[#e4e4e7] pl-5 text-[11px] text-[#71717a] sm:flex">
             <span>{isAdmin ? "Administrator Portal" : isHotelManager ? "Hotel Manager Portal" : "Customer Portal"}</span>
             <span className="mx-2 text-[#a1a1aa]">/</span>
-            <span className="font-semibold text-[#18181b]">{location.pathname === routes.dashboard ? "Dashboard" : location.pathname === routes.notifications ? "Notifications" : "Rezerv"}</span>
+            <span className="font-semibold text-[#18181b]">{location.pathname === routes.dashboard ? "Dashboard" : location.pathname === routes.notifications ? "Notifications" : location.pathname === routes.profile ? "My Profile" : "Rezerv"}</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <Link to={routes.hotels} className="hidden h-9 items-center gap-2 rounded-[8px] border border-[#e4e4e7] px-3 text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa] md:flex">
@@ -311,6 +320,9 @@ export default function Header({
             ) : unreadNotifications.data > 0 && (
               <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c84b09] px-1 text-[10px] text-white">{unreadNotifications.data > 99 ? "99+" : unreadNotifications.data}</span>
             )}</>}
+          </Link>
+          <Link to={routes.profile} onClick={closeMenu} title="My Profile" aria-current={location.pathname === routes.profile ? "page" : undefined} className={`${sidebarLinkClass(routes.profile)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
+            <UserRound size={15} /> {!sidebarCollapsed && "My Profile"}
           </Link>
           <Link to={routes.dashboard} onClick={closeMenu} title="Account Settings" className={`${sidebarLinkClass(routes.dashboard)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
             <Settings size={15} /> {!sidebarCollapsed && "Account Settings"}

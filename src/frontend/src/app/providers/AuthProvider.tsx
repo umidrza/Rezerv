@@ -31,6 +31,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoading(false);
   }, []);
 
+  const updateName = useCallback((name: string) => {
+    setUser((currentUser) =>
+      currentUser ? { ...currentUser, name } : currentUser,
+    );
+  }, []);
+
   const logout = useCallback(async () => {
     const generation = ++sessionGeneration.current;
     await logoutUser();
@@ -94,6 +100,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isHotelManager,
         isCustomer,
         login,
+        updateName,
         logout,
       }}
     >
