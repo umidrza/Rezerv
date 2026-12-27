@@ -12,6 +12,7 @@ export const routes = {
   myFavorites: "/my-favorites",
   myHotels: "/my-hotels",
   profile: "/profile",
+  accountSettings: "/account-settings",
   checkout: "/checkout",
 } as const;
 

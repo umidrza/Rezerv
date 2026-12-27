@@ -121,6 +121,7 @@ public sealed class NotificationRepository(
             existing.BookingNotificationsEnabled =
                 preferences.BookingNotificationsEnabled;
             existing.PriceAlertsEnabled = preferences.PriceAlertsEnabled;
+            existing.SeasonalOffersEnabled = preferences.SeasonalOffersEnabled;
             existing.SecurityNotificationsEnabled =
                 preferences.SecurityNotificationsEnabled;
             existing.UpdatedAt = preferences.UpdatedAt;

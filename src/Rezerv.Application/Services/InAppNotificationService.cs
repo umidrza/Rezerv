@@ -74,6 +74,7 @@ public sealed class InAppNotificationService(
             UserId = userId,
             BookingNotificationsEnabled = request.BookingNotificationsEnabled,
             PriceAlertsEnabled = request.PriceAlertsEnabled,
+            SeasonalOffersEnabled = request.SeasonalOffersEnabled,
             SecurityNotificationsEnabled = request.SecurityNotificationsEnabled,
             UpdatedAt = DateTimeOffset.UtcNow
         };
@@ -274,6 +275,7 @@ public sealed class InAppNotificationService(
         new(
             preferences.BookingNotificationsEnabled,
             preferences.PriceAlertsEnabled,
+            preferences.SeasonalOffersEnabled,
             preferences.SecurityNotificationsEnabled);
 
     private static string FormatDate(DateTime date) =>

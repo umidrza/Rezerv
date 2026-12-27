@@ -56,6 +56,7 @@ export async function apiRequest<T>(
     if (response.status === 401) {
         if (
             endpoint !== "/auth/login" &&
+            !endpoint.startsWith("/auth/two-factor/") &&
             endpoint !== "/auth/register" &&
             endpoint !== "/auth/me"
         ) {

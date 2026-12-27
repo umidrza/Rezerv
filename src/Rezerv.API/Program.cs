@@ -73,6 +73,9 @@ builder.Services
     .AddOptions<PaymentSettings>()
     .Bind(builder.Configuration.GetSection(PaymentSettings.SectionName))
     .ValidateOnStart();
+builder.Services
+    .AddOptions<TwilioSettings>()
+    .Bind(builder.Configuration.GetSection(TwilioSettings.SectionName));
 
 builder.Services
     .AddAuthentication(options =>
@@ -122,9 +125,13 @@ builder.Services
             {
                 var subject = context.Principal?.FindFirst(
                     JwtRegisteredClaimNames.Sub)?.Value;
+                var sessionIds = context.Principal?.FindAll(
+                    JwtRegisteredClaimNames.Jti).ToArray() ?? [];
                 var securityStamps = context.Principal?.FindAll(
                     "security_stamp").ToArray() ?? [];
                 if (!Guid.TryParse(subject, out var userId) ||
+                    sessionIds.Length != 1 ||
+                    !Guid.TryParse(sessionIds[0].Value, out var sessionId) ||
                     securityStamps.Length != 1 ||
                     string.IsNullOrWhiteSpace(securityStamps[0].Value))
                 {
@@ -135,13 +142,25 @@ builder.Services
 
                 var userManager = context.HttpContext.RequestServices
                     .GetRequiredService<UserManager<ApplicationUser>>();
+                var accountSettingsService = context.HttpContext.RequestServices
+                    .GetRequiredService<IAccountSettingsService>();
                 var user = await userManager.FindByIdAsync(userId.ToString());
                 if (user is null ||
+                    !user.IsActive ||
                     !user.EmailConfirmed ||
                     !string.Equals(
                         user.SecurityStamp,
                         securityStamp,
                         StringComparison.Ordinal))
+                {
+                    context.Fail("Session is no longer valid.");
+                    return;
+                }
+
+                if (!await accountSettingsService.IsSessionActiveAsync(
+                        userId,
+                        sessionId,
+                        context.HttpContext.RequestAborted))
                 {
                     context.Fail("Session is no longer valid.");
                     return;
@@ -214,6 +233,7 @@ builder.Services.AddHealthChecks()
 builder.Services.AddCors();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAccountSettingsService, AccountSettingsService>();
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
@@ -241,8 +261,10 @@ builder.Services.AddScoped<IHotelFavoriteService, HotelFavoriteService>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IInAppNotificationService, InAppNotificationService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<ISmsSender, TwilioSmsSender>();
 builder.Services.AddScoped<IBookingNotificationService, BookingNotificationService>();
 builder.Services.AddHttpClient("Stripe");
+builder.Services.AddHttpClient("Twilio");
 builder.Services.AddScoped<IPaymentGateway, StripePaymentGateway>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 

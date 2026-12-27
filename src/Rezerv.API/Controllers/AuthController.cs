@@ -1,13 +1,11 @@
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Options;
 using Rezerv.API.Authentication;
 using Rezerv.Application.DTOs.Auth;
 using Rezerv.Application.Interfaces;
-using Rezerv.Infrastructure.Settings;
-using Microsoft.AspNetCore.Identity;
-using Rezerv.Infrastructure.Identity;
+using Rezerv.Application.DTOs.AccountSettings;
 
 namespace Rezerv.API.Controllers;
 
@@ -19,24 +17,21 @@ public class AuthController : ApiControllerBase
         TimeSpan.FromDays(30);
 
     private readonly IAuthService _authService;
-    private readonly JwtSettings _jwtSettings;
+    private readonly IAccountSettingsService _accountSettingsService;
     private readonly IHostEnvironment _environment;
-    private readonly UserManager<ApplicationUser> _userManager;
     private readonly IInAppNotificationService? _inAppNotificationService;
     private readonly ILogger<AuthController>? _logger;
 
     public AuthController(
         IAuthService authService,
-        IOptions<JwtSettings> jwtOptions,
+        IAccountSettingsService accountSettingsService,
         IHostEnvironment environment,
-        UserManager<ApplicationUser> userManager,
         IInAppNotificationService? inAppNotificationService = null,
         ILogger<AuthController>? logger = null)
     {
         _authService = authService;
-        _jwtSettings = jwtOptions.Value;
+        _accountSettingsService = accountSettingsService;
         _environment = environment;
-        _userManager = userManager;
         _inAppNotificationService = inAppNotificationService;
         _logger = logger;
     }
@@ -68,30 +63,18 @@ public class AuthController : ApiControllerBase
         try
         {
             var result = await _authService.LoginAsync(dto, cancellationToken);
-            SetAuthCookie(result.Token, dto.RememberMe);
-
-            if (_inAppNotificationService is not null)
+            if (result.ChallengeId is Guid challengeId)
             {
-                try
-                {
-                    await _inAppNotificationService.NotifySecuritySignInAsync(
-                        result.User.Id,
-                        cancellationToken);
-                }
-                catch (OperationCanceledException) when (
-                    cancellationToken.IsCancellationRequested)
-                {
-                }
-                catch (Exception exception)
-                {
-                    _logger?.LogError(
-                        exception,
-                        "Could not create sign-in notification for user {UserId}.",
-                        result.User.Id);
-                }
+                return Accepted(new TwoFactorChallengeResponse(
+                    challengeId,
+                    result.AvailableChannels));
             }
 
-            return Ok(result.User);
+            if (result.Authentication is null)
+                throw new InvalidOperationException("The login result is incomplete.");
+
+            await CompleteLoginAsync(result.Authentication, dto.RememberMe, cancellationToken);
+            return Ok(result.Authentication.User);
         }
         catch (UnauthorizedAccessException)
         {
@@ -99,6 +82,61 @@ public class AuthController : ApiControllerBase
                 statusCode: StatusCodes.Status401Unauthorized,
                 title: "Unauthorized",
                 detail: "Invalid email or password.");
+        }
+    }
+
+    [HttpPost("two-factor/send")]
+    [EnableRateLimiting("Auth")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> SendTwoFactorCode(
+        SendTwoFactorCodeRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _authService.SendTwoFactorCodeAsync(
+                request.ChallengeId,
+                request.Channel,
+                cancellationToken);
+            return NoContent();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
+        }
+        catch (InvalidOperationException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return ValidationProblem(ModelState);
+        }
+    }
+
+    [HttpPost("two-factor/verify")]
+    [EnableRateLimiting("Auth")]
+    [ProducesResponseType<AuthUserDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> VerifyTwoFactorCode(
+        VerifyTwoFactorCodeRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var authentication = await _authService.VerifyTwoFactorCodeAsync(
+                request.ChallengeId,
+                request.Code,
+                cancellationToken);
+            await CompleteLoginAsync(
+                authentication,
+                authentication.RememberMe,
+                cancellationToken);
+            return Ok(authentication.User);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized();
         }
     }
 
@@ -121,19 +159,15 @@ public class AuthController : ApiControllerBase
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (TryGetUserId(out var userId))
+        if (TryGetUserId(out var userId) &&
+            Guid.TryParse(
+                User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value,
+                out var sessionId))
         {
-            var user = await _userManager.FindByIdAsync(userId.ToString());
-            if (user is not null)
-            {
-                var result = await _userManager.UpdateSecurityStampAsync(user);
-                if (!result.Succeeded)
-                {
-                    DeleteAuthCookie();
-                    throw new InvalidOperationException(
-                        "Logout could not invalidate the current session.");
-                }
-            }
+            await _accountSettingsService.RevokeSessionAsync(
+                userId,
+                sessionId,
+                cancellationToken);
         }
 
         DeleteAuthCookie();
@@ -227,6 +261,48 @@ public class AuthController : ApiControllerBase
                 ? DateTimeOffset.UtcNow.Add(RememberMeLifetime)
                 : null
         });
+    }
+
+    private async Task CompleteLoginAsync(
+        AuthResponseDto authentication,
+        bool rememberMe,
+        CancellationToken cancellationToken)
+    {
+        var token = new JwtSecurityTokenHandler().ReadJwtToken(authentication.Token);
+        if (!Guid.TryParse(
+                token.Claims.FirstOrDefault(
+                    claim => claim.Type == JwtRegisteredClaimNames.Jti)?.Value,
+                out var sessionId))
+        {
+            throw new InvalidOperationException("The generated login session is invalid.");
+        }
+
+        await _accountSettingsService.RegisterSessionAsync(
+            authentication.User.Id,
+            sessionId,
+            Request.Headers.UserAgent.ToString(),
+            cancellationToken);
+        SetAuthCookie(authentication.Token, rememberMe);
+
+        if (_inAppNotificationService is null)
+            return;
+
+        try
+        {
+            await _inAppNotificationService.NotifySecuritySignInAsync(
+                authentication.User.Id,
+                cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogError(
+                exception,
+                "Could not create sign-in notification for user {UserId}.",
+                authentication.User.Id);
+        }
     }
 
     private bool ShouldUseSecureCookie() =>

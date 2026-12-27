@@ -8,8 +8,18 @@ public interface IAuthService
         RegisterDto dto,
         CancellationToken cancellationToken = default);
 
-    Task<AuthResponseDto> LoginAsync(
+    Task<AuthLoginResult> LoginAsync(
         LoginDto dto,
+        CancellationToken cancellationToken = default);
+
+    Task SendTwoFactorCodeAsync(
+        Guid challengeId,
+        string channel,
+        CancellationToken cancellationToken = default);
+
+    Task<AuthResponseDto> VerifyTwoFactorCodeAsync(
+        Guid challengeId,
+        string code,
         CancellationToken cancellationToken = default);
 
     Task<AuthUserDto?> GetCurrentUserAsync(

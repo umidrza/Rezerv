@@ -19,6 +19,7 @@ const HotelBookingsPage = lazy(() => import("../../features/bookings/pages/Hotel
 const RoomManagementPage = lazy(() => import("../../features/hotels/pages/RoomManagementPage"));
 const MyFavoritesPage = lazy(() => import("../../features/hotels/pages/MyFavoritesPage"));
 const MyProfilePage = lazy(() => import("../../features/profile/pages/MyProfilePage"));
+const AccountSettingsPage = lazy(() => import("../../features/account-settings/pages/AccountSettingsPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const DashboardPage = lazy(() => import("../../features/dashboard/pages/DashboardPage"));
 const NotificationsPage = lazy(() => import("../../features/notifications/pages/NotificationsPage"));
@@ -74,6 +75,7 @@ export default function AppRouter() {
             <Route path={routes.dashboard} element={<LazyRoute><DashboardPage /></LazyRoute>} />
             <Route path={routes.notifications} element={<LazyRoute><NotificationsPage /></LazyRoute>} />
             <Route path={routes.profile} element={<LazyRoute><MyProfilePage /></LazyRoute>} />
+            <Route path={routes.accountSettings} element={<LazyRoute><AccountSettingsPage /></LazyRoute>} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["Customer"]} />}>

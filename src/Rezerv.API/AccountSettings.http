@@ -1,0 +1,107 @@
+@baseUrl = http://localhost:5218/api
+@cookie = rezerv.auth={{authCookie}}
+@challengeId = 24e5c27f-2e96-43b0-bab5-ef54d1099487
+@sessionId = 83891a4b-54b9-4ad0-9f7d-1dce467bcd0b
+
+### Start sign-in; a 202 response indicates a pending 2FA challenge
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "guest@example.test",
+  "password": "replace-with-a-test-password",
+  "rememberMe": true
+}
+
+### Send the one-time code to a verified channel
+POST {{baseUrl}}/auth/two-factor/send
+Content-Type: application/json
+
+{
+  "challengeId": "{{challengeId}}",
+  "channel": "email"
+}
+
+### Complete sign-in with the one-time code
+POST {{baseUrl}}/auth/two-factor/verify
+Content-Type: application/json
+
+{
+  "challengeId": "{{challengeId}}",
+  "code": "123456"
+}
+
+### Get account settings
+GET {{baseUrl}}/account-settings
+Cookie: {{cookie}}
+
+### Save language and currency preferences
+PUT {{baseUrl}}/account-settings/preferences
+Cookie: {{cookie}}
+Content-Type: application/json
+
+{
+  "language": "en",
+  "currency": "USD"
+}
+
+### Change password (the current sessions are revoked)
+PUT {{baseUrl}}/account-settings/password
+Cookie: {{cookie}}
+Content-Type: application/json
+
+{
+  "currentPassword": "replace-with-a-test-password",
+  "newPassword": "replace-with-a-new-test-password"
+}
+
+### Send phone verification code through Twilio
+POST {{baseUrl}}/account-settings/phone/send-verification
+Cookie: {{cookie}}
+
+### Confirm the phone verification code
+POST {{baseUrl}}/account-settings/phone/verify
+Cookie: {{cookie}}
+Content-Type: application/json
+
+{
+  "code": "123456"
+}
+
+### Enable two-factor authentication after verifying email and phone
+PUT {{baseUrl}}/account-settings/two-factor
+Cookie: {{cookie}}
+Content-Type: application/json
+
+{
+  "enabled": true
+}
+
+### List active sessions
+GET {{baseUrl}}/account-settings/sessions
+Cookie: {{cookie}}
+
+### Revoke one session
+DELETE {{baseUrl}}/account-settings/sessions/{{sessionId}}
+Cookie: {{cookie}}
+
+### Update in-app notification preferences
+PUT {{baseUrl}}/notifications/preferences
+Cookie: {{cookie}}
+Content-Type: application/json
+
+{
+  "bookingNotificationsEnabled": true,
+  "priceAlertsEnabled": true,
+  "seasonalOffersEnabled": true,
+  "securityNotificationsEnabled": true
+}
+
+### Deactivate the account; data is retained and future sign-ins are blocked
+POST {{baseUrl}}/account-settings/deactivate
+Cookie: {{cookie}}
+Content-Type: application/json
+
+{
+  "password": "replace-with-a-test-password"
+}

@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
@@ -372,17 +373,18 @@ public sealed class AuthServiceTests
             Password = "correct-password"
         });
 
-        response.User.Id.Should().Be(user.Id);
-        response.User.Email.Should().Be(user.Email);
-        response.User.Roles.Should().Contain("HotelManager");
-        var token = new JwtSecurityTokenHandler().ReadJwtToken(response.Token);
+        response.Authentication.Should().NotBeNull();
+        response.Authentication!.User.Id.Should().Be(user.Id);
+        response.Authentication.User.Email.Should().Be(user.Email);
+        response.Authentication.User.Roles.Should().Contain("HotelManager");
+        var token = new JwtSecurityTokenHandler().ReadJwtToken(response.Authentication.Token);
         token.Subject.Should().Be(user.Id.ToString());
         token.Claims.Should().Contain(claim =>
             claim.Type == JwtRegisteredClaimNames.Email &&
             claim.Value == user.Email);
         token.Claims.Should().Contain(claim =>
             claim.Type == "role" && claim.Value == "HotelManager");
-        ValidateTokenSignatureAndClaims(response.Token);
+        ValidateTokenSignatureAndClaims(response.Authentication.Token);
     }
 
     [Fact]
@@ -570,7 +572,15 @@ public sealed class AuthServiceTests
         });
 
         return (
-            new AuthService(userManager.Object, signInManager.Object, settings),
+            new AuthService(
+                userManager.Object,
+                signInManager.Object,
+                settings,
+                new Rezerv.Infrastructure.Data.ApplicationDbContext(
+                    new DbContextOptionsBuilder<Rezerv.Infrastructure.Data.ApplicationDbContext>()
+                        .UseSqlite("Data Source=:memory:")
+                        .Options),
+                Mock.Of<Rezerv.Application.Interfaces.ISmsSender>()),
             userManager,
             signInManager);
     }

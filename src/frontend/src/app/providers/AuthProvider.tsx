@@ -9,6 +9,8 @@ import {
   logoutUser,
   type AuthUser,
 } from "../../features/auth";
+import { getAccountSettings } from "../../features/account-settings/api/accountSettingsService";
+import i18n from "../../shared/i18n";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -35,6 +37,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser((currentUser) =>
       currentUser ? { ...currentUser, name } : currentUser,
     );
+  }, []);
+
+  const clearSession = useCallback(() => {
+    sessionGeneration.current += 1;
+    setUser(null);
+    setIsLoading(false);
   }, []);
 
   const logout = useCallback(async () => {
@@ -90,6 +98,34 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!user) return;
+
+    let isCurrent = true;
+    const generation = sessionGeneration.current;
+    const languageAtRequest = i18n.language;
+    void getAccountSettings()
+      .then((settings) => {
+        if (
+          isCurrent &&
+          generation === sessionGeneration.current &&
+          i18n.language === languageAtRequest
+        ) {
+          return i18n.changeLanguage(settings.language);
+        }
+        return undefined;
+      })
+      .catch((error: unknown) => {
+        if (isCurrent && generation === sessionGeneration.current) {
+          console.error("Failed to load the account language preference.", error);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [user]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -101,6 +137,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isCustomer,
         login,
         updateName,
+        clearSession,
         logout,
       }}
     >

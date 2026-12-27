@@ -35,6 +35,7 @@ type NotificationFilter = "All" | "Unread" | NotificationCategory;
 const DEFAULT_PREFERENCES: NotificationPreferences = {
   bookingNotificationsEnabled: true,
   priceAlertsEnabled: true,
+  seasonalOffersEnabled: false,
   securityNotificationsEnabled: true,
 };
 
@@ -425,6 +426,11 @@ function NotificationPreferencesDialog({
       key: "priceAlertsEnabled",
       title: "Price alerts",
       description: "New lower rates for hotels you've saved.",
+    },
+    {
+      key: "seasonalOffersEnabled",
+      title: "Seasonal offers",
+      description: "Limited-time travel deals and seasonal promotions.",
     },
     {
       key: "securityNotificationsEnabled",

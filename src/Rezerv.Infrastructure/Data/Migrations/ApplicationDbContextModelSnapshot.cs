@@ -374,6 +374,45 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.ToTable("HotelReviews");
                 });
 
+            modelBuilder.Entity("Rezerv.Domain.Entities.LoginChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Channel")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("LastCodeSentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("RememberMe")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ExpiresAt");
+
+                    b.ToTable("LoginChallenges");
+                });
+
             modelBuilder.Entity("Rezerv.Domain.Entities.PaymentAttempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -626,6 +665,9 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<bool>("PriceAlertsEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("SeasonalOffersEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("SecurityNotificationsEnabled")
                         .HasColumnType("boolean");
 
@@ -635,6 +677,33 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("UserNotificationPreferences");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.UserSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserAgent")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "RevokedAt");
+
+                    b.ToTable("UserSessions");
                 });
 
             modelBuilder.Entity("Rezerv.Infrastructure.Identity.ApplicationUser", b =>
@@ -654,6 +723,11 @@ namespace Rezerv.Infrastructure.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.Property<DateOnly?>("DateOfBirth")
                         .HasColumnType("date");
 
@@ -671,6 +745,14 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -849,6 +931,15 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Navigation("Hotel");
                 });
 
+            modelBuilder.Entity("Rezerv.Domain.Entities.LoginChallenge", b =>
+                {
+                    b.HasOne("Rezerv.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Rezerv.Domain.Entities.PaymentAttempt", b =>
                 {
                     b.HasOne("Rezerv.Domain.Entities.Booking", "Booking")
@@ -914,6 +1005,15 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.HasOne("Rezerv.Infrastructure.Identity.ApplicationUser", null)
                         .WithOne()
                         .HasForeignKey("Rezerv.Domain.Entities.UserNotificationPreferences", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.UserSession", b =>
+                {
+                    b.HasOne("Rezerv.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

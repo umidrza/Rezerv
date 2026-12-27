@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Moq;
 using Rezerv.API.Controllers;
 using Rezerv.Application.DTOs.Auth;
@@ -23,16 +24,20 @@ public sealed class AuthCookieTests
         var authService = new Mock<IAuthService>();
         authService.Setup(service => service.LoginAsync(
                 It.IsAny<LoginDto>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AuthResponseDto(
-                new AuthUserDto(Guid.NewGuid(), "user@example.test", "Test User", []),
-                "test-jwt"));
+            .ReturnsAsync(CreateLoginResult(rememberMe));
+        var accountSettings = new Mock<IAccountSettingsService>();
+        accountSettings.Setup(service => service.RegisterSessionAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<Guid>(),
+                It.IsAny<string?>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
         var environment = new Mock<IHostEnvironment>();
         environment.SetupGet(host => host.EnvironmentName).Returns("Production");
         var controller = new AuthController(
             authService.Object,
-            Options.Create(new JwtSettings { ExpirationInMinutes = 30 }),
-            environment.Object,
-            IdentityTestDoubles.CreateUserManager().Object);
+            accountSettings.Object,
+            environment.Object);
         var httpContext = new DefaultHttpContext();
         httpContext.Request.Scheme = "https";
         controller.ControllerContext = new ControllerContext
@@ -66,16 +71,20 @@ public sealed class AuthCookieTests
         var authService = new Mock<IAuthService>();
         authService.Setup(service => service.LoginAsync(
                 It.IsAny<LoginDto>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AuthResponseDto(
-                new AuthUserDto(Guid.NewGuid(), "user@example.test", "Test User", []),
-                "test-jwt"));
+            .ReturnsAsync(CreateLoginResult(false));
+        var accountSettings = new Mock<IAccountSettingsService>();
+        accountSettings.Setup(service => service.RegisterSessionAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<Guid>(),
+                It.IsAny<string?>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
         var environment = new Mock<IHostEnvironment>();
         environment.SetupGet(host => host.EnvironmentName).Returns(environmentName);
         var controller = new AuthController(
             authService.Object,
-            Options.Create(new JwtSettings { ExpirationInMinutes = 30 }),
-            environment.Object,
-            IdentityTestDoubles.CreateUserManager().Object);
+            accountSettings.Object,
+            environment.Object);
         var httpContext = new DefaultHttpContext();
         httpContext.Request.Scheme = scheme;
         httpContext.Request.Host = new HostString("rezerv.test");
@@ -95,5 +104,26 @@ public sealed class AuthCookieTests
         Assert.Contains("path=/api", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(expectedSecure,
             cookie.Contains("; secure", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static AuthLoginResult CreateLoginResult(bool rememberMe)
+    {
+        var user = new AuthUserDto(
+            Guid.NewGuid(),
+            "user@example.test",
+            "Test User",
+            []);
+        var token = new JwtSecurityToken(
+            claims:
+            [
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            ]);
+        return new AuthLoginResult(
+            new AuthResponseDto(
+                user,
+                new JwtSecurityTokenHandler().WriteToken(token),
+                rememberMe),
+            null,
+            []);
     }
 }

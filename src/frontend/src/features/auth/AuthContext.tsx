@@ -10,6 +10,7 @@ interface AuthContextType {
     isCustomer: boolean;
     login: (user: AuthUser) => void;
     updateName: (name: string) => void;
+    clearSession: () => void;
     logout: () => Promise<void>;
 }
 

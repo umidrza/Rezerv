@@ -95,6 +95,7 @@ describe("NotificationsPage", () => {
         HttpResponse.json({
           bookingNotificationsEnabled: true,
           priceAlertsEnabled: true,
+          seasonalOffersEnabled: false,
           securityNotificationsEnabled: true,
         }),
       ),

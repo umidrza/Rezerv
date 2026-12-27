@@ -20,4 +20,12 @@ public class ApplicationUser : IdentityUser<Guid>
 
     [MaxLength(500)]
     public string? SpecialRequests { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    [MaxLength(5)]
+    public string Language { get; set; } = "en";
+
+    [MaxLength(3)]
+    public string Currency { get; set; } = "USD";
 }

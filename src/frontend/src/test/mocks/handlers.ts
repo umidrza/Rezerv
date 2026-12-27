@@ -11,6 +11,17 @@ export const handlers = [
     http.post(`${API_BASE_URL}/auth/logout`, () =>
         new HttpResponse(null, { status: 204 })
     ),
+    http.get(`${API_BASE_URL}/account-settings`, () =>
+        HttpResponse.json({
+            language: "en",
+            currency: "USD",
+            twoFactorEnabled: false,
+            email: "guest@example.test",
+            emailConfirmed: true,
+            phoneNumber: null,
+            phoneNumberConfirmed: false,
+        })
+    ),
     http.get(`${API_BASE_URL}/hotels`, () => HttpResponse.json([])),
     http.get(`${API_BASE_URL}/hotels/search`, () =>
         HttpResponse.json({
@@ -38,6 +49,7 @@ export const handlers = [
         HttpResponse.json({
             bookingNotificationsEnabled: true,
             priceAlertsEnabled: true,
+            seasonalOffersEnabled: false,
             securityNotificationsEnabled: true,
         })
     ),

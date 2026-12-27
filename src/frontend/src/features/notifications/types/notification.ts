@@ -24,5 +24,6 @@ export interface NotificationCenter {
 export interface NotificationPreferences {
   bookingNotificationsEnabled: boolean;
   priceAlertsEnabled: boolean;
+  seasonalOffersEnabled: boolean;
   securityNotificationsEnabled: boolean;
 }

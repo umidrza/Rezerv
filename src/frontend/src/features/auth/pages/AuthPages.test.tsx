@@ -99,6 +99,58 @@ describe("login page", () => {
         });
     });
 
+    it("completes a verified-channel second-factor login before authenticating", async () => {
+        let sentChannel = "";
+        server.use(
+            http.post(`${API_BASE_URL}/auth/login`, () =>
+                HttpResponse.json(
+                    {
+                        challengeId: "challenge-1",
+                        availableChannels: ["email", "sms"],
+                    },
+                    { status: 202 },
+                ),
+            ),
+            http.post(`${API_BASE_URL}/auth/two-factor/send`, async ({ request }) => {
+                const body = await request.json() as { channel: string };
+                sentChannel = body.channel;
+                return new HttpResponse(null, { status: 204 });
+            }),
+            http.post(`${API_BASE_URL}/auth/two-factor/verify`, () =>
+                HttpResponse.json(createTestUser({ name: "Verified Guest" })),
+            ),
+        );
+        const user = userEvent.setup();
+
+        renderWithProviders(<AuthPagesRoutes />, { route: "/dashboard" });
+        await user.type(
+            await screen.findByLabelText("Email address"),
+            "guest@example.com",
+        );
+        await user.type(screen.getByLabelText("Password"), "password123");
+        await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+        expect(await screen.findByRole("heading", {
+            name: "Verify your sign-in",
+        })).toBeInTheDocument();
+        await user.click(screen.getByRole("radio", { name: "Email" }));
+        await user.click(screen.getByRole("button", {
+            name: "Send verification code",
+        }));
+        await user.type(
+            await screen.findByLabelText("Verification code"),
+            "123456",
+        );
+        await user.click(screen.getByRole("button", {
+            name: "Verify and sign in",
+        }));
+
+        expect(await screen.findByRole("heading", {
+            name: "Welcome, Verified Guest",
+        })).toBeInTheDocument();
+        expect(sentChannel).toBe("email");
+    });
+
     it("displays login API errors and returns the submit button to idle", async () => {
         server.use(
             http.post(`${API_BASE_URL}/auth/login`, () =>

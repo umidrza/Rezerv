@@ -16,7 +16,8 @@ export default function MainLayout() {
             location.pathname === "/my-bookings" ||
             location.pathname === "/my-favorites" ||
             location.pathname === "/my-hotels" ||
-            location.pathname === "/profile");
+            location.pathname === "/profile" ||
+            location.pathname === "/account-settings");
 
     useEffect(() => {
         if (!location.hash) return;

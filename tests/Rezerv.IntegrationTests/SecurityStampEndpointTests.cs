@@ -143,12 +143,17 @@ public sealed class SecurityStampEndpointTests(PostgreSqlFixture postgres)
     {
         var session = await RegisterCustomerAsync();
         var user = await FindUserAsync(session.User.Email);
+        var tokenValue = session.Cookie[(session.Cookie.IndexOf('=') + 1)..];
+        var sessionId = new JwtSecurityTokenHandler()
+            .ReadJwtToken(tokenValue)
+            .Id;
         var token = CreateSignedToken(
             user,
             user.SecurityStamp!,
             includeStamp: true,
             duplicateStamp: false,
-            roleOverride: "Admin");
+            roleOverride: "Admin",
+            sessionId: sessionId);
         var forgedRoleClient = CreateClient($"rezerv.auth={token}");
 
         using var request = new HttpRequestMessage(
@@ -213,7 +218,8 @@ public sealed class SecurityStampEndpointTests(PostgreSqlFixture postgres)
         string securityStamp,
         bool includeStamp,
         bool duplicateStamp,
-        string? roleOverride = null)
+        string? roleOverride = null,
+        string? sessionId = null)
     {
         var claims = new List<Claim>
         {
@@ -228,6 +234,8 @@ public sealed class SecurityStampEndpointTests(PostgreSqlFixture postgres)
             if (duplicateStamp)
                 claims.Add(new Claim("security_stamp", securityStamp));
         }
+        if (sessionId is not null)
+            claims.Add(new Claim(JwtRegisteredClaimNames.Jti, sessionId));
 
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(

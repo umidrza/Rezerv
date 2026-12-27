@@ -8,6 +8,8 @@ public class UserNotificationPreferences
 
     public bool PriceAlertsEnabled { get; set; } = true;
 
+    public bool SeasonalOffersEnabled { get; set; }
+
     public bool SecurityNotificationsEnabled { get; set; } = true;
 
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;

@@ -26,6 +26,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<PaymentAttempt> PaymentAttempts { get; set; }
     public DbSet<UserNotification> UserNotifications { get; set; }
     public DbSet<UserNotificationPreferences> UserNotificationPreferences { get; set; }
+    public DbSet<UserSession> UserSessions { get; set; }
+    public DbSet<LoginChallenge> LoginChallenges { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -255,6 +257,29 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
                 .HasForeignKey<UserNotificationPreferences>(
                     preferences => preferences.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<UserSession>(entity =>
+        {
+            entity.HasKey(session => session.Id);
+            entity.Property(session => session.UserAgent).HasMaxLength(512);
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(session => session.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(session => new { session.UserId, session.RevokedAt });
+        });
+
+        modelBuilder.Entity<LoginChallenge>(entity =>
+        {
+            entity.HasKey(challenge => challenge.Id);
+            entity.Property(challenge => challenge.Channel).HasMaxLength(16);
+            entity.Property(challenge => challenge.Version).IsConcurrencyToken();
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(challenge => challenge.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(challenge => new { challenge.UserId, challenge.ExpiresAt });
         });
     }
 }
