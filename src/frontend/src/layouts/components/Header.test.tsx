@@ -63,6 +63,10 @@ describe("Header", () => {
             .toHaveAttribute("href", "/my-hotels");
         expect(within(sidebar).getByRole("link", { name: "Add New Hotel" }))
             .toHaveAttribute("href", "/my-hotels/new");
+        expect(within(sidebar).getByRole("link", { name: "Room Types" }))
+            .toHaveAttribute("href", "/room-types");
+        expect(within(sidebar).getByRole("link", { name: "Add Room Type" }))
+            .toHaveAttribute("href", "/room-types/new");
     });
 
     it("exposes the hotel registration review queue to administrators", () => {

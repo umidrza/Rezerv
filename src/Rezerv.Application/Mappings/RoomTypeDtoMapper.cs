@@ -14,7 +14,15 @@ public static class RoomTypeDtoMapper
             Name = roomType.Name,
             Description = roomType.Description,
             Capacity = roomType.Capacity,
-            PricePerNight = roomType.PricePerNight
+            PricePerNight = roomType.PricePerNight,
+            PhysicalRoomCount = roomType.Rooms.Count,
+            ActiveRoomCount = roomType.Rooms.Count(room => room.IsActive),
+            ImageUrl = roomType.Rooms
+                .OrderBy(room => room.RoomNumber)
+                .Select(room => room.PrimaryImage == null
+                    ? null
+                    : room.PrimaryImage.ImageUrl)
+                .FirstOrDefault(imageUrl => imageUrl != null)
         };
     }
 }

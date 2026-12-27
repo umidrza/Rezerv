@@ -120,11 +120,51 @@ public class RoomTypeService : IRoomTypeService
         return roomType == null ? null : RoomTypeDtoMapper.Map(roomType);
     }
 
+    public async Task<RoomTypeDto?> UpdateRoomTypeAsync(
+        Guid id,
+        UpdateRoomTypeDto dto,
+        Guid userId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default)
+    {
+        var roomType = await _roomTypeRepository.GetByIdWithInventoryAsync(
+            id,
+            cancellationToken);
+
+        if (roomType == null)
+            return null;
+
+        await HotelManagerAuthorization.EnsureCanManageHotelAsync(
+            _hotelManagerRepository,
+            userId,
+            roomType.HotelId,
+            isAdmin,
+            cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            throw new ArgumentException("Room type name is required.");
+
+        if (dto.Capacity <= 0)
+            throw new ArgumentException("Capacity must be greater than zero.");
+
+        if (dto.PricePerNight <= 0)
+            throw new ArgumentException("Price must be greater than zero.");
+
+        roomType.Name = dto.Name.Trim();
+        roomType.Description = dto.Description.Trim();
+        roomType.Capacity = dto.Capacity;
+        roomType.PricePerNight = dto.PricePerNight;
+
+        await _roomTypeRepository.UpdateAsync(roomType, cancellationToken);
+
+        return RoomTypeDtoMapper.Map(roomType);
+    }
+
     public async Task<List<RoomTypeDto>> GetRoomTypesByHotelAsync(
         Guid hotelId,
         CancellationToken cancellationToken = default)
     {
-        var roomTypes = await _roomTypeRepository.GetByHotelIdAsync(
+        var roomTypes = await _roomTypeRepository.GetByHotelIdWithInventoryAsync(
             hotelId,
             cancellationToken);
 

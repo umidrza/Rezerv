@@ -253,6 +253,87 @@ public sealed class RoomManagementServiceTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public async Task UpdateRoomTypeAsync_UpdatesDetailsForAssignedManager()
+    {
+        var roomType = CreateRoomType();
+        var userId = Guid.NewGuid();
+        var roomTypeRepository = new Mock<IRoomTypeRepository>();
+        roomTypeRepository.Setup(x => x.GetByIdWithInventoryAsync(
+                roomType.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(roomType);
+        var managerRepository = new Mock<IHotelManagerRepository>();
+        managerRepository.Setup(x => x.IsManagerAssignedAsync(
+                userId,
+                roomType.HotelId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var service = new RoomTypeService(
+            roomTypeRepository.Object,
+            new Mock<IHotelRepository>().Object,
+            managerRepository.Object);
+
+        var result = await service.UpdateRoomTypeAsync(
+            roomType.Id,
+            new UpdateRoomTypeDto
+            {
+                Name = " Executive Suite ",
+                Description = "Corner suite",
+                Capacity = 4,
+                PricePerNight = 420
+            },
+            userId,
+            isAdmin: false);
+
+        result.Should().NotBeNull();
+        result!.Name.Should().Be("Executive Suite");
+        result.Description.Should().Be("Corner suite");
+        result.Capacity.Should().Be(4);
+        result.PricePerNight.Should().Be(420);
+        roomTypeRepository.Verify(x => x.UpdateAsync(
+            roomType,
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateRoomTypeAsync_RejectsManagerNotAssignedToHotel()
+    {
+        var roomType = CreateRoomType();
+        var roomTypeRepository = new Mock<IRoomTypeRepository>();
+        roomTypeRepository.Setup(x => x.GetByIdWithInventoryAsync(
+                roomType.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(roomType);
+        var managerRepository = new Mock<IHotelManagerRepository>();
+        managerRepository.Setup(x => x.IsManagerAssignedAsync(
+                It.IsAny<Guid>(),
+                roomType.HotelId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+        var service = new RoomTypeService(
+            roomTypeRepository.Object,
+            new Mock<IHotelRepository>().Object,
+            managerRepository.Object);
+
+        var action = () => service.UpdateRoomTypeAsync(
+            roomType.Id,
+            new UpdateRoomTypeDto
+            {
+                Name = "Executive",
+                Description = "",
+                Capacity = 2,
+                PricePerNight = 100
+            },
+            Guid.NewGuid(),
+            isAdmin: false);
+
+        await action.Should().ThrowAsync<UnauthorizedAccessException>();
+        roomTypeRepository.Verify(x => x.UpdateAsync(
+            It.IsAny<RoomType>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Theory]
     [InlineData("", 2, 100)]
     [InlineData("  ", 2, 100)]
@@ -445,6 +526,50 @@ public sealed class RoomManagementServiceTests
     }
 
     [Fact]
+    public async Task GetRoomTypesByHotelAsync_IncludesRoomInventoryAndPrimaryImage()
+    {
+        var roomType = CreateRoomType();
+        roomType.Rooms =
+        [
+            new Room
+            {
+                Id = Guid.NewGuid(),
+                RoomTypeId = roomType.Id,
+                RoomNumber = "801",
+                IsActive = true,
+                PrimaryImage = new RoomImage
+                {
+                    Id = Guid.NewGuid(),
+                    ImageUrl = "/uploads/room-801.jpg"
+                }
+            },
+            new Room
+            {
+                Id = Guid.NewGuid(),
+                RoomTypeId = roomType.Id,
+                RoomNumber = "802",
+                IsActive = false
+            }
+        ];
+        var roomTypeRepository = new Mock<IRoomTypeRepository>();
+        roomTypeRepository.Setup(x => x.GetByHotelIdWithInventoryAsync(
+                roomType.HotelId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([roomType]);
+        var service = new RoomTypeService(
+            roomTypeRepository.Object,
+            new Mock<IHotelRepository>().Object,
+            new Mock<IHotelManagerRepository>().Object);
+
+        var result = await service.GetRoomTypesByHotelAsync(roomType.HotelId);
+
+        result.Should().ContainSingle();
+        result[0].PhysicalRoomCount.Should().Be(2);
+        result[0].ActiveRoomCount.Should().Be(1);
+        result[0].ImageUrl.Should().Be("/uploads/room-801.jpg");
+    }
+
+    [Fact]
     public async Task GetRoomTypeAsync_ReturnsNullWhenRoomTypeDoesNotExist()
     {
         var roomTypeRepository = new Mock<IRoomTypeRepository>();
@@ -473,7 +598,7 @@ public sealed class RoomManagementServiceTests
             CreateRoomType(hotelId, "Family")
         };
         var roomTypeRepository = new Mock<IRoomTypeRepository>();
-        roomTypeRepository.Setup(x => x.GetByHotelIdAsync(
+        roomTypeRepository.Setup(x => x.GetByHotelIdWithInventoryAsync(
                 hotelId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(expectedRoomTypes);
@@ -494,7 +619,7 @@ public sealed class RoomManagementServiceTests
     {
         var roomTypeRepository = new Mock<IRoomTypeRepository>();
         var hotelId = Guid.NewGuid();
-        roomTypeRepository.Setup(x => x.GetByHotelIdAsync(
+        roomTypeRepository.Setup(x => x.GetByHotelIdWithInventoryAsync(
                 hotelId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<RoomType>());

@@ -1,5 +1,10 @@
 
-import { buildQueryString, getJson, putJson } from "../../../shared/api/client";
+import {
+  buildQueryString,
+  getJson,
+  postJson,
+  putJson,
+} from "../../../shared/api/client";
 
 import type {
     Hotel,
@@ -8,7 +13,11 @@ import type {
     UpdateHotelRequest,
 } from "../types/hotel";
 
-import type { RoomType } from "../types/roomType";
+import type {
+  CreateRoomTypeRequest,
+  RoomType,
+  UpdateRoomTypeRequest,
+} from "../types/roomType";
 
 export function searchHotels(
     params: SearchHotelsParams,
@@ -29,19 +38,36 @@ export function getHotelById(id: string): Promise<Hotel> {
 }
 
 export function getRoomTypesByHotel(
-    hotelId: string
+    hotelId: string,
+    signal?: AbortSignal
 ): Promise<RoomType[]> {
     return getJson<RoomType[]>(
-        `/roomtypes/hotel/${encodeURIComponent(hotelId)}`
+        `/roomtypes/hotel/${encodeURIComponent(hotelId)}`,
+        { signal }
     );
 }
 
 export function getRoomTypeById(
-    roomTypeId: string
+    roomTypeId: string,
+    signal?: AbortSignal
 ): Promise<RoomType> {
     return getJson<RoomType>(
-        `/roomtypes/${encodeURIComponent(roomTypeId)}`
+        `/roomtypes/${encodeURIComponent(roomTypeId)}`,
+        { signal }
     );
+}
+
+export function createRoomType(
+  data: CreateRoomTypeRequest
+): Promise<RoomType> {
+  return postJson<RoomType>("/roomtypes", data);
+}
+
+export function updateRoomType(
+  id: string,
+  data: UpdateRoomTypeRequest
+): Promise<RoomType> {
+  return putJson<RoomType>(`/roomtypes/${encodeURIComponent(id)}`, data);
 }
 
 export function getMyHotels(): Promise<Hotel[]> {

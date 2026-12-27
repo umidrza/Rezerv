@@ -35,6 +35,26 @@ public class RoomTypesController : ApiControllerBase
         return Ok(roomType);
     }
 
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Admin,HotelManager")]
+    public async Task<IActionResult> UpdateRoomType(
+        Guid id,
+        UpdateRoomTypeDto dto,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var roomType = await _roomTypeService.UpdateRoomTypeAsync(
+            id,
+            dto,
+            userId,
+            User.IsInRole("Admin"),
+            cancellationToken);
+
+        return roomType == null ? NotFound() : Ok(roomType);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetRoomType(
         Guid id,

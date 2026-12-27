@@ -1,0 +1,27 @@
+@baseUrl = http://localhost:5218/api
+@accessToken = <paste-access-token>
+@roomTypeId = 00000000-0000-0000-0000-000000000001
+
+### Update a room type
+PUT {{baseUrl}}/roomtypes/{{roomTypeId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Executive Suite",
+  "description": "Corner suite with separate living area.",
+  "capacity": 4,
+  "pricePerNight": 420
+}
+
+### Update a room type that does not exist
+PUT {{baseUrl}}/roomtypes/00000000-0000-0000-0000-000000000099
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Missing Type",
+  "description": "",
+  "capacity": 2,
+  "pricePerNight": 100
+}

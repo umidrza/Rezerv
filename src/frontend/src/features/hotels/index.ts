@@ -26,4 +26,8 @@ export type {
   RoomImage,
   UpdateRoomRequest,
 } from "./types/room";
-export type { RoomType } from "./types/roomType";
+export type {
+  CreateRoomTypeRequest,
+  RoomType,
+  UpdateRoomTypeRequest,
+} from "./types/roomType";

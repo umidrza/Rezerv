@@ -24,7 +24,9 @@ export default function MainLayout() {
             (link) =>
                 "to" in link &&
                 link.placements.includes("sidebar") &&
-                location.pathname === link.to,
+                (location.pathname === link.to ||
+                    (link.to === routes.roomTypes &&
+                        location.pathname.startsWith(`${routes.roomTypes}/`))),
         );
 
     useEffect(() => {

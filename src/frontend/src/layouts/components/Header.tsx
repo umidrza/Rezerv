@@ -17,6 +17,7 @@ import {
 } from "../navigation";
 import { getUnreadNotificationCount } from "../../features/notifications/api/notificationService";
 import { useAsyncData } from "../../shared/hooks/useAsyncData";
+import { routes } from "../../shared/routing/routes";
 
 interface HeaderProps {
   sidebarCollapsed?: boolean;
@@ -51,11 +52,16 @@ export default function Header({
   const visibleAuthenticatedLinks = authenticatedNavigationLinks.filter(
     (link) => !link.roles || link.roles.some((role) => hasNavigationRole(role)),
   );
+  const isSidebarLinkActive = (path: string) =>
+    location.pathname === path ||
+    (path === routes.roomTypes &&
+      location.pathname.startsWith(`${routes.roomTypes}/`) &&
+      location.pathname !== routes.newRoomType);
   const activeSidebarLink = visibleAuthenticatedLinks.find(
     (link) =>
       "to" in link &&
       link.placements.includes("sidebar") &&
-      location.pathname === link.to,
+      isSidebarLinkActive(link.to),
   );
 
   const [logoutError, setLogoutError] = useState("");
@@ -213,7 +219,7 @@ export default function Header({
 
     const sidebarLinkClass = (path: string) =>
       `flex h-10 items-center gap-3 rounded-lg px-3 text-[12px] font-semibold transition ${
-        location.pathname === path
+        isSidebarLinkActive(path)
           ? "bg-[#fff7ed] text-[#c84b09]"
           : "text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b]"
       }`;
