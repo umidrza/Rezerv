@@ -3,6 +3,7 @@ import {
   BedDouble,
   Building2,
   BriefcaseBusiness,
+  CalendarDays,
   ClipboardCheck,
   CircleHelp,
   Heart,
@@ -127,6 +128,14 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     roles: ["Admin"],
     placements: ["sidebar"],
     sidebarSection: "Hotel Management",
+  },
+  {
+    label: "Room Availability",
+    to: routes.roomAvailability,
+    icon: CalendarDays,
+    roles: ["Admin", "HotelManager"],
+    placements: ["sidebar"],
+    sidebarSection: "Room Management",
   },
   {
     label: "Room Types",

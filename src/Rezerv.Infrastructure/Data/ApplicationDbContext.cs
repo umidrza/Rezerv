@@ -18,6 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<RoomTypeBed> RoomTypeBeds { get; set; }
     public DbSet<RoomTypeAmenity> RoomTypeAmenities { get; set; }
     public DbSet<RoomTypeImage> RoomTypeImages { get; set; }
+    public DbSet<RoomTypeAvailabilityOverride> RoomTypeAvailabilityOverrides { get; set; }
     public DbSet<Room> Rooms { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<HotelManager> HotelManagers { get; set; }
@@ -170,6 +171,21 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
             entity.HasIndex(image => image.RoomTypeId)
                 .IsUnique()
                 .HasFilter("\"IsPrimary\" = TRUE");
+        });
+
+        modelBuilder.Entity<RoomTypeAvailabilityOverride>(entity =>
+        {
+            entity.HasKey(availability => new
+            {
+                availability.RoomTypeId,
+                availability.Date
+            });
+            entity.Property(availability => availability.Date)
+                .HasColumnType("date");
+            entity.HasOne(availability => availability.RoomType)
+                .WithMany(roomType => roomType.AvailabilityOverrides)
+                .HasForeignKey(availability => availability.RoomTypeId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Room>(entity =>

@@ -54,9 +54,12 @@ export default function Header({
   );
   const isSidebarLinkActive = (path: string) =>
     location.pathname === path ||
+    (path === routes.roomAvailability &&
+      /^\/room-types\/[^/]+\/availability$/.test(location.pathname)) ||
     (path === routes.roomTypes &&
       location.pathname.startsWith(`${routes.roomTypes}/`) &&
-      location.pathname !== routes.newRoomType);
+      location.pathname !== routes.newRoomType &&
+      !/^\/room-types\/[^/]+\/availability$/.test(location.pathname));
   const activeSidebarLink = visibleAuthenticatedLinks.find(
     (link) =>
       "to" in link &&
@@ -296,10 +299,10 @@ export default function Header({
           className={`fixed bottom-0 left-0 top-[64px] z-30 hidden flex-col border-r border-[#e4e4e7] bg-white transition-[width] duration-200 lg:flex ${sidebarCollapsed ? "w-[72px]" : "w-60"}`}
         >
           <nav
-            className="mt-3 flex-1 space-y-1 px-3"
+            className="scrollbar-hidden mt-3 min-h-0 flex flex-1 flex-col gap-y-1 overflow-y-auto px-3"
             aria-label="Authenticated navigation"
           >
-            {sidebarLinks.map((link, index) => {
+              {sidebarLinks.map((link, index) => {
                 const Icon = link.icon;
                 const label = link.translationKey
                   ? t(link.translationKey)
@@ -367,24 +370,24 @@ export default function Header({
                   </Fragment>
                 );
               })}
+            <div className="mt-auto border-t border-[#f4f4f5] p-3">
+              {logoutError && (
+                <ErrorMessage
+                  message={logoutError}
+                  className="mb-2 text-[11px] text-red-600"
+                />
+              )}
+              <button
+                type="button"
+                aria-label={t("nav.signOut")}
+                title={t("nav.signOut")}
+                onClick={handleLogout}
+                className={`flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[12px] font-semibold text-[#52525b] hover:bg-red-50 hover:text-red-700 ${sidebarCollapsed ? "justify-center px-0" : ""}`}
+              >
+                <LogOut size={15} /> {!sidebarCollapsed && t("nav.signOut")}
+              </button>
+            </div>
           </nav>
-          <div className="border-t border-[#f4f4f5] p-3">
-            {logoutError && (
-              <ErrorMessage
-                message={logoutError}
-                className="mb-2 text-[11px] text-red-600"
-              />
-            )}
-            <button
-              type="button"
-              aria-label={t("nav.signOut")}
-              title={t("nav.signOut")}
-              onClick={handleLogout}
-              className={`flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[12px] font-semibold text-[#52525b] hover:bg-red-50 hover:text-red-700 ${sidebarCollapsed ? "justify-center px-0" : ""}`}
-            >
-              <LogOut size={15} /> {!sidebarCollapsed && t("nav.signOut")}
-            </button>
-          </div>
         </aside>
       </>
     );

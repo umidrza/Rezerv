@@ -244,6 +244,8 @@ builder.Services.AddScoped<IHotelRegistrationRepository, HotelRegistrationReposi
 builder.Services.AddScoped<IHotelRegistrationService, HotelRegistrationService>();
 builder.Services.AddScoped<IRoomTypeRepository, RoomTypeRepository>();
 builder.Services.AddScoped<IRoomTypeService, RoomTypeService>();
+builder.Services.AddScoped<IRoomTypeAvailabilityRepository, RoomTypeAvailabilityRepository>();
+builder.Services.AddScoped<IRoomTypeAvailabilityService, RoomTypeAvailabilityService>();
 builder.Services.AddScoped<IRoomManagementRepository, RoomManagementRepository>();
 builder.Services.AddScoped<IRoomManagementService, RoomManagementService>();
 builder.Services.AddScoped<IHotelManagerRepository, HotelManagerRepository>();

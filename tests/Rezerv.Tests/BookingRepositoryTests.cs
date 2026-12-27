@@ -244,6 +244,95 @@ public sealed class BookingRepositoryTests
         Assert.Equal(2, await database.Context.Bookings.CountAsync());
     }
 
+    [Fact]
+    public async Task AddIfAvailableAsync_RejectsBookingsOverTheRoomTypeInventoryLimit()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var (hotel, firstRoom) = await SeedRoomAsync(database.Context);
+        var secondRoom = new Room
+        {
+            Id = Guid.NewGuid(),
+            RoomTypeId = firstRoom.RoomTypeId,
+            RoomNumber = "102"
+        };
+        database.Context.Rooms.Add(secondRoom);
+        await database.Context.SaveChangesAsync();
+
+        var date = new DateOnly(2035, 5, 10);
+        var availabilityRepository = new RoomTypeAvailabilityRepository(database.Context);
+        Assert.True(await availabilityRepository.SetAvailableInventoryAsync(
+            firstRoom.RoomTypeId,
+            date,
+            availableInventory: 1));
+
+        var checkIn = new DateTime(2035, 5, 10, 0, 0, 0, DateTimeKind.Utc);
+        var checkOut = checkIn.AddDays(1);
+        var firstBooking = CreateBooking(
+            hotel,
+            firstRoom,
+            BookingStatus.Submitted,
+            checkIn,
+            checkOut);
+        var bookingRepository = new BookingRepository(database.Context);
+
+        await bookingRepository.AddIfAvailableAsync(firstBooking);
+
+        var secondBooking = CreateBooking(
+            hotel,
+            secondRoom,
+            BookingStatus.Submitted,
+            checkIn,
+            checkOut);
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => bookingRepository.AddIfAvailableAsync(secondBooking));
+
+        Assert.Equal(1, await database.Context.Bookings.CountAsync());
+    }
+
+    [Fact]
+    public async Task BlockRemainingUnitsAsync_PreservesExistingReservationsAndRejectsNewOnes()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var (hotel, firstRoom) = await SeedRoomAsync(database.Context);
+        var secondRoom = new Room
+        {
+            Id = Guid.NewGuid(),
+            RoomTypeId = firstRoom.RoomTypeId,
+            RoomNumber = "102"
+        };
+        database.Context.Rooms.Add(secondRoom);
+        await database.Context.SaveChangesAsync();
+
+        var checkIn = new DateTime(2035, 5, 10, 0, 0, 0, DateTimeKind.Utc);
+        var existingBooking = CreateBooking(
+            hotel,
+            firstRoom,
+            BookingStatus.Approved,
+            checkIn,
+            checkIn.AddDays(1));
+        var bookingRepository = new BookingRepository(database.Context);
+        await bookingRepository.AddIfAvailableAsync(existingBooking);
+
+        var availabilityRepository = new RoomTypeAvailabilityRepository(database.Context);
+        Assert.True(await availabilityRepository.BlockRemainingUnitsAsync(
+            firstRoom.RoomTypeId,
+            new DateOnly(2035, 5, 10)));
+
+        var newBooking = CreateBooking(
+            hotel,
+            secondRoom,
+            BookingStatus.Submitted,
+            checkIn,
+            checkIn.AddDays(1));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => bookingRepository.AddIfAvailableAsync(newBooking));
+
+        database.Context.ChangeTracker.Clear();
+        var savedBooking = await database.Context.Bookings.SingleAsync();
+        Assert.Equal(existingBooking.Id, savedBooking.Id);
+        Assert.Equal(BookingStatus.Approved, savedBooking.Status);
+    }
+
     [Theory]
     [InlineData(BookingStatus.Submitted)]
     [InlineData(BookingStatus.Approved)]

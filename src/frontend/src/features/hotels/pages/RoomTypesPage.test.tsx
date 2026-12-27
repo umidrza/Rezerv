@@ -8,7 +8,7 @@ import { renderWithProviders } from "../../../test/test-utils";
 import RoomTypesPage from "./RoomTypesPage";
 
 describe("RoomTypesPage", () => {
-  it("shows room inventory and links to edit, pricing, and physical room management", async () => {
+  it("shows room inventory and links to edit, pricing, availability, and physical rooms", async () => {
     const hotel = createTestHotel({ name: "The Grand Palace" });
     const roomType = createTestRoomType({
       name: "Executive Suite",
@@ -42,6 +42,8 @@ describe("RoomTypesPage", () => {
     expect(screen.getByRole("link", { name: "Edit" }))
       .toHaveAttribute("href", "/room-types/room-type-1/edit");
     expect(screen.getByRole("link", { name: "Availability" }))
+      .toHaveAttribute("href", "/room-types/room-type-1/availability?hotelId=hotel-1");
+    expect(screen.getByRole("link", { name: "Rooms" }))
       .toHaveAttribute("href", "/room-types/room-type-1/rooms");
     expect(screen.getByRole("link", { name: "Pricing" }))
       .toHaveAttribute("href", "/room-types/room-type-1/edit?focus=price");

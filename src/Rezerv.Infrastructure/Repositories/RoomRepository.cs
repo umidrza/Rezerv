@@ -32,17 +32,28 @@ public class RoomRepository : IRoomRepository
         CancellationToken cancellationToken = default)
     {
         var room = await _context.Rooms
-            .AnyAsync(
-                r => r.Id == roomId && r.IsActive,
-                cancellationToken);
+            .AsNoTracking()
+            .Where(candidate => candidate.Id == roomId)
+            .Select(candidate => new
+            {
+                candidate.RoomTypeId,
+                candidate.IsActive
+            })
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (!room)
+        if (room is null || !room.IsActive)
             return false;
 
         var hasBlockingBooking = await BookingAvailabilitySpecification
             .BlockingOverlaps(_context.Bookings, checkIn, checkOut)
             .AnyAsync(b => b.RoomId == roomId, cancellationToken);
 
-        return !hasBlockingBooking;
+        return !hasBlockingBooking &&
+            await RoomTypeAvailabilityLimit.AllowsBookingAsync(
+                _context,
+                room.RoomTypeId,
+                checkIn,
+                checkOut,
+                cancellationToken);
     }
 }

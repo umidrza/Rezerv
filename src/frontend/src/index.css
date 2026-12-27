@@ -165,3 +165,14 @@
   .field-control::placeholder { color: var(--text-muted); }
   .field-control:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 2px #fff7ed; }
 }
+
+@layer utilities {
+  .scrollbar-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+}

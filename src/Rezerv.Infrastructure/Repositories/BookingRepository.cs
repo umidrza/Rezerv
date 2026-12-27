@@ -38,10 +38,15 @@ public class BookingRepository : IBookingRepository
                     IsolationLevel.Serializable,
                     cancellationToken);
 
-            var roomIsActive = await _context.Rooms
-                .AnyAsync(
-                    r => r.Id == booking.RoomId && r.IsActive,
-                    cancellationToken);
+            var room = await _context.Rooms
+                .AsNoTracking()
+                .Where(candidate => candidate.Id == booking.RoomId)
+                .Select(candidate => new
+                {
+                    candidate.RoomTypeId,
+                    candidate.IsActive
+                })
+                .FirstOrDefaultAsync(cancellationToken);
 
             var hasConflictingBooking = await BookingAvailabilitySpecification
                 .BlockingOverlaps(
@@ -52,7 +57,18 @@ public class BookingRepository : IBookingRepository
                     b => b.RoomId == booking.RoomId,
                     cancellationToken);
 
-            if (!roomIsActive || hasConflictingBooking)
+            var inventoryAllowsBooking = room is not null &&
+                await RoomTypeAvailabilityLimit.AllowsBookingAsync(
+                    _context,
+                    room.RoomTypeId,
+                    booking.CheckIn,
+                    booking.CheckOut,
+                    cancellationToken);
+
+            if (room is null ||
+                !room.IsActive ||
+                hasConflictingBooking ||
+                !inventoryAllowsBooking)
             {
                 throw new InvalidOperationException(
                     "Room is no longer available for these dates.");

@@ -29,4 +29,7 @@ public class RoomType
     public ICollection<RoomTypeAmenity> Amenities { get; set; } = new List<RoomTypeAmenity>();
 
     public ICollection<RoomTypeImage> Images { get; set; } = new List<RoomTypeImage>();
+
+    public ICollection<RoomTypeAvailabilityOverride> AvailabilityOverrides { get; set; } =
+        new List<RoomTypeAvailabilityOverride>();
 }

@@ -1,0 +1,27 @@
+@baseUrl = http://localhost:5218/api
+@accessToken = <paste-access-token>
+@roomTypeId = 00000000-0000-0000-0000-000000000001
+@availabilityDate = 2035-05-10
+
+### Get a room type's monthly availability
+GET {{baseUrl}}/roomtypes/{{roomTypeId}}/availability?year=2035&month=5
+Authorization: Bearer {{accessToken}}
+
+### Set remaining sellable units for a date
+PUT {{baseUrl}}/roomtypes/{{roomTypeId}}/availability
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "date": "{{availabilityDate}}",
+  "availableInventory": 2
+}
+
+### Block remaining units for a date
+POST {{baseUrl}}/roomtypes/{{roomTypeId}}/availability/block
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "date": "{{availabilityDate}}"
+}

@@ -1,7 +1,11 @@
-import { BedDouble, CalendarDays, Pencil, Tags } from "lucide-react";
+import { BedDouble, CalendarDays, DoorOpen, Pencil, Tags } from "lucide-react";
 import { Link } from "react-router";
 import { getAssetUrl } from "../../../shared/api/client";
-import { editRoomTypePath, roomManagementPath } from "../../../shared/routing/routes";
+import {
+  editRoomTypePath,
+  roomManagementPath,
+  roomTypeAvailabilityPath,
+} from "../../../shared/routing/routes";
 import { formatCurrency } from "../../../shared/lib/formatCurrency";
 import type { RoomType } from "../types/roomType";
 
@@ -94,11 +98,18 @@ export default function RoomTypeCard({
               Edit
             </Link>
             <Link
-              to={roomManagementPath(roomType.id)}
+              to={roomTypeAvailabilityPath(roomType.id, roomType.hotelId)}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] px-3 py-1.5 text-[11px] font-semibold text-[#3f3f46] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
             >
               <CalendarDays size={12} aria-hidden="true" />
               Availability
+            </Link>
+            <Link
+              to={roomManagementPath(roomType.id)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] px-3 py-1.5 text-[11px] font-semibold text-[#3f3f46] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+            >
+              <DoorOpen size={12} aria-hidden="true" />
+              Rooms
             </Link>
             <Link
               to={editRoomTypePath(roomType.id, "price")}
