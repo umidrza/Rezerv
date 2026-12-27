@@ -115,6 +115,17 @@ public sealed class ManagerDashboardRepositoryTests
                 reservation.HotelName == "Managed Hotel");
         result.AverageReviewRating.Should().Be(5);
         result.TotalReviewCount.Should().Be(1);
+        result.PropertyMetrics.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(new
+            {
+                HotelId = managedHotel.Id,
+                TotalBookings = 3,
+                TotalRoomTypes = 1,
+                TotalRooms = 2,
+                ActiveRooms = 1,
+                OccupiedRooms = 1,
+                MonthlyRevenue = 175m
+            });
     }
 
     [Fact]
@@ -126,6 +137,7 @@ public sealed class ManagerDashboardRepositoryTests
             .GetAnalyticsAsync(Guid.NewGuid(), DateTimeOffset.UtcNow);
 
         result.TotalRooms.Should().Be(0);
+        result.PropertyMetrics.Should().BeEmpty();
         result.MonthlyMetrics.Should().BeEmpty();
         result.RecentReservations.Should().BeEmpty();
         result.RecentReviews.Should().BeEmpty();

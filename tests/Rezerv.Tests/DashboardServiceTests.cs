@@ -154,5 +154,5 @@ public sealed class DashboardServiceTests
     }
 
     private static ManagerDashboardAnalyticsDto EmptyManagerAnalytics() =>
-        new(0, 0, 0, 0, 0, 0, 0, 0, 0, [], [], [], [], []);
+        new(0, 0, 0, 0, 0, 0, 0, 0, 0, [], [], [], [], [], []);
 }

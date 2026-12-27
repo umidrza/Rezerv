@@ -21,11 +21,22 @@ export interface ManagerDashboardAnalytics {
     occupiedRooms: number;
     averageReviewRating: number;
     totalReviewCount: number;
+    propertyMetrics: ManagerDashboardPropertyMetric[];
     monthlyMetrics: ManagerDashboardMonth[];
     bookingStatuses: ManagerDashboardStatus[];
     mostBookedRoomTypes: ManagerDashboardRoomType[];
     recentReviews: ManagerDashboardReview[];
     recentReservations: ManagerDashboardReservation[];
+}
+
+export interface ManagerDashboardPropertyMetric {
+    hotelId: string;
+    totalBookings: number;
+    totalRoomTypes: number;
+    totalRooms: number;
+    activeRooms: number;
+    occupiedRooms: number;
+    monthlyRevenue: number;
 }
 
 export interface ManagerDashboardMonth {

@@ -3,7 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
 import API_BASE_URL from "../../../shared/api/client";
-import { createTestHotel, createTestUser } from "../../../test/factories";
+import {
+    createTestDashboard,
+    createTestHotel,
+    createTestUser,
+} from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { renderWithProviders } from "../../../test/test-utils";
 import MyHotelsPage from "./MyHotelsPage";
@@ -15,6 +19,9 @@ describe("MyHotelsPage", () => {
         server.use(
             http.get(`${API_BASE_URL}/hotels/my-hotels`, () =>
                 HttpResponse.json([hotel])
+            ),
+            http.get(`${API_BASE_URL}/dashboard/manager`, () =>
+                HttpResponse.json(createTestDashboard())
             ),
             http.put(`${API_BASE_URL}/hotels/:hotelId`, async ({ request }) => {
                 updatedData = await request.json() as Record<string, unknown>;
@@ -34,6 +41,9 @@ describe("MyHotelsPage", () => {
         expect(await screen.findByRole("heading", { name: "My Hotels" }))
             .toBeInTheDocument();
         expect(screen.getByText("Original Hotel")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", {
+            name: "Actions for Original Hotel",
+        }));
         await user.click(screen.getByRole("button", { name: "Edit" }));
 
         const name = screen.getByDisplayValue("Original Hotel");
@@ -63,6 +73,9 @@ describe("MyHotelsPage", () => {
             http.get(`${API_BASE_URL}/hotels/my-hotels`, () =>
                 HttpResponse.json([createTestHotel()])
             ),
+            http.get(`${API_BASE_URL}/dashboard/manager`, () =>
+                HttpResponse.json(createTestDashboard())
+            ),
             http.put(`${API_BASE_URL}/hotels/:hotelId`, () => {
                 updateCount += 1;
                 return HttpResponse.json(createTestHotel());
@@ -74,13 +87,72 @@ describe("MyHotelsPage", () => {
             user: createTestUser({ roles: ["HotelManager"] }),
         });
 
-        await user.click(await screen.findByRole("button", { name: "Edit" }));
+        await user.click(await screen.findByRole("button", {
+            name: "Actions for Test Hotel",
+        }));
+        await user.click(screen.getByRole("button", { name: "Edit" }));
         const name = screen.getByDisplayValue("Test Hotel");
         await user.clear(name);
         await user.click(screen.getByRole("button", { name: "Save Changes" }));
 
         expect(name).toBeInvalid();
         expect(updateCount).toBe(0);
+    });
+
+    it("filters properties and displays returned per-hotel analytics", async () => {
+        const activeHotel = createTestHotel({
+            id: "baku-hotel",
+            name: "Baku City Hotel",
+            city: "Baku",
+            isActive: true,
+            averageRating: 4.7,
+            reviewCount: 12,
+        });
+        const inactiveHotel = createTestHotel({
+            id: "mountain-hotel",
+            name: "Mountain Retreat",
+            city: "Quba",
+            isActive: false,
+        });
+        const dashboard = createTestDashboard();
+        dashboard.managerAnalytics!.propertyMetrics = [
+            {
+                hotelId: activeHotel.id,
+                totalBookings: 18,
+                totalRoomTypes: 3,
+                totalRooms: 7,
+                activeRooms: 7,
+                occupiedRooms: 6,
+                monthlyRevenue: 3250,
+            },
+        ];
+        server.use(
+            http.get(`${API_BASE_URL}/hotels/my-hotels`, () =>
+                HttpResponse.json([inactiveHotel, activeHotel])
+            ),
+            http.get(`${API_BASE_URL}/dashboard/manager`, () =>
+                HttpResponse.json(dashboard)
+            ),
+        );
+        const user = userEvent.setup();
+
+        renderWithProviders(<MyHotelsPage />, {
+            user: createTestUser({ roles: ["HotelManager"] }),
+        });
+
+        expect(await screen.findByText("$3,250.00")).toBeInTheDocument();
+        expect(screen.getByText("86%")).toBeInTheDocument();
+        expect(screen.getByText("4.7 ★")).toBeInTheDocument();
+        expect(screen.getByText("18")).toBeInTheDocument();
+        expect(screen.getByText("Showing 2 of 2 properties")).toBeInTheDocument();
+
+        await user.type(screen.getByRole("searchbox", { name: "Search hotels" }), "Mountain");
+
+        expect(screen.getByRole("heading", { name: "Mountain Retreat" }))
+            .toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "Baku City Hotel" }))
+            .not.toBeInTheDocument();
+        expect(screen.getByText("Showing 1 of 2 properties")).toBeInTheDocument();
     });
 
     it("displays authorization errors when the manager cannot load hotels", async () => {

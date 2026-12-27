@@ -10,11 +10,22 @@ public sealed record ManagerDashboardAnalyticsDto(
     int OccupiedRooms,
     double AverageReviewRating,
     int TotalReviewCount,
+    IReadOnlyList<ManagerDashboardPropertyMetricDto> PropertyMetrics,
     IReadOnlyList<ManagerDashboardMonthDto> MonthlyMetrics,
     IReadOnlyList<ManagerDashboardStatusDto> BookingStatuses,
     IReadOnlyList<ManagerDashboardRoomTypeDto> MostBookedRoomTypes,
     IReadOnlyList<ManagerDashboardReviewDto> RecentReviews,
     IReadOnlyList<ManagerDashboardReservationDto> RecentReservations);
+
+/// <summary>Operational metrics for one hotel in the manager's portfolio.</summary>
+public sealed record ManagerDashboardPropertyMetricDto(
+    Guid HotelId,
+    int TotalBookings,
+    int TotalRoomTypes,
+    int TotalRooms,
+    int ActiveRooms,
+    int OccupiedRooms,
+    decimal MonthlyRevenue);
 
 /// <summary>A UTC calendar month's booking count and net revenue.</summary>
 public sealed record ManagerDashboardMonthDto(

@@ -33,18 +33,23 @@ public sealed class ManagerDashboardRepository : IManagerDashboardRepository
         DateTimeOffset utcNow,
         CancellationToken cancellationToken = default)
     {
-        var hotelIds = await _context.Hotels
+        var managedHotels = await _context.Hotels
             .AsNoTracking()
             .Where(hotel => hotel.HotelManagers
                 .Any(manager => manager.UserId == managerId))
-            .Select(hotel => hotel.Id)
+            .Select(hotel => new
+            {
+                hotel.Id,
+                hotel.IsActive
+            })
             .ToListAsync(cancellationToken);
 
-        if (hotelIds.Count == 0)
+        if (managedHotels.Count == 0)
         {
             return EmptyAnalytics();
         }
 
+        var hotelIds = managedHotels.Select(hotel => hotel.Id).ToList();
         var now = utcNow.UtcDateTime;
         var todayStart = now.Date;
         var tomorrowStart = todayStart.AddDays(1);
@@ -86,12 +91,13 @@ public sealed class ManagerDashboardRepository : IManagerDashboardRepository
             })
             .SingleOrDefaultAsync(cancellationToken);
 
-        var roomCounts = await _context.Rooms
+        var propertyRoomRows = await _context.Rooms
             .AsNoTracking()
             .Where(room => hotelIds.Contains(room.RoomType.HotelId))
-            .GroupBy(_ => 1)
+            .GroupBy(room => room.RoomType.HotelId)
             .Select(group => new
             {
+                HotelId = group.Key,
                 TotalRooms = group.Count(),
                 ActiveRooms = group.Count(room =>
                     room.IsActive && room.RoomType.Hotel.IsActive),
@@ -103,7 +109,40 @@ public sealed class ManagerDashboardRepository : IManagerDashboardRepository
                         booking.CheckIn <= now &&
                         booking.CheckOut > now))
             })
-            .SingleOrDefaultAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        var propertyRoomTypeCounts = await _context.RoomTypes
+            .AsNoTracking()
+            .Where(roomType => hotelIds.Contains(roomType.HotelId))
+            .GroupBy(roomType => roomType.HotelId)
+            .Select(group => new
+            {
+                HotelId = group.Key,
+                TotalRoomTypes = group.Count()
+            })
+            .ToDictionaryAsync(
+                row => row.HotelId,
+                row => row.TotalRoomTypes,
+                cancellationToken);
+
+        var propertyBookingRows = await managerBookings
+            .GroupBy(booking => booking.HotelId)
+            .Select(group => new
+            {
+                HotelId = group.Key,
+                TotalBookings = group.Count(),
+                MonthlyRevenue = group.Sum(booking =>
+                    booking.CreatedAt >= monthStart &&
+                    booking.CreatedAt < nextMonthStart &&
+                    RevenuePaymentStatuses.Contains(booking.PaymentStatus)
+                        ? booking.RefundedAmount >= booking.TotalPrice
+                            ? 0m
+                            : booking.TotalPrice - booking.RefundedAmount
+                        : 0m)
+            })
+            .ToDictionaryAsync(
+                row => row.HotelId,
+                cancellationToken);
 
         var monthlyRows = await managerBookings
             .Where(booking =>
@@ -217,18 +256,43 @@ public sealed class ManagerDashboardRepository : IManagerDashboardRepository
             .Take(5)
             .ToListAsync(cancellationToken);
 
+        var roomRowsByHotelId = propertyRoomRows.ToDictionary(row => row.HotelId);
+        var propertyMetrics = managedHotels
+            .Select(hotel =>
+            {
+                propertyBookingRows.TryGetValue(hotel.Id, out var bookingMetrics);
+                roomRowsByHotelId.TryGetValue(hotel.Id, out var roomMetrics);
+                propertyRoomTypeCounts.TryGetValue(
+                    hotel.Id,
+                    out var totalRoomTypes);
+                var activeRooms = hotel.IsActive
+                    ? roomMetrics?.ActiveRooms ?? 0
+                    : 0;
+
+                return new ManagerDashboardPropertyMetricDto(
+                    hotel.Id,
+                    bookingMetrics?.TotalBookings ?? 0,
+                    totalRoomTypes,
+                    roomMetrics?.TotalRooms ?? 0,
+                    activeRooms,
+                    hotel.IsActive ? roomMetrics?.OccupiedRooms ?? 0 : 0,
+                    bookingMetrics?.MonthlyRevenue ?? 0m);
+            })
+            .ToList();
+
         return new ManagerDashboardAnalyticsDto(
-            roomCounts?.TotalRooms ?? 0,
+            propertyMetrics.Sum(property => property.TotalRooms),
             bookingSummary?.ActiveBookings ?? 0,
             bookingSummary?.CheckInsToday ?? 0,
             bookingSummary?.MonthlyRevenue ?? 0m,
             bookingSummary is null || bookingSummary.PaidBookingCount == 0
                 ? 0m
                 : bookingSummary.PaidRevenue / bookingSummary.PaidBookingCount,
-            roomCounts?.ActiveRooms ?? 0,
-            roomCounts?.OccupiedRooms ?? 0,
+            propertyMetrics.Sum(property => property.ActiveRooms),
+            propertyMetrics.Sum(property => property.OccupiedRooms),
             reviewSummary?.AverageRating ?? 0,
             reviewSummary?.ReviewCount ?? 0,
+            propertyMetrics,
             Enumerable.Range(0, 6)
                 .Select(offset => firstTrendMonth.AddMonths(offset))
                 .Select(month => monthlyRows
@@ -300,6 +364,7 @@ public sealed class ManagerDashboardRepository : IManagerDashboardRepository
             0,
             0,
             0,
+            [],
             [],
             [],
             [],

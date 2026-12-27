@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useMyHotels } from "../hooks/useMyHotels";
 
@@ -15,8 +15,16 @@ import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 
 import type { Hotel, UpdateHotelRequest } from "../types/hotel";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
+import { useAuth } from "../../auth";
+import { getManagerDashboard } from "../../dashboard/api/dashboardService";
+import type { Dashboard } from "../../dashboard/types/dashboard";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+
+type PropertyStatusFilter = "all" | "active" | "inactive";
+type PropertySort = "name" | "name-desc" | "rating";
 
 export default function MyHotelsPage() {
+    const { isHotelManager } = useAuth();
     const {
         hotels,
         loading,
@@ -28,10 +36,27 @@ export default function MyHotelsPage() {
         updateHotelDetails,
         toggleHotelStatus,
     } = useMyHotels();
+    const fetchManagerDashboard = useCallback(
+        (signal: AbortSignal) =>
+            isHotelManager
+                ? getManagerDashboard(signal)
+                : Promise.resolve(null),
+        [isHotelManager],
+    );
+    const managerDashboardState = useAsyncData<Dashboard | null>({
+        fetchData: fetchManagerDashboard,
+        fallbackError: "Failed to load property analytics.",
+        initialData: null,
+        enabled: isHotelManager,
+    });
 
     const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
     const [imageHotel, setImageHotel] = useState<Hotel | null>(null);
     const [statusHotel, setStatusHotel] = useState<Hotel | null>(null);
+    const [search, setSearch] = useState("");
+    const [location, setLocation] = useState("");
+    const [statusFilter, setStatusFilter] = useState<PropertyStatusFilter>("all");
+    const [sortBy, setSortBy] = useState<PropertySort>("name");
 
     const imagesSectionRef = useRef<HTMLDivElement>(null);
 
@@ -62,6 +87,63 @@ export default function MyHotelsPage() {
         }, 100);
     }
 
+    const locations = [...new Set(
+        hotels.map((hotel) => `${hotel.city}, ${hotel.country}`),
+    )].sort((first, second) => first.localeCompare(second));
+    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const visibleHotels = hotels
+        .filter((hotel) => {
+            const matchesSearch = !normalizedSearch ||
+                [
+                    hotel.name,
+                    hotel.city,
+                    hotel.country,
+                    hotel.address,
+                ].some((value) =>
+                    value.toLocaleLowerCase().includes(normalizedSearch),
+                );
+            const matchesLocation =
+                !location || `${hotel.city}, ${hotel.country}` === location;
+            const matchesStatus =
+                statusFilter === "all" ||
+                (statusFilter === "active" ? hotel.isActive : !hotel.isActive);
+
+            return matchesSearch && matchesLocation && matchesStatus;
+        })
+        .sort((first, second) => {
+            if (sortBy === "rating") {
+                return second.averageRating - first.averageRating ||
+                    first.name.localeCompare(second.name);
+            }
+            return sortBy === "name-desc"
+                ? second.name.localeCompare(first.name)
+                : first.name.localeCompare(second.name);
+        });
+    const propertyMetrics = managerDashboardState.data?.managerAnalytics
+        ?.propertyMetrics ?? [];
+    const propertyMetricsByHotelId = new Map(
+        propertyMetrics.map((metrics) => [metrics.hotelId, metrics]),
+    );
+    const analyticsError = managerDashboardState.error ||
+        (isHotelManager &&
+            !managerDashboardState.loading &&
+            managerDashboardState.data !== null &&
+            !managerDashboardState.data.managerAnalytics
+            ? "Property performance analytics are unavailable."
+            : "");
+    const hasFilters =
+        search.length > 0 ||
+        location.length > 0 ||
+        statusFilter !== "all" ||
+        sortBy !== "name";
+
+    function clearFilters() {
+        setSearch("");
+        setLocation("");
+        setStatusFilter("all");
+        setSortBy("name");
+    }
+
     if (loading) {
         return <LoadingState message="Loading your hotels..." />;
     }
@@ -70,7 +152,15 @@ export default function MyHotelsPage() {
         <div className="page-container">
             <PropertyManagementHeader
                 title="My Hotels"
-                description="Manage your hotels and update their information."
+                description="Review property performance and manage your hotel profiles."
+                action={
+                    <span className="inline-flex items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 text-xs font-semibold text-[#52525b]">
+                        All Properties
+                        <span className="rounded-full bg-[#fff7ed] px-2 py-0.5 text-[#783200]">
+                            {hotels.length}
+                        </span>
+                    </span>
+                }
             />
 
             {error && (
@@ -86,25 +176,129 @@ export default function MyHotelsPage() {
                 />
             )}
 
+            {analyticsError && (
+                <div className="mb-4">
+                    <ErrorMessage
+                        message={analyticsError}
+                        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                    />
+                </div>
+            )}
+
             {hotels.length === 0 ? (
                 <EmptyState
                     message="You don't manage any hotels yet."
-                    className="rounded-xl bg-white p-10 text-center shadow"
-                    messageClassName="text-slate-600"
+                    className="rounded-xl border border-[#e4e4e7] bg-white p-10 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                    messageClassName="text-[#52525b]"
                 />
             ) : (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {hotels.map((hotel) => (
-                        <div key={hotel.id}>
-                            <MyHotelCard
-                                hotel={hotel}
-                                onEdit={handleEdit}
-                                onToggleStatus={setStatusHotel}
-                                onManageImages={handleManageImages}
+                <>
+                    <section
+                        aria-label="Filter hotels"
+                        className="mb-4 grid gap-2 rounded-xl border border-[#e4e4e7] bg-white p-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.4fr)_minmax(160px,0.8fr)_minmax(150px,0.7fr)_minmax(170px,0.8fr)]"
+                    >
+                        <label className="sr-only" htmlFor="hotel-search">
+                            Search hotels
+                        </label>
+                        <input
+                            id="hotel-search"
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search by hotel name..."
+                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#18181b] placeholder:text-[#a1a1aa] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                        />
+                        <label className="sr-only" htmlFor="hotel-location">
+                            Filter by location
+                        </label>
+                        <select
+                            id="hotel-location"
+                            value={location}
+                            onChange={(event) => setLocation(event.target.value)}
+                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#3f3f46] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                        >
+                            <option value="">All Locations</option>
+                            {locations.map((item) => (
+                                <option key={item} value={item}>{item}</option>
+                            ))}
+                        </select>
+                        <label className="sr-only" htmlFor="hotel-status">
+                            Filter by status
+                        </label>
+                        <select
+                            id="hotel-status"
+                            value={statusFilter}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                if (value === "all" || value === "active" || value === "inactive") {
+                                    setStatusFilter(value);
+                                }
+                            }}
+                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#3f3f46] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                        >
+                            <option value="all">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                        <label className="sr-only" htmlFor="hotel-sort">
+                            Sort properties
+                        </label>
+                        <select
+                            id="hotel-sort"
+                            value={sortBy}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                if (value === "name" || value === "name-desc" || value === "rating") {
+                                    setSortBy(value);
+                                }
+                            }}
+                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#3f3f46] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                        >
+                            <option value="name">Sort: Name (A–Z)</option>
+                            <option value="name-desc">Sort: Name (Z–A)</option>
+                            <option value="rating">Sort: Highest Rated</option>
+                        </select>
+                    </section>
+
+                    <p className="mb-3 text-xs text-[#71717a]" role="status" aria-live="polite">
+                        Showing {visibleHotels.length} of {hotels.length} properties
+                    </p>
+
+                    {visibleHotels.length === 0 ? (
+                        <div className="rounded-xl border border-[#e4e4e7] bg-white p-8 text-center">
+                            <EmptyState
+                                title="No properties match those filters"
+                                message="Try a different search or clear the selected filters."
+                                className="p-2"
+                                messageClassName="mt-1 text-sm text-[#71717a]"
                             />
+                            {hasFilters && (
+                                <button
+                                    type="button"
+                                    onClick={clearFilters}
+                                    className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-[#783200] hover:bg-[#fff7ed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                                >
+                                    Clear filters
+                                </button>
+                            )}
                         </div>
-                    ))}
-                </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {visibleHotels.map((hotel) => (
+                                <MyHotelCard
+                                    key={hotel.id}
+                                    hotel={hotel}
+                                    showPortfolioMetrics={isHotelManager}
+                                    metrics={propertyMetricsByHotelId.get(hotel.id)}
+                                    metricsLoading={isHotelManager && managerDashboardState.loading}
+                                    onEdit={handleEdit}
+                                    onToggleStatus={setStatusHotel}
+                                    onManageImages={handleManageImages}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </>
             )}
 
             {imageHotel && (

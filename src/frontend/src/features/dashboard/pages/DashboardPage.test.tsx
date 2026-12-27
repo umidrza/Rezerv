@@ -83,6 +83,7 @@ describe("DashboardPage", () => {
                         occupiedRooms: 82,
                         averageReviewRating: 4.8,
                         totalReviewCount: 14,
+                        propertyMetrics: [],
                         monthlyMetrics: [
                             {
                                 month: "2030-01-01T00:00:00Z",

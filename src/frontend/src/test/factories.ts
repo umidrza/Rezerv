@@ -135,6 +135,7 @@ export function createTestDashboard(
             occupiedRooms: 0,
             averageReviewRating: 0,
             totalReviewCount: 0,
+            propertyMetrics: [],
             monthlyMetrics: [],
             bookingStatuses: [],
             mostBookedRoomTypes: [],

@@ -1,62 +1,212 @@
-import { CalendarDays, Images, Pencil, Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarDays, ChevronDown, Images, Pencil, Star } from "lucide-react";
 import { Link } from "react-router";
 import type { Hotel } from "../types/hotel";
+import type { ManagerDashboardPropertyMetric } from "../../dashboard/types/dashboard";
 import { hotelDetailsPath, hotelBookingsPath } from "../../../shared/routing/routes";
 import { getAssetUrl } from "../../../shared/api/client";
+import { formatCurrency } from "../../../shared/lib/formatCurrency";
 
 interface MyHotelCardProps {
   hotel: Hotel;
+  showPortfolioMetrics?: boolean;
+  metrics?: ManagerDashboardPropertyMetric;
+  metricsLoading?: boolean;
   onEdit: (hotel: Hotel) => void;
   onToggleStatus: (hotel: Hotel) => void;
   onManageImages: (hotel: Hotel) => void;
 }
 
-export default function MyHotelCard({ hotel, onEdit, onToggleStatus, onManageImages }: MyHotelCardProps) {
+export default function MyHotelCard({
+  hotel,
+  showPortfolioMetrics = false,
+  metrics,
+  metricsLoading = false,
+  onEdit,
+  onToggleStatus,
+  onManageImages,
+}: MyHotelCardProps) {
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const actionButtonRef = useRef<HTMLButtonElement>(null);
+  const occupancyRate = hotel.isActive && metrics && metrics.activeRooms > 0
+    ? (metrics.occupiedRooms / metrics.activeRooms) * 100
+    : null;
+
+  useEffect(() => {
+    if (!actionsOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !actionsRef.current?.contains(event.target)) {
+        setActionsOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActionsOpen(false);
+        actionButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [actionsOpen]);
+
+  function runAction(action: () => void) {
+    setActionsOpen(false);
+    action();
+  }
+
   return (
-    <article className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-      <Link to={hotelDetailsPath(hotel.id)} aria-label={`View ${hotel.name}`} className="group relative block overflow-hidden">
-        {hotel.primaryImageUrl ? (
-          <img src={getAssetUrl(hotel.primaryImageUrl)} alt={hotel.name} loading="lazy"
-            className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
-        ) : (
-          <div className="flex aspect-[4/3] items-center justify-center bg-slate-100 text-sm text-slate-500">No image available</div>
-        )}
-      </Link>
+    <article className="overflow-hidden rounded-xl border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="grid md:grid-cols-[minmax(160px,0.36fr)_minmax(0,1fr)]">
+        <Link
+          to={hotelDetailsPath(hotel.id)}
+          aria-label={`View ${hotel.name}`}
+          className="group relative block min-h-40 overflow-hidden bg-[#f4f4f5] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#c84b09]"
+        >
+          {hotel.primaryImageUrl ? (
+            <img
+              src={getAssetUrl(hotel.primaryImageUrl)}
+              alt={hotel.name}
+              loading="lazy"
+              className="h-full min-h-40 w-full object-cover transition duration-300 group-hover:scale-[1.03] md:absolute md:inset-0"
+            />
+          ) : (
+            <div className="flex h-full min-h-40 items-center justify-center text-sm text-[#71717a]">
+              No image available
+            </div>
+          )}
+        </Link>
 
-      <div className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold tracking-tight text-slate-950">{hotel.name}</h2>
-            <p className="mt-1 text-sm text-slate-500">{hotel.city}, {hotel.country}</p>
+        <div className="min-w-0 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+                  {hotel.name}
+                </h2>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                    hotel.isActive
+                      ? "bg-green-50 text-green-800"
+                      : "bg-[#f4f4f5] text-[#52525b]"
+                  }`}
+                >
+                  {hotel.isActive ? "Active" : "Inactive"}
+                </span>
+              </div>
+              <div className="mt-1 flex items-center gap-1 text-[#783200]" aria-label={`${hotel.starRating} star hotel`}>
+                {Array.from({ length: hotel.starRating }, (_, index) => (
+                  <Star key={index} size={12} className="fill-current" aria-hidden="true" />
+                ))}
+                <span className="sr-only">{hotel.starRating} star hotel</span>
+              </div>
+            </div>
+
+            <div ref={actionsRef} className="relative shrink-0">
+              <button
+                ref={actionButtonRef}
+                type="button"
+                aria-label={`Actions for ${hotel.name}`}
+                aria-expanded={actionsOpen}
+                aria-controls={`hotel-actions-${hotel.id}`}
+                onClick={() => setActionsOpen((open) => !open)}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs font-semibold text-[#18181b] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              >
+                Actions
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+              {actionsOpen && (
+                <div
+                  id={`hotel-actions-${hotel.id}`}
+                  className="absolute right-0 top-full z-20 mt-1 min-w-40 rounded-lg border border-[#e4e4e7] bg-white p-1 shadow-lg"
+                >
+                  <button
+                    type="button"
+                    onClick={() => runAction(() => onEdit(hotel))}
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium text-[#3f3f46] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                  >
+                    <Pencil size={14} aria-hidden="true" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => runAction(() => onManageImages(hotel))}
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-medium text-[#3f3f46] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                  >
+                    <Images size={14} aria-hidden="true" /> Images
+                  </button>
+                  <Link
+                    to={hotelBookingsPath(hotel.id)}
+                    onClick={() => setActionsOpen(false)}
+                    className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-[#3f3f46] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                  >
+                    <CalendarDays size={14} aria-hidden="true" /> Bookings
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => runAction(() => onToggleStatus(hotel))}
+                    className={`flex w-full items-center rounded-md px-3 py-2 text-left text-xs font-medium hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-[#c84b09] ${
+                      hotel.isActive ? "text-red-700" : "text-green-800"
+                    }`}
+                  >
+                    {hotel.isActive ? "Deactivate" : "Activate"}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${hotel.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-            {hotel.isActive ? "Active" : "Inactive"}
-          </span>
-        </div>
 
-        <div className="mt-3 flex items-center gap-1 text-amber-500" aria-label={`${hotel.starRating} star hotel`}>
-          {Array.from({ length: hotel.starRating }, (_, index) => <Star key={index} size={14} className="fill-current" />)}
-        </div>
+          <p className="mt-1 text-[11px] text-[#52525b]">
+            {hotel.city} — {hotel.address}
+          </p>
+          <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#71717a]">
+            {hotel.description || "No description provided."}
+          </p>
+          {showPortfolioMetrics ? (
+            <>
+              <p className="mt-2 text-[10px] text-[#71717a]">
+                {hotel.city} · {metricsLoading ? "Loading room inventory…" : `${metrics?.totalRoomTypes ?? "—"} room types · ${metrics?.totalRooms ?? "—"} physical rooms`}
+              </p>
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => onEdit(hotel)}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-            <Pencil size={15} /> Edit
-          </button>
-          <button type="button" onClick={() => onManageImages(hotel)}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-            <Images size={16} /> Images
-          </button>
-          <Link to={hotelBookingsPath(hotel.id)}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-orange-700 px-3 text-sm font-semibold text-white transition hover:bg-orange-800">
-            <CalendarDays size={16} /> Bookings
-          </Link>
-          <button type="button" onClick={() => onToggleStatus(hotel)}
-            className={`min-h-11 rounded-lg border px-3 text-sm font-semibold transition ${hotel.isActive ? "border-rose-200 text-rose-700 hover:bg-rose-50" : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"}`}>
-            {hotel.isActive ? "Deactivate" : "Activate"}
-          </button>
+              <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-[#f4f4f5] pt-3 sm:grid-cols-4">
+                <Metric label="Total bookings" value={metricsLoading ? "Loading…" : metrics?.totalBookings.toLocaleString() ?? "—"} />
+                <Metric label="Occupancy rate" value={metricsLoading ? "Loading…" : occupancyRate === null ? "—" : `${occupancyRate.toFixed(0)}%`} />
+                <Metric label="Avg. rating" value={hotel.reviewCount > 0 ? `${hotel.averageRating.toFixed(1)} ★` : "—"} detail={hotel.reviewCount > 0 ? `${hotel.reviewCount} reviews` : "No reviews"} />
+                <Metric label="Monthly revenue" value={metricsLoading ? "Loading…" : metrics ? formatCurrency(metrics.monthlyRevenue) : "—"} />
+              </dl>
+            </>
+          ) : (
+            <p className="mt-3 border-t border-[#f4f4f5] pt-3 text-xs text-[#52525b]">
+              {hotel.reviewCount > 0
+                ? `${hotel.averageRating.toFixed(1)} average rating · ${hotel.reviewCount} reviews`
+                : "No guest reviews yet."}
+            </p>
+          )}
         </div>
       </div>
     </article>
+  );
+}
+
+function Metric({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[9px] text-[#71717a]">{label}</dt>
+      <dd className="mt-0.5 truncate text-xs font-semibold text-[#18181b]">{value}</dd>
+      {detail && <dd className="text-[9px] text-[#71717a]">{detail}</dd>}
+    </div>
   );
 }

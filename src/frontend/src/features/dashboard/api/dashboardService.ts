@@ -5,8 +5,8 @@ export function getAdminDashboard(): Promise<Dashboard> {
     return getJson<Dashboard>("/dashboard/admin");
 }
 
-export function getManagerDashboard(): Promise<Dashboard> {
-    return getJson<Dashboard>("/dashboard/manager");
+export function getManagerDashboard(signal?: AbortSignal): Promise<Dashboard> {
+    return getJson<Dashboard>("/dashboard/manager", { signal });
 }
 
 export function getCustomerDashboard(): Promise<Dashboard> {
