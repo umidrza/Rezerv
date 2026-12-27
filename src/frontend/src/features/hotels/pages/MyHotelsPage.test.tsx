@@ -10,6 +10,7 @@ import {
 } from "../../../test/factories";
 import { server } from "../../../test/mocks/server";
 import { renderWithProviders } from "../../../test/test-utils";
+import type { HotelRegistration } from "../types/hotelRegistration";
 import MyHotelsPage from "./MyHotelsPage";
 
 describe("MyHotelsPage", () => {
@@ -153,6 +154,56 @@ describe("MyHotelsPage", () => {
         expect(screen.queryByRole("heading", { name: "Baku City Hotel" }))
             .not.toBeInTheDocument();
         expect(screen.getByText("Showing 1 of 2 properties")).toBeInTheDocument();
+    });
+
+    it("links managers to start and resume hotel registrations", async () => {
+        const draft: HotelRegistration = {
+            id: "registration-draft",
+            managerId: "manager-1",
+            hotelId: null,
+            status: "Draft",
+            adminNotes: null,
+            createdAt: "2036-01-01T12:00:00Z",
+            updatedAt: "2036-01-01T12:00:00Z",
+            data: {
+                name: "Caspian View",
+                description: null,
+                hotelType: null,
+                starRating: null,
+                contactEmail: null,
+                contactPhone: null,
+                address: null,
+                city: null,
+                country: null,
+                facilities: [],
+                checkInTime: null,
+                checkOutTime: null,
+                cancellationPolicy: null,
+                houseRules: null,
+                imageUrls: [],
+            },
+        };
+        server.use(
+            http.get(`${API_BASE_URL}/hotels/my-hotels`, () =>
+                HttpResponse.json([])
+            ),
+            http.get(`${API_BASE_URL}/dashboard/manager`, () =>
+                HttpResponse.json(createTestDashboard())
+            ),
+            http.get(`${API_BASE_URL}/hotel-registrations/mine`, () =>
+                HttpResponse.json([draft])
+            ),
+        );
+
+        renderWithProviders(<MyHotelsPage />, {
+            user: createTestUser({ roles: ["HotelManager"] }),
+        });
+
+        expect(await screen.findByText("Caspian View")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Add New Hotel" }))
+            .toHaveAttribute("href", "/my-hotels/new");
+        expect(screen.getByRole("link", { name: "Continue Registration" }))
+            .toHaveAttribute("href", "/my-hotels/new?draftId=registration-draft");
     });
 
     it("displays authorization errors when the manager cannot load hotels", async () => {

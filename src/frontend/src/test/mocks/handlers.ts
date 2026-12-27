@@ -32,6 +32,9 @@ export const handlers = [
             totalPages: 0,
         })
     ),
+    http.get(`${API_BASE_URL}/hotel-registrations/mine`, () =>
+        HttpResponse.json([])
+    ),
     http.get(`${API_BASE_URL}/notifications`, () =>
         HttpResponse.json({
             items: [],

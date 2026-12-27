@@ -343,6 +343,46 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.ToTable("HotelManagers");
                 });
 
+            modelBuilder.Entity("Rezerv.Domain.Entities.HotelRegistration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdminNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DraftDataJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("HotelId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ManagerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HotelId");
+
+                    b.HasIndex("ManagerId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("HotelRegistrations");
+                });
+
             modelBuilder.Entity("Rezerv.Domain.Entities.HotelReview", b =>
                 {
                     b.Property<Guid>("Id")
@@ -918,6 +958,20 @@ namespace Rezerv.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Hotel");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.HotelRegistration", b =>
+                {
+                    b.HasOne("Rezerv.Domain.Entities.Hotel", null)
+                        .WithMany()
+                        .HasForeignKey("HotelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Rezerv.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Rezerv.Domain.Entities.HotelReview", b =>

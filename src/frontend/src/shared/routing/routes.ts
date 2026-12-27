@@ -16,6 +16,8 @@ export const routes = {
   myBookings: "/my-bookings",
   myFavorites: "/my-favorites",
   myHotels: "/my-hotels",
+  newHotel: "/my-hotels/new",
+  hotelRegistrations: "/hotel-registrations",
   profile: "/profile",
   accountSettings: "/account-settings",
   checkout: "/checkout",

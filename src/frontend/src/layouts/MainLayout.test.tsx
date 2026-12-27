@@ -25,6 +25,8 @@ describe("MainLayout", () => {
     "/my-bookings",
     "/my-favorites",
     "/my-hotels",
+    "/my-hotels/new",
+    "/hotel-registrations",
     "/profile",
     "/account-settings",
   ])("omits the footer on the sidebar page %s", (path) => {

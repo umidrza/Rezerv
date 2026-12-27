@@ -42,7 +42,7 @@ describe("Header", () => {
             .toHaveAttribute("href", "/dashboard");
     });
 
-    it("groups manager sidebar links using only available destinations", () => {
+    it("groups manager navigation and exposes hotel registration", () => {
         mockAuth({
             isAuthenticated: true,
             isHotelManager: true,
@@ -61,8 +61,28 @@ describe("Header", () => {
         expect(within(sidebar).getByText("Account")).toBeInTheDocument();
         expect(within(sidebar).getByRole("link", { name: "My Hotels" }))
             .toHaveAttribute("href", "/my-hotels");
-        expect(within(sidebar).queryByRole("link", { name: "Add New Hotel" }))
-            .not.toBeInTheDocument();
+        expect(within(sidebar).getByRole("link", { name: "Add New Hotel" }))
+            .toHaveAttribute("href", "/my-hotels/new");
+    });
+
+    it("exposes the hotel registration review queue to administrators", () => {
+        mockAuth({
+            isAuthenticated: true,
+            isAdmin: true,
+        });
+        render(
+            <MemoryRouter initialEntries={["/hotel-registrations"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const sidebar = screen.getByRole("navigation", {
+            name: "Authenticated navigation",
+        });
+        expect(within(sidebar).getByRole("link", { name: "Hotel Registrations" }))
+            .toHaveAttribute("href", "/hotel-registrations");
+        expect(within(sidebar).getByRole("link", { name: "Hotel Registrations" }))
+            .toHaveAttribute("aria-current", "page");
     });
 
     it("shows notifications and an expandable named account menu on authenticated public pages", () => {

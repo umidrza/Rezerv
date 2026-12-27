@@ -1,0 +1,89 @@
+@baseUrl = http://localhost:5218/api
+@accessToken = replace-with-a-development-token
+@registrationId = replace-with-a-registration-id
+
+### Save a hotel registration draft as a manager
+POST {{baseUrl}}/hotel-registrations/drafts
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "data": {
+    "name": "Baku Pearl Resort & Spa",
+    "description": "A waterfront resort with spa and dining.",
+    "hotelType": "Luxury Resort",
+    "starRating": 5,
+    "contactEmail": "reservations@example.com",
+    "contactPhone": "+994 12 404 8800"
+  }
+}
+
+### Update a draft
+PUT {{baseUrl}}/hotel-registrations/{{registrationId}}/draft
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "data": {
+    "name": "Baku Pearl Resort & Spa",
+    "description": "A waterfront resort with spa and dining.",
+    "hotelType": "Luxury Resort",
+    "starRating": 5,
+    "contactEmail": "reservations@example.com",
+    "contactPhone": "+994 12 404 8800",
+    "address": "1 Caspian Avenue",
+    "city": "Baku",
+    "country": "Azerbaijan",
+    "facilities": ["Wi-Fi", "Pool", "Spa"],
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "cancellationPolicy": "Flexible",
+    "houseRules": "No smoking indoors.",
+    "imageUrls": ["https://example.com/hotel.jpg"]
+  }
+}
+
+### List the manager's registrations
+GET {{baseUrl}}/hotel-registrations/mine
+Authorization: Bearer {{accessToken}}
+
+### Get one registration owned by the manager
+GET {{baseUrl}}/hotel-registrations/mine/{{registrationId}}
+Authorization: Bearer {{accessToken}}
+
+### Upload an image from the manager's device to a draft
+POST {{baseUrl}}/hotel-registrations/{{registrationId}}/images
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=RezervImageBoundary
+
+--RezervImageBoundary
+Content-Disposition: form-data; name="file"; filename="hotel.jpg"
+Content-Type: image/jpeg
+
+< ./hotel.jpg
+--RezervImageBoundary--
+
+### Error example: registration not owned by this manager or does not exist
+GET {{baseUrl}}/hotel-registrations/mine/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{accessToken}}
+
+### Submit a completed registration
+POST {{baseUrl}}/hotel-registrations/{{registrationId}}/submit
+Authorization: Bearer {{accessToken}}
+
+### Admin: list registrations awaiting review
+GET {{baseUrl}}/hotel-registrations/pending
+Authorization: Bearer {{accessToken}}
+
+### Admin: approve a pending registration
+POST {{baseUrl}}/hotel-registrations/{{registrationId}}/approve
+Authorization: Bearer {{accessToken}}
+
+### Admin: reject a pending registration with a reason
+POST {{baseUrl}}/hotel-registrations/{{registrationId}}/reject
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "reason": "Please provide a clearer primary image."
+}

@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { useMyHotels } from "../hooks/useMyHotels";
 
@@ -19,12 +20,17 @@ import { useAuth } from "../../auth";
 import { getManagerDashboard } from "../../dashboard/api/dashboardService";
 import type { Dashboard } from "../../dashboard/types/dashboard";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getMyHotelRegistrations } from "../api/hotelRegistrationService";
+import type { HotelRegistration } from "../types/hotelRegistration";
+import { routes } from "../../../shared/routing/routes";
 
 type PropertyStatusFilter = "all" | "active" | "inactive";
 type PropertySort = "name" | "name-desc" | "rating";
 
 export default function MyHotelsPage() {
     const { isHotelManager } = useAuth();
+    const locationState = useLocation();
+    const navigate = useNavigate();
     const {
         hotels,
         loading,
@@ -49,6 +55,19 @@ export default function MyHotelsPage() {
         initialData: null,
         enabled: isHotelManager,
     });
+    const fetchRegistrations = useCallback(
+        (signal: AbortSignal) =>
+            isHotelManager
+                ? getMyHotelRegistrations(signal)
+                : Promise.resolve([]),
+        [isHotelManager],
+    );
+    const registrationsState = useAsyncData<HotelRegistration[]>({
+        fetchData: fetchRegistrations,
+        fallbackError: "Failed to load your hotel registrations.",
+        initialData: [],
+        enabled: isHotelManager,
+    });
 
     const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
     const [imageHotel, setImageHotel] = useState<Hotel | null>(null);
@@ -59,6 +78,19 @@ export default function MyHotelsPage() {
     const [sortBy, setSortBy] = useState<PropertySort>("name");
 
     const imagesSectionRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const state = locationState.state;
+        if (
+            typeof state === "object" &&
+            state !== null &&
+            "success" in state &&
+            typeof state.success === "string"
+        ) {
+            setSuccess(state.success);
+            navigate(locationState.pathname, { replace: true, state: null });
+        }
+    }, [locationState.pathname, locationState.state, navigate, setSuccess]);
 
     async function handleSave(
         hotelId: string,
@@ -154,12 +186,22 @@ export default function MyHotelsPage() {
                 title="My Hotels"
                 description="Review property performance and manage your hotel profiles."
                 action={
-                    <span className="inline-flex items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 text-xs font-semibold text-[#52525b]">
-                        All Properties
-                        <span className="rounded-full bg-[#fff7ed] px-2 py-0.5 text-[#783200]">
-                            {hotels.length}
+                    <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 text-xs font-semibold text-[#52525b]">
+                            All Properties
+                            <span className="rounded-full bg-[#fff7ed] px-2 py-0.5 text-[#783200]">
+                                {hotels.length}
+                            </span>
                         </span>
-                    </span>
+                        {isHotelManager && (
+                            <Link
+                                to={routes.newHotel}
+                                className="inline-flex min-h-10 items-center rounded-lg bg-[#c84b09] px-4 text-xs font-semibold text-white hover:bg-[#a63e08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                            >
+                                Add New Hotel
+                            </Link>
+                        )}
+                    </div>
                 }
             />
 
@@ -185,9 +227,71 @@ export default function MyHotelsPage() {
                 </div>
             )}
 
+            {isHotelManager && registrationsState.error && (
+                <div className="mb-4">
+                    <ErrorMessage
+                        message={registrationsState.error}
+                        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                    />
+                </div>
+            )}
+
+            {isHotelManager &&
+                registrationsState.data.some((registration) =>
+                    registration.status !== "Approved",
+                ) && (
+                <section
+                    aria-labelledby="hotel-registrations-title"
+                    className="mb-6 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                >
+                    <h2
+                        id="hotel-registrations-title"
+                        className="mb-3 text-sm font-semibold text-[#27272a]"
+                    >
+                        Hotel Registrations
+                    </h2>
+                    <ul className="space-y-2">
+                        {registrationsState.data
+                            .filter((registration) =>
+                                registration.status !== "Approved",
+                            )
+                            .map((registration) => (
+                                <li
+                                    key={registration.id}
+                                    className="flex flex-col gap-3 rounded-lg border border-[#f4f4f5] p-3 sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-semibold text-[#27272a]">
+                                            {registration.data.name || "Untitled hotel"}
+                                        </p>
+                                        <p className="mt-1 text-xs text-[#71717a]">
+                                            {registration.status === "PendingReview"
+                                                ? "Awaiting administrator review"
+                                                : registration.status === "Rejected"
+                                                    ? registration.adminNotes || "Changes requested"
+                                                    : "Draft — not submitted"}
+                                        </p>
+                                    </div>
+                                    {(registration.status === "Draft" ||
+                                        registration.status === "Rejected") && (
+                                        <Link
+                                            to={`${routes.newHotel}?draftId=${encodeURIComponent(registration.id)}`}
+                                            className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-[#e4e4e7] px-3 text-xs font-semibold text-[#783200] hover:bg-[#fff7ed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                                        >
+                                            Continue Registration
+                                        </Link>
+                                    )}
+                                </li>
+                            ))}
+                    </ul>
+                </section>
+            )}
+
             {hotels.length === 0 ? (
                 <EmptyState
-                    message="You don't manage any hotels yet."
+                    message={isHotelManager && registrationsState.data.length > 0
+                        ? "No approved hotel profiles yet."
+                        : "You don't manage any hotels yet."}
                     className="rounded-xl border border-[#e4e4e7] bg-white p-10 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
                     messageClassName="text-[#52525b]"
                 />

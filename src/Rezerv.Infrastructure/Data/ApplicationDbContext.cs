@@ -18,6 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<Room> Rooms { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<HotelManager> HotelManagers { get; set; }
+    public DbSet<HotelRegistration> HotelRegistrations { get; set; }
     public DbSet<HotelImage> HotelImages { get; set; }
     public DbSet<HotelReview> HotelReviews { get; set; }
     public DbSet<HotelFavorite> HotelFavorites { get; set; }
@@ -118,6 +119,31 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
             entity.HasIndex(hm => new { hm.UserId, hm.HotelId })
                 .IsUnique();
+        });
+
+        modelBuilder.Entity<HotelRegistration>(entity =>
+        {
+            entity.HasKey(registration => registration.Id);
+            entity.Property(registration => registration.Status)
+                .HasConversion<int>();
+            entity.Property(registration => registration.DraftDataJson)
+                .IsRequired();
+            entity.Property(registration => registration.AdminNotes)
+                .HasMaxLength(2000);
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(registration => registration.ManagerId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Hotel>()
+                .WithMany()
+                .HasForeignKey(registration => registration.HotelId)
+                .OnDelete(DeleteBehavior.SetNull);
+            entity.HasIndex(registration => registration.ManagerId);
+            entity.HasIndex(registration => new
+            {
+                registration.Status,
+                registration.CreatedAt
+            });
         });
 
         modelBuilder.Entity<HotelImage>(entity =>

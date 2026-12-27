@@ -16,6 +16,8 @@ const ExploreHotelsPage = lazy(() => import("../../features/hotels/pages/Explore
 const HotelDetailsPage = lazy(() => import("../../features/hotels/pages/HotelDetailsPage"));
 const RoomDetailsPage = lazy(() => import("../../features/hotels/pages/RoomDetailsPage"));
 const MyHotelsPage = lazy(() => import("../../features/hotels/pages/MyHotelsPage"));
+const NewHotelRegistrationPage = lazy(() => import("../../features/hotels/pages/NewHotelRegistrationPage"));
+const HotelRegistrationReviewPage = lazy(() => import("../../features/hotels/pages/HotelRegistrationReviewPage"));
 const LoginPage = lazy(() => import("../../features/auth/pages/LoginPage"));
 const RegisterPage = lazy(() => import("../../features/auth/pages/RegisterPage"));
 const MyBookingsPage = lazy(() => import("../../features/bookings/pages/MyBookingsPage"));
@@ -106,6 +108,18 @@ export default function AppRouter() {
             <Route
               path={routePatterns.roomManagement}
               element={<LazyRoute><RoomManagementPage /></LazyRoute>}
+            />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles={["HotelManager"]} />}>
+            <Route
+              path={routes.newHotel}
+              element={<LazyRoute><NewHotelRegistrationPage /></LazyRoute>}
+            />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
+            <Route
+              path={routes.hotelRegistrations}
+              element={<LazyRoute><HotelRegistrationReviewPage /></LazyRoute>}
             />
           </Route>
 
