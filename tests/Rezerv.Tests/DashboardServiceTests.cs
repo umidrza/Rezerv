@@ -47,6 +47,7 @@ public sealed class DashboardServiceTests
         var managerId = Guid.NewGuid();
         var bookings = new Mock<IBookingRepository>();
         var hotels = new Mock<IHotelRepository>();
+        var managerDashboard = new Mock<IManagerDashboardRepository>();
         bookings.Setup(x => x.GetDashboardCountsByManagerIdAsync(
                 managerId,
                 It.IsAny<CancellationToken>()))
@@ -55,13 +56,27 @@ public sealed class DashboardServiceTests
                 managerId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HotelDashboardCounts(2, 1));
-        var service = CreateService(bookings, hotels, new Mock<IUserRepository>());
+        managerDashboard.Setup(x => x.GetAnalyticsAsync(
+                managerId,
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(EmptyManagerAnalytics());
+        var service = CreateService(
+            bookings,
+            hotels,
+            new Mock<IUserRepository>(),
+            managerDashboard);
 
         var result = await service.GetManagerDashboardAsync(managerId);
 
         result.TotalBookings.Should().Be(4);
         result.TotalHotels.Should().Be(2);
         result.TotalUsers.Should().Be(0);
+        result.ManagerAnalytics.Should().NotBeNull();
+        managerDashboard.Verify(x => x.GetAnalyticsAsync(
+            managerId,
+            It.IsAny<DateTimeOffset>(),
+            It.IsAny<CancellationToken>()), Times.Once);
         bookings.Verify(x => x.GetDashboardCountsByManagerIdAsync(
             managerId,
             It.IsAny<CancellationToken>()), Times.Once);
@@ -106,7 +121,8 @@ public sealed class DashboardServiceTests
     private static DashboardService CreateService(
         Mock<IBookingRepository> bookings,
         Mock<IHotelRepository> hotels,
-        Mock<IUserRepository> users)
+        Mock<IUserRepository> users,
+        Mock<IManagerDashboardRepository>? managerDashboard = null)
     {
         bookings.Setup(x => x.GetRecentAsync(
                 It.IsAny<int>(),
@@ -122,11 +138,21 @@ public sealed class DashboardServiceTests
                 It.IsAny<int>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
+        managerDashboard ??= new Mock<IManagerDashboardRepository>();
+        managerDashboard.Setup(x => x.GetAnalyticsAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(EmptyManagerAnalytics());
 
         return new DashboardService(
             bookings.Object,
             hotels.Object,
             users.Object,
+            managerDashboard.Object,
             new MemoryCache(new MemoryCacheOptions()));
     }
+
+    private static ManagerDashboardAnalyticsDto EmptyManagerAnalytics() =>
+        new(0, 0, 0, 0, 0, 0, 0, 0, 0, [], [], [], [], []);
 }

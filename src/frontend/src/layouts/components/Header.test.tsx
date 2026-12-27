@@ -26,15 +26,43 @@ describe("Header", () => {
         expect(screen.getByRole("link", { name: "My Bookings" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "My Favorites" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Explore Hotels" })).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Help & Support" })).toHaveAttribute(
             "href",
             "/support",
         );
         expect(screen.getAllByRole("link", { name: "Notifications" }).length).toBeGreaterThan(0);
         expect(screen.queryByRole("link", { name: "My Hotels" })).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Account menu for Account" })).toBeInTheDocument();
+        const accountButton = screen.getByRole("button", { name: "Account menu for Account" });
+        expect(accountButton).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
+
+        fireEvent.click(accountButton);
+        const accountMenu = screen.getByRole("navigation", { name: "Account menu" });
+        expect(within(accountMenu).getByRole("link", { name: "Dashboard" }))
+            .toHaveAttribute("href", "/dashboard");
+    });
+
+    it("groups manager sidebar links using only available destinations", () => {
+        mockAuth({
+            isAuthenticated: true,
+            isHotelManager: true,
+        });
+        render(
+            <MemoryRouter initialEntries={["/dashboard"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const sidebar = screen.getByRole("navigation", {
+            name: "Authenticated navigation",
+        });
+        expect(within(sidebar).getByText("Overview")).toBeInTheDocument();
+        expect(within(sidebar).getByText("Hotel Management")).toBeInTheDocument();
+        expect(within(sidebar).getByText("Account")).toBeInTheDocument();
+        expect(within(sidebar).getByRole("link", { name: "My Hotels" }))
+            .toHaveAttribute("href", "/my-hotels");
+        expect(within(sidebar).queryByRole("link", { name: "Add New Hotel" }))
+            .not.toBeInTheDocument();
     });
 
     it("shows notifications and an expandable named account menu on authenticated public pages", () => {

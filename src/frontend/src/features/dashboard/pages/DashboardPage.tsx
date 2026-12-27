@@ -36,6 +36,7 @@ import EmptyState from "../../../shared/components/EmptyState";
 import LoadingState from "../../../shared/components/LoadingState";
 import DashboardHeader from "../components/DashboardHeader";
 import DashboardStatistics from "../components/DashboardStatistics";
+import ManagerDashboard from "../components/ManagerDashboard";
 import RecentBookingsTable from "../components/RecentBookingsTable";
 import { formatCurrency } from "../../../shared/lib/formatCurrency";
 import { getAssetUrl } from "../../../shared/api/client";
@@ -132,6 +133,16 @@ export default function DashboardPage() {
             </div>
         );
     }
+
+    if (isHotelManager) {
+        return (
+            <ManagerDashboard
+                name={user?.name?.trim() || "Manager"}
+                dashboard={dashboard}
+            />
+        );
+    }
+
     const completedCount = customerBookings.filter(
         (booking) => getBookingStatusLabel(booking.status) === "Completed",
     ).length;

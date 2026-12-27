@@ -38,6 +38,7 @@ interface AuthenticatedNavigationBase {
   icon: LucideIcon;
   placements: readonly NavigationPlacement[];
   roles?: readonly NavigationRole[];
+  sidebarSection?: string;
 }
 
 export interface RouteAuthenticatedNavigationLink
@@ -80,6 +81,7 @@ export const notificationsNavigationLink: RouteAuthenticatedNavigationLink = {
   translationKey: "nav.notifications",
   icon: Bell,
   placements: ["sidebar"],
+  sidebarSection: "Account",
 };
 
 export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
@@ -95,6 +97,16 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     translationKey: "nav.dashboard",
     icon: LayoutDashboard,
     placements: ["sidebar", "account-menu"],
+    sidebarSection: "Overview",
+  },
+  {
+    label: "Hotels",
+    to: routes.myHotels,
+    translationKey: "nav.hotels",
+    icon: BriefcaseBusiness,
+    roles: ["Admin", "HotelManager"],
+    placements: ["header", "sidebar"],
+    sidebarSection: "Hotel Management",
   },
   notificationsNavigationLink,
   {
@@ -111,6 +123,7 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     icon: BriefcaseBusiness,
     roles: ["Customer"],
     placements: ["header", "sidebar"],
+    sidebarSection: "Your Stays",
   },
   {
     label: "Favorites",
@@ -118,14 +131,6 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     translationKey: "nav.favorites",
     icon: Heart,
     roles: ["Customer"],
-    placements: ["header", "sidebar"],
-  },
-  {
-    label: "Hotels",
-    to: routes.myHotels,
-    translationKey: "nav.hotels",
-    icon: BriefcaseBusiness,
-    roles: ["Admin", "HotelManager"],
     placements: ["header", "sidebar"],
   },
   {

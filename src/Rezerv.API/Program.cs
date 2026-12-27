@@ -254,6 +254,7 @@ builder.Services.AddScoped<IRoomImageService, RoomImageService>();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IManagerDashboardRepository, ManagerDashboardRepository>();
 builder.Services.AddScoped<IHotelReviewRepository, HotelReviewRepository>();
 builder.Services.AddScoped<IHotelReviewService, HotelReviewService>();
 builder.Services.AddScoped<IHotelFavoriteRepository, HotelFavoriteRepository>();

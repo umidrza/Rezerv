@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { Fragment, useState, useEffect, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../../shared/i18n";
@@ -217,6 +217,9 @@ export default function Header({
           ? "bg-[#fff7ed] text-[#c84b09]"
           : "text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b]"
       }`;
+    const sidebarLinks = visibleAuthenticatedLinks.filter((link) =>
+      link.placements.includes("sidebar"),
+    );
 
     return (
       <>
@@ -233,14 +236,24 @@ export default function Header({
           </button>
           <NavbarBrand onNavigate={closeMenu} />
           <div className="ml-5 hidden items-center border-l border-[#e4e4e7] pl-5 text-[11px] text-[#71717a] sm:flex">
-            <span>
-              {isAdmin
-                ? "Administrator Portal"
-                : isHotelManager
-                  ? "Hotel Manager Portal"
-                  : "Customer Portal"}
-            </span>
-            <span className="mx-2 text-[#a1a1aa]">/</span>
+            {isHotelManager ? (
+              <>
+                <span className="rounded-full bg-[#fff7ed] px-3 py-1 font-semibold text-[#783200]">
+                  Manager
+                </span>
+                <span className="mx-3 text-[#a1a1aa]">Overview</span>
+              </>
+            ) : (
+              <>
+                <span>
+                  {isAdmin ? "Administrator Portal" : "Customer Portal"}
+                </span>
+                <span className="mx-2 text-[#a1a1aa]">/</span>
+              </>
+            )}
+            {isHotelManager && (
+              <span className="mx-2 text-[#a1a1aa]">/</span>
+            )}
             <span className="font-semibold text-[#18181b]">
               {activeSidebarLink
                 ? activeSidebarLink.translationKey
@@ -280,9 +293,7 @@ export default function Header({
             className="mt-3 flex-1 space-y-1 px-3"
             aria-label="Authenticated navigation"
           >
-            {visibleAuthenticatedLinks
-              .filter((link) => link.placements.includes("sidebar"))
-              .map((link) => {
+            {sidebarLinks.map((link, index) => {
                 const Icon = link.icon;
                 const label = link.translationKey
                   ? t(link.translationKey)
@@ -293,6 +304,11 @@ export default function Header({
                 const className = `${sidebarLinkClass(
                   "to" in link ? link.to : "",
                 )} ${sidebarCollapsed ? "justify-center px-0" : ""}`;
+                const previousSection = sidebarLinks[index - 1]?.sidebarSection;
+                const showSectionHeading =
+                  !sidebarCollapsed &&
+                  link.sidebarSection &&
+                  link.sidebarSection !== previousSection;
                 const linkContents = (
                   <>
                     <Icon size={15} />
@@ -318,9 +334,8 @@ export default function Header({
                   </>
                 );
 
-                return "to" in link ? (
+                const navigationLink = "to" in link ? (
                   <Link
-                    key={link.to}
                     to={link.to}
                     onClick={closeMenu}
                     title={label}
@@ -330,14 +345,20 @@ export default function Header({
                     {linkContents}
                   </Link>
                 ) : (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    title={label}
-                    className={className}
-                  >
+                  <a href={link.href} title={label} className={className}>
                     {linkContents}
                   </a>
+                );
+
+                return (
+                  <Fragment key={"to" in link ? link.to : link.href}>
+                    {showSectionHeading && (
+                      <p className="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.08em] text-[#71717a]">
+                        {link.sidebarSection}
+                      </p>
+                    )}
+                    {navigationLink}
+                  </Fragment>
                 );
               })}
           </nav>

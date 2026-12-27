@@ -11,17 +11,20 @@ public class DashboardService : IDashboardService
     private readonly IBookingRepository _bookingRepository;
     private readonly IHotelRepository _hotelRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IManagerDashboardRepository _managerDashboardRepository;
     private readonly IMemoryCache _cache;
 
     public DashboardService(
         IBookingRepository bookingRepository,
         IHotelRepository hotelRepository,
         IUserRepository userRepository,
+        IManagerDashboardRepository managerDashboardRepository,
         IMemoryCache cache)
     {
         _bookingRepository = bookingRepository;
         _hotelRepository = hotelRepository;
         _userRepository = userRepository;
+        _managerDashboardRepository = managerDashboardRepository;
         _cache = cache;
     }
 
@@ -80,6 +83,11 @@ public class DashboardService : IDashboardService
                         managerId,
                         5,
                         cancellationToken);
+                var managerAnalytics = await _managerDashboardRepository
+                    .GetAnalyticsAsync(
+                        managerId,
+                        DateTimeOffset.UtcNow,
+                        cancellationToken);
 
                 return new DashboardDto
                 {
@@ -90,7 +98,8 @@ public class DashboardService : IDashboardService
                     ActiveHotels = hotels.ActiveHotels,
                     RecentBookings = recentBookings
                         .Select(BookingService.MapToDto)
-                        .ToList()
+                        .ToList(),
+                    ManagerAnalytics = managerAnalytics
                 };
             });
     }

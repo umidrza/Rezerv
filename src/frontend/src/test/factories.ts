@@ -125,6 +125,22 @@ export function createTestDashboard(
         activeHotels: 0,
         totalUsers: 0,
         recentBookings: [],
+        managerAnalytics: {
+            totalRooms: 0,
+            activeBookings: 0,
+            checkInsToday: 0,
+            monthlyRevenue: 0,
+            averageBookingValue: 0,
+            activeRooms: 0,
+            occupiedRooms: 0,
+            averageReviewRating: 0,
+            totalReviewCount: 0,
+            monthlyMetrics: [],
+            bookingStatuses: [],
+            mostBookedRoomTypes: [],
+            recentReviews: [],
+            recentReservations: [],
+        },
         ...overrides,
     };
 }

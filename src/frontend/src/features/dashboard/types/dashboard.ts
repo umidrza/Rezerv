@@ -8,4 +8,65 @@ export interface Dashboard {
     activeHotels: number;
     totalUsers: number;
     recentBookings: Booking[];
+    managerAnalytics?: ManagerDashboardAnalytics | null;
+}
+
+export interface ManagerDashboardAnalytics {
+    totalRooms: number;
+    activeBookings: number;
+    checkInsToday: number;
+    monthlyRevenue: number;
+    averageBookingValue: number;
+    activeRooms: number;
+    occupiedRooms: number;
+    averageReviewRating: number;
+    totalReviewCount: number;
+    monthlyMetrics: ManagerDashboardMonth[];
+    bookingStatuses: ManagerDashboardStatus[];
+    mostBookedRoomTypes: ManagerDashboardRoomType[];
+    recentReviews: ManagerDashboardReview[];
+    recentReservations: ManagerDashboardReservation[];
+}
+
+export interface ManagerDashboardMonth {
+    month: string;
+    bookingCount: number;
+    revenue: number;
+}
+
+export interface ManagerDashboardStatus {
+    status: string;
+    count: number;
+}
+
+export interface ManagerDashboardRoomType {
+    roomTypeId: string;
+    hotelId: string;
+    name: string;
+    hotelName: string;
+    pricePerNight: number;
+    bookingCount: number;
+}
+
+export interface ManagerDashboardReview {
+    id: string;
+    guestName: string;
+    hotelName: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+}
+
+export interface ManagerDashboardReservation {
+    id: string;
+    hotelId: string;
+    guestName: string;
+    hotelName: string;
+    roomTypeName: string;
+    checkIn: string;
+    checkOut: string;
+    createdAt: string;
+    status: string;
+    paymentStatus: string;
+    totalPrice: number;
 }

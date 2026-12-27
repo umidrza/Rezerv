@@ -73,30 +73,82 @@ describe("DashboardPage", () => {
                     totalHotels: 3,
                     activeHotels: 2,
                     totalUsers: 100,
-                    recentBookings: [
-                        createTestBooking({
-                            hotelName: "Manager's Seaside Hotel",
-                            roomNumber: "207",
-                            totalPrice: 510,
-                            status: "Approved",
-                        }),
-                    ],
+                    managerAnalytics: {
+                        totalRooms: 142,
+                        activeBookings: 18,
+                        checkInsToday: 12,
+                        monthlyRevenue: 64820,
+                        averageBookingValue: 795,
+                        activeRooms: 100,
+                        occupiedRooms: 82,
+                        averageReviewRating: 4.8,
+                        totalReviewCount: 14,
+                        monthlyMetrics: [
+                            {
+                                month: "2030-01-01T00:00:00Z",
+                                bookingCount: 42,
+                                revenue: 42000,
+                            },
+                        ],
+                        bookingStatuses: [
+                            { status: "Approved", count: 12 },
+                            { status: "Submitted", count: 4 },
+                            { status: "Cancelled", count: 2 },
+                        ],
+                        mostBookedRoomTypes: [
+                            {
+                                roomTypeId: "room-type-1",
+                                hotelId: "manager-hotel",
+                                name: "Executive Suite",
+                                hotelName: "Manager's Seaside Hotel",
+                                pricePerNight: 255,
+                                bookingCount: 18,
+                            },
+                        ],
+                        recentReviews: [
+                            {
+                                id: "review-1",
+                                guestName: "Guest Reviewer",
+                                hotelName: "Manager's Seaside Hotel",
+                                rating: 5,
+                                comment: "A lovely stay.",
+                                createdAt: "2030-01-01T00:00:00Z",
+                            },
+                        ],
+                        recentReservations: [
+                            {
+                                id: "reservation-1",
+                                hotelId: "manager-hotel",
+                                guestName: "Manager Guest",
+                                hotelName: "Manager's Seaside Hotel",
+                                roomTypeName: "Executive Suite",
+                                checkIn: "2030-01-14T00:00:00Z",
+                                checkOut: "2030-01-18T00:00:00Z",
+                                createdAt: "2030-01-01T00:00:00Z",
+                                status: "Approved",
+                                paymentStatus: "Paid",
+                                totalPrice: 510,
+                            },
+                        ],
+                    },
                 }))
             )
         );
 
         renderDashboard(createTestUser({ roles: ["HotelManager"] }));
 
-        expect(await screen.findByRole("heading", { name: "Dashboard" }))
+        expect(await screen.findByRole("heading", { name: "Welcome back, Guest User" }))
             .toBeInTheDocument();
-        expect(screen.getByText("18")).toBeInTheDocument();
-        expect(screen.getByText("Total Hotels")).toBeInTheDocument();
-        expect(screen.getByText("Active Hotels")).toBeInTheDocument();
+        expect(screen.getByText("Active bookings")).toBeInTheDocument();
+        expect(screen.getByText("Total hotels")).toBeInTheDocument();
+        expect(screen.getByText("Active hotels")).toBeInTheDocument();
         expect(screen.queryByText("Total Users")).not.toBeInTheDocument();
-        expect(screen.getByText("Manager's Seaside Hotel")).toBeInTheDocument();
-        expect(screen.getByText("207")).toBeInTheDocument();
-        expect(screen.getByText("$510.00")).toBeInTheDocument();
-        expect(screen.getByText("Approved")).toBeInTheDocument();
+        expect(screen.getAllByText("Manager's Seaside Hotel").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Executive Suite").length).toBeGreaterThan(0);
+        expect(screen.getByText("Manager Guest")).toBeInTheDocument();
+        expect(screen.getAllByText("Confirmed").length).toBeGreaterThan(0);
+        expect(screen.getByText("Monthly revenue")).toBeInTheDocument();
+        expect(screen.getByText("$64,820.00")).toBeInTheDocument();
     });
 
     it("renders customer booking information without admin-only statistics", async () => {
@@ -234,7 +286,7 @@ describe("DashboardPage", () => {
 
         expect(screen.getByRole("status"))
             .toHaveTextContent("Loading dashboard...");
-        expect(await screen.findByRole("heading", { name: "Dashboard" }))
+        expect(await screen.findByRole("heading", { name: "Welcome back, Guest User" }))
             .toBeInTheDocument();
     });
 
