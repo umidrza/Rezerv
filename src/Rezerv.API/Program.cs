@@ -237,6 +237,8 @@ builder.Services.AddScoped<IHotelReviewRepository, HotelReviewRepository>();
 builder.Services.AddScoped<IHotelReviewService, HotelReviewService>();
 builder.Services.AddScoped<IHotelFavoriteRepository, HotelFavoriteRepository>();
 builder.Services.AddScoped<IHotelFavoriteService, HotelFavoriteService>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<IInAppNotificationService, InAppNotificationService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<IBookingNotificationService, BookingNotificationService>();
 builder.Services.AddHttpClient("Stripe");
@@ -244,6 +246,7 @@ builder.Services.AddScoped<IPaymentGateway, StripePaymentGateway>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 builder.Services.AddHostedService<BookingCompletionWorker>();
+builder.Services.AddHostedService<NotificationWorker>();
 
 var app = builder.Build();
 var allowedOrigins = GetAllowedOrigins(app.Configuration);

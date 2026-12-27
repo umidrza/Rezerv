@@ -68,25 +68,25 @@ export default function MyFavoritesPage() {
   if (loading) return <LoadingState message="Loading your saved hotels..." />;
 
   return (
-    <div className="min-h-screen bg-[#18181b] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-[960px]">
+    <div className="min-h-screen bg-[#fafafa] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1350px]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[32px] font-bold leading-10 tracking-[-0.4px] text-white">
+              <h1 className="text-[24px] font-bold tracking-[-0.35px] text-[#18181b]">
                 My Favorites
               </h1>
-              <span className="rounded-full bg-[#fff7ed] px-3 py-1 text-[12px] font-semibold text-[#783200]">
+              <span className="rounded-full bg-[#fff7ed] px-3 py-1 text-[11px] font-semibold text-[#783200]">
                 {favorites.length} saved
               </span>
             </div>
-            <p className="mt-1 text-[14px] text-[#d4d4d8]">
+            <p className="mt-1 text-[12px] text-[#71717a]">
               Your saved hotels, all in one place.
             </p>
           </div>
           <Link
             to={routes.hotels}
-            className="inline-flex h-10 items-center rounded-[10px] bg-[#c84b09] px-4 text-[13px] font-semibold text-white hover:bg-[#9f3b07]"
+            className="inline-flex h-10 items-center rounded-[10px] bg-[#c84b09] px-4 text-[12px] font-semibold text-white hover:bg-[#9f3b07]"
           >
             Explore Hotels
           </Link>
@@ -100,7 +100,7 @@ export default function MyFavoritesPage() {
         )}
 
         <section className="mt-6 grid gap-3 rounded-[12px] border border-[#e4e4e7] bg-white p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_120px_130px_130px_auto]">
-          <label className="text-[12px] font-semibold text-[#52525b]">
+          <label className="text-[10px] font-semibold text-[#52525b]">
             Search saved hotels
             <span className="relative mt-1 block">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a1a1aa]" />
@@ -109,16 +109,16 @@ export default function MyFavoritesPage() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Hotel name or city..."
-                className="field-control h-11 pl-9 text-[13px]"
+                className="field-control h-10 pl-9 text-[11px]"
               />
             </span>
           </label>
-          <label className="text-[12px] font-semibold text-[#52525b]">
+          <label className="text-[10px] font-semibold text-[#52525b]">
             Star rating
             <select
               value={starRating}
               onChange={(event) => setStarRating(event.target.value)}
-              className="field-control mt-1 h-11 text-[13px]"
+              className="field-control mt-1 h-10 text-[11px]"
             >
               <option value="all">All stars</option>
               {[5, 4, 3, 2, 1].map((rating) => (
@@ -126,12 +126,12 @@ export default function MyFavoritesPage() {
               ))}
             </select>
           </label>
-          <label className="text-[12px] font-semibold text-[#52525b]">
+          <label className="text-[10px] font-semibold text-[#52525b]">
             Sort by
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value)}
-              className="field-control mt-1 h-11 text-[13px]"
+              className="field-control mt-1 h-10 text-[11px]"
             >
               <option value="recent">Recently added</option>
               <option value="rating">Highest rated</option>
@@ -141,17 +141,17 @@ export default function MyFavoritesPage() {
           <button
             type="button"
             onClick={() => { setSearch(""); setStarRating("all"); setSortBy("recent"); }}
-            className="mt-auto h-11 rounded-[10px] border border-[#e4e4e7] px-4 text-[12px] font-semibold text-[#52525b] hover:bg-[#fafafa]"
+            className="mt-auto h-10 rounded-[10px] border border-[#e4e4e7] px-4 text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa]"
           >
             Clear Filters
           </button>
-          <div className="mt-auto flex h-11 items-center rounded-[10px] border border-[#e4e4e7] p-1">
+          <div className="mt-auto flex h-10 items-center rounded-[10px] border border-[#e4e4e7] p-1">
             <button
               type="button"
               aria-label="Grid view"
               aria-pressed={viewMode === "grid"}
               onClick={() => setViewMode("grid")}
-              className={`flex h-full items-center gap-1 rounded-[7px] px-2 text-[11px] font-semibold ${viewMode === "grid" ? "bg-[#c84b09] text-white" : "text-[#52525b] hover:bg-[#fafafa]"}`}
+              className={`flex h-full items-center gap-1 rounded-[7px] px-2 text-[10px] font-semibold ${viewMode === "grid" ? "bg-[#c84b09] text-white" : "text-[#52525b] hover:bg-[#fafafa]"}`}
             >
               <Grid2X2 size={13} /> <span className="hidden xl:inline">Grid</span>
             </button>
@@ -160,7 +160,7 @@ export default function MyFavoritesPage() {
               aria-label="List view"
               aria-pressed={viewMode === "list"}
               onClick={() => setViewMode("list")}
-              className={`flex h-full items-center gap-1 rounded-[7px] px-2 text-[11px] font-semibold ${viewMode === "list" ? "bg-[#c84b09] text-white" : "text-[#52525b] hover:bg-[#fafafa]"}`}
+              className={`flex h-full items-center gap-1 rounded-[7px] px-2 text-[10px] font-semibold ${viewMode === "list" ? "bg-[#c84b09] text-white" : "text-[#52525b] hover:bg-[#fafafa]"}`}
             >
               <List size={13} /> <span className="hidden xl:inline">List</span>
             </button>

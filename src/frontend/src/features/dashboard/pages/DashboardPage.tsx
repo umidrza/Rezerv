@@ -239,7 +239,7 @@ export default function DashboardPage() {
         .slice(0, 2);
 
     return (
-        <div className="min-h-screen bg-[#18181b]">
+        <div className="min-h-screen bg-[#fafafa]">
             <div className="mx-auto w-full max-w-[1350px] space-y-4 px-4 py-5 sm:px-6 lg:px-8">
                 <DashboardHeader name={user?.name?.split(" ")[0] || "Alex"} />
                 <DashboardStatistics statistics={statistics} />
@@ -247,12 +247,12 @@ export default function DashboardPage() {
                 {isCustomer && (
                     <section className="space-y-2">
                         <div className="flex items-center justify-between gap-3">
-                            <h2 className="text-[18px] font-bold tracking-[-0.2px] text-white">
+                            <h2 className="text-[18px] font-bold tracking-[-0.2px] text-[#18181b]">
                                 Next Upcoming Stay
                             </h2>
                             <Link
                                 to={routes.myBookings}
-                                className="text-[11px] font-semibold text-[#f97316] hover:text-[#fb923c]"
+                                className="text-[11px] font-semibold text-[#c84b09] hover:text-[#9f3b07]"
                             >
                                 See all upcoming stays →
                             </Link>
@@ -401,12 +401,12 @@ function CustomerHotelSections({
         <section className="grid gap-4 md:grid-cols-12">
             <div className="space-y-2 md:col-span-8">
                 <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-white">
+                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-[#18181b]">
                         Recommended for You
                     </h2>
                     <Link
                         to={routes.hotels}
-                        className="text-[11px] font-semibold text-[#f97316] hover:text-[#fb923c]"
+                        className="text-[11px] font-semibold text-[#c84b09] hover:text-[#9f3b07]"
                     >
                         Explore hotels →
                     </Link>
@@ -434,12 +434,12 @@ function CustomerHotelSections({
             </div>
             <aside className="space-y-2 md:col-span-4">
                 <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-white">
+                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-[#18181b]">
                         Saved Stays
                     </h2>
                     <Link
                         to={routes.myFavorites}
-                        className="text-[11px] font-semibold text-[#f97316] hover:text-[#fb923c]"
+                        className="text-[11px] font-semibold text-[#c84b09] hover:text-[#9f3b07]"
                     >
                         View all
                     </Link>

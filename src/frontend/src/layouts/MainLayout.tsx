@@ -12,6 +12,7 @@ export default function MainLayout() {
     const isSidebarPage =
         isAuthenticated &&
         (location.pathname === "/dashboard" ||
+            location.pathname === "/notifications" ||
             location.pathname === "/my-bookings" ||
             location.pathname === "/my-favorites" ||
             location.pathname === "/my-hotels");
@@ -41,11 +42,11 @@ export default function MainLayout() {
                 onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
             />
 
-            <main id="main-content" tabIndex={-1} className={`flex-1 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[256px]" : ""}`}>
+            <main id="main-content" tabIndex={-1} className={`flex-1 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-60" : ""}`}>
                 <Outlet />
             </main>
             <Footer
-                className={`relative z-20 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[256px]" : ""}`}
+                className={`relative z-20 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-60" : ""}`}
             />
         </div>
     );

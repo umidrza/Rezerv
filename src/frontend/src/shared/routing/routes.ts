@@ -7,6 +7,7 @@ export const routes = {
   verifyEmail: "/verify-email",
   hotels: "/hotels",
   dashboard: "/dashboard",
+  notifications: "/notifications",
   myBookings: "/my-bookings",
   myFavorites: "/my-favorites",
   myHotels: "/my-hotels",

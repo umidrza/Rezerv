@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Rezerv.Application.DTOs.RoomType;
 using Rezerv.Application.Interfaces;
 using Rezerv.Application.Mappings;
@@ -11,15 +12,21 @@ public class RoomTypeService : IRoomTypeService
     private readonly IRoomTypeRepository _roomTypeRepository;
     private readonly IHotelRepository _hotelRepository;
     private readonly IHotelManagerRepository _hotelManagerRepository;
+    private readonly IInAppNotificationService? _inAppNotificationService;
+    private readonly ILogger<RoomTypeService>? _logger;
 
     public RoomTypeService(
-    IRoomTypeRepository roomTypeRepository,
-    IHotelRepository hotelRepository,
-    IHotelManagerRepository hotelManagerRepository)
+        IRoomTypeRepository roomTypeRepository,
+        IHotelRepository hotelRepository,
+        IHotelManagerRepository hotelManagerRepository,
+        IInAppNotificationService? inAppNotificationService = null,
+        ILogger<RoomTypeService>? logger = null)
     {
         _roomTypeRepository = roomTypeRepository;
         _hotelRepository = hotelRepository;
         _hotelManagerRepository = hotelManagerRepository;
+        _inAppNotificationService = inAppNotificationService;
+        _logger = logger;
     }
 
     public async Task<RoomTypeDto> CreateRoomTypeAsync(
@@ -51,6 +58,16 @@ public class RoomTypeService : IRoomTypeService
         if (hotel == null)
             throw new ArgumentException("Hotel not found.");
 
+        decimal? previousLowestRate = null;
+        if (_inAppNotificationService is not null)
+        {
+            var existingRoomTypes = await _roomTypeRepository.GetByHotelIdAsync(
+                dto.HotelId,
+                cancellationToken);
+            if (existingRoomTypes.Count > 0)
+                previousLowestRate = existingRoomTypes.Min(roomType => roomType.PricePerNight);
+        }
+
         var roomType = new RoomType
         {
             Id = Guid.NewGuid(),
@@ -62,6 +79,32 @@ public class RoomTypeService : IRoomTypeService
         };
 
         await _roomTypeRepository.AddAsync(roomType, cancellationToken);
+
+        if (previousLowestRate.HasValue &&
+            dto.PricePerNight < previousLowestRate.Value &&
+            _inAppNotificationService is not null)
+        {
+            try
+            {
+                await _inAppNotificationService.NotifyLowerHotelRateAsync(
+                    hotel.Id,
+                    hotel.Name,
+                    roomType.Id,
+                    roomType.PricePerNight,
+                    cancellationToken);
+            }
+            catch (OperationCanceledException) when (
+                cancellationToken.IsCancellationRequested)
+            {
+            }
+            catch (Exception exception)
+            {
+                _logger?.LogError(
+                    exception,
+                    "Could not create price alert notifications for hotel {HotelId}.",
+                    hotel.Id);
+            }
+        }
 
         return RoomTypeDtoMapper.Map(roomType);
     }

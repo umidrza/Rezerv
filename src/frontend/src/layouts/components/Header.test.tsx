@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Header from "./Header";
 import { useAuth } from "../../features/auth";
+import API_BASE_URL from "../../shared/api/client";
+import { server } from "../../test/mocks/server";
 
 vi.mock("../../features/auth", () => ({ useAuth: vi.fn() }));
 
@@ -22,8 +25,63 @@ describe("Header", () => {
 
         expect(screen.getByRole("link", { name: "My Bookings" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "My Favorites" })).toBeInTheDocument();
+        expect(screen.getAllByRole("link", { name: "Notifications" }).length).toBeGreaterThan(0);
         expect(screen.queryByRole("link", { name: "My Hotels" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+    });
+
+    it("highlights the notifications route and exposes its unread count", async () => {
+        server.use(
+            http.get(`${API_BASE_URL}/notifications/unread-count`, () =>
+                HttpResponse.json({ unreadCount: 2 }),
+            ),
+        );
+        mockAuth({
+            isAuthenticated: true,
+            isCustomer: true,
+        });
+        render(
+            <MemoryRouter initialEntries={["/notifications"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const notificationsLink = screen.getAllByRole("link", { name: "Notifications" })
+            .find((link) => link.getAttribute("aria-current") === "page");
+        expect(notificationsLink).toBeDefined();
+        if (!notificationsLink) return;
+        expect(notificationsLink).toHaveAttribute("aria-current", "page");
+        expect(notificationsLink.className).toContain("bg-[#fff7ed] text-[#c84b09]");
+        expect(await within(notificationsLink).findByText("2")).toBeInTheDocument();
+        expect(screen.getByRole("banner").className).not.toContain("lg:hidden");
+    });
+
+    it.each([
+        ["/dashboard", "Dashboard"],
+        ["/notifications", "Notifications"],
+        ["/my-bookings", "My Bookings"],
+        ["/my-favorites", "My Favorites"],
+        ["/my-hotels", "My Hotels"],
+    ])("uses the same sidebar style on %s", (path, label) => {
+        mockAuth({
+            isAuthenticated: true,
+            isCustomer: true,
+            isHotelManager: true,
+        });
+        render(
+            <MemoryRouter initialEntries={[path]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const sidebar = screen.getByRole("navigation", {
+            name: "Authenticated navigation",
+        });
+        expect(sidebar.parentElement?.className).toContain("w-60");
+
+        const activeLink = within(sidebar).getByRole("link", { name: label });
+        expect(activeLink).toHaveAttribute("aria-current", "page");
+        expect(activeLink.className).toContain("bg-[#fff7ed] text-[#c84b09]");
     });
 
     it("reports logout failures and stays on the current page", async () => {

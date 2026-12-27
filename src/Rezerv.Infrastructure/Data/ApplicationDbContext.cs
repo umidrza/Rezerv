@@ -24,6 +24,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<RoomImage> RoomImages { get; set; }
     public DbSet<PaymentWebhookEvent> PaymentWebhookEvents { get; set; }
     public DbSet<PaymentAttempt> PaymentAttempts { get; set; }
+    public DbSet<UserNotification> UserNotifications { get; set; }
+    public DbSet<UserNotificationPreferences> UserNotificationPreferences { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -207,6 +209,52 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
             entity.HasIndex(attempt => attempt.BookingId)
                 .IsUnique()
                 .HasFilter("\"Status\" IN (0, 1)");
+        });
+
+        modelBuilder.Entity<UserNotification>(entity =>
+        {
+            entity.HasKey(notification => notification.Id);
+            entity.Property(notification => notification.Title)
+                .HasMaxLength(200)
+                .IsRequired();
+            entity.Property(notification => notification.Message)
+                .HasMaxLength(1000)
+                .IsRequired();
+            entity.Property(notification => notification.BadgeText)
+                .HasMaxLength(64);
+            entity.Property(notification => notification.TargetUrl)
+                .HasMaxLength(2048);
+            entity.Property(notification => notification.DeduplicationKey)
+                .HasMaxLength(255);
+            entity.Property(notification => notification.PricePerNight)
+                .HasPrecision(10, 2);
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(notification => notification.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(notification => new
+                {
+                    notification.UserId,
+                    notification.CreatedAt
+                })
+                .IsDescending(false, true);
+            entity.HasIndex(notification => new
+                {
+                    notification.UserId,
+                    notification.DeduplicationKey
+                })
+                .IsUnique()
+                .HasFilter("\"DeduplicationKey\" IS NOT NULL");
+        });
+
+        modelBuilder.Entity<UserNotificationPreferences>(entity =>
+        {
+            entity.HasKey(preferences => preferences.UserId);
+            entity.HasOne<ApplicationUser>()
+                .WithOne()
+                .HasForeignKey<UserNotificationPreferences>(
+                    preferences => preferences.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

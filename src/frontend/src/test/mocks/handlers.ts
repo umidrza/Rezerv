@@ -21,6 +21,26 @@ export const handlers = [
             totalPages: 0,
         })
     ),
+    http.get(`${API_BASE_URL}/notifications`, () =>
+        HttpResponse.json({
+            items: [],
+            totalCount: 0,
+            unreadCount: 0,
+            bookingCount: 0,
+            priceAlertCount: 0,
+            securityCount: 0,
+        })
+    ),
+    http.get(`${API_BASE_URL}/notifications/unread-count`, () =>
+        HttpResponse.json({ unreadCount: 0 })
+    ),
+    http.get(`${API_BASE_URL}/notifications/preferences`, () =>
+        HttpResponse.json({
+            bookingNotificationsEnabled: true,
+            priceAlertsEnabled: true,
+            securityNotificationsEnabled: true,
+        })
+    ),
     http.get(`${API_BASE_URL}/hotels/:hotelId/reviews`, () =>
         HttpResponse.json([])
     ),

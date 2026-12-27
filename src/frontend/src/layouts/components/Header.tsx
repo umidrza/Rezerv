@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import {
   Bell,
@@ -19,6 +19,8 @@ import { routes } from "../../shared/routing/routes";
 import NavbarBrand from "./navigation/NavbarBrand";
 import NavbarActions from "./navigation/NavbarActions";
 import { publicNavigationLinks, publicAnchorLinks } from "../navigation";
+import { getUnreadNotificationCount } from "../../features/notifications/api/notificationService";
+import { useAsyncData } from "../../shared/hooks/useAsyncData";
 
 interface HeaderProps {
   sidebarCollapsed?: boolean;
@@ -44,6 +46,25 @@ export default function Header({
 
   const [logoutError, setLogoutError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const fetchUnreadNotifications = useCallback(
+    () => getUnreadNotificationCount(),
+    [],
+  );
+  const unreadNotifications = useAsyncData<number>({
+    fetchData: fetchUnreadNotifications,
+    fallbackError: "Notification count unavailable.",
+    initialData: 0,
+    enabled: isAuthenticated,
+  });
+
+  useEffect(() => {
+    const refreshUnreadCount = () => {
+      void unreadNotifications.load();
+    };
+    window.addEventListener("notifications:changed", refreshUnreadCount);
+    return () =>
+      window.removeEventListener("notifications:changed", refreshUnreadCount);
+  }, [unreadNotifications.load]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -121,6 +142,13 @@ export default function Header({
       >
         Dashboard
       </Link>
+      <Link
+        to={routes.notifications}
+        onClick={closeMenu}
+        className={linkClass(routes.notifications)}
+      >
+        Notifications
+      </Link>
 
       {isCustomer && (
         <>
@@ -156,6 +184,7 @@ export default function Header({
   if (isAuthenticated && !isLoading) {
     const isSidebarPage =
       location.pathname === routes.dashboard ||
+      location.pathname === routes.notifications ||
       location.pathname === routes.myBookings ||
       location.pathname === routes.myFavorites ||
       location.pathname === routes.myHotels;
@@ -212,7 +241,7 @@ export default function Header({
     const sidebarLinkClass = (path: string) =>
       `flex h-10 items-center gap-3 rounded-lg px-3 text-[12px] font-semibold transition ${
         location.pathname === path
-          ? "bg-[#eef1f4] text-[#18181b]"
+          ? "bg-[#fff7ed] text-[#c84b09]"
           : "text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b]"
       }`;
 
@@ -226,16 +255,22 @@ export default function Header({
           <div className="ml-5 hidden items-center border-l border-[#e4e4e7] pl-5 text-[11px] text-[#71717a] sm:flex">
             <span>{isAdmin ? "Administrator Portal" : isHotelManager ? "Hotel Manager Portal" : "Customer Portal"}</span>
             <span className="mx-2 text-[#a1a1aa]">/</span>
-            <span className="font-semibold text-[#18181b]">{location.pathname === routes.dashboard ? "Dashboard" : "Rezerv"}</span>
+            <span className="font-semibold text-[#18181b]">{location.pathname === routes.dashboard ? "Dashboard" : location.pathname === routes.notifications ? "Notifications" : "Rezerv"}</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <Link to={routes.hotels} className="hidden h-9 items-center gap-2 rounded-[8px] border border-[#e4e4e7] px-3 text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa] md:flex">
               <Search size={14} /> Search Hotels
             </Link>
-            <button type="button" aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#52525b] hover:bg-[#f4f4f5]">
+            <Link to={routes.notifications} aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#52525b] hover:bg-[#f4f4f5]">
               <Bell size={16} />
-              <span className="absolute right-1 top-1 h-2 w-2 rounded-full border-2 border-white bg-[#ef4444]" />
-            </button>
+              {unreadNotifications.error ? (
+                <span title="Unread notification count unavailable" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#dc2626] px-1 text-[9px] font-bold text-white">!</span>
+              ) : unreadNotifications.data > 0 && (
+                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#c84b09] px-1 text-[9px] font-bold text-white">
+                  {unreadNotifications.data > 99 ? "99+" : unreadNotifications.data}
+                </span>
+              )}
+            </Link>
             <button type="button" className="flex h-9 items-center gap-2 rounded-[8px] px-1 text-[11px] font-semibold text-[#18181b]">
               <img src="/images/login-lobby.png" alt="" className="h-8 w-8 rounded-full object-cover" />
               <span className="hidden max-w-24 truncate sm:block">{user?.name || "Alex Wanos"}</span>
@@ -249,29 +284,34 @@ export default function Header({
             </nav>
           )}
         </header>
-        <aside className={`fixed bottom-0 left-0 top-[64px] z-30 hidden flex-col border-r border-[#e4e4e7] bg-white transition-[width] duration-200 lg:flex ${sidebarCollapsed ? "w-[72px]" : "w-[256px]"}`}>
+        <aside className={`fixed bottom-0 left-0 top-[64px] z-30 hidden flex-col border-r border-[#e4e4e7] bg-white transition-[width] duration-200 lg:flex ${sidebarCollapsed ? "w-[72px]" : "w-60"}`}>
         <nav className="mt-3 flex-1 space-y-1 px-3" aria-label="Authenticated navigation">
-          <Link to={routes.dashboard} onClick={closeMenu} title="Dashboard" className={`${sidebarLinkClass(routes.dashboard)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
+          <Link to={routes.dashboard} onClick={closeMenu} title="Dashboard" aria-current={location.pathname === routes.dashboard ? "page" : undefined} className={`${sidebarLinkClass(routes.dashboard)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
             <LayoutDashboard size={15} /> {!sidebarCollapsed && "Dashboard"}
           </Link>
           {isCustomer && (
             <>
-              <Link to={routes.myBookings} onClick={closeMenu} title="My Bookings" className={`${sidebarLinkClass(routes.myBookings)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
+              <Link to={routes.myBookings} onClick={closeMenu} title="My Bookings" aria-current={location.pathname === routes.myBookings ? "page" : undefined} className={`${sidebarLinkClass(routes.myBookings)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
                 <BriefcaseBusiness size={15} /> {!sidebarCollapsed && "My Bookings"}
               </Link>
-              <Link to={routes.myFavorites} onClick={closeMenu} title="My Favorites" className={`${sidebarLinkClass(routes.myFavorites)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
+              <Link to={routes.myFavorites} onClick={closeMenu} title="My Favorites" aria-current={location.pathname === routes.myFavorites ? "page" : undefined} className={`${sidebarLinkClass(routes.myFavorites)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
                 <Heart size={15} /> {!sidebarCollapsed && "My Favorites"}
               </Link>
             </>
           )}
           {(isAdmin || isHotelManager) && (
-            <Link to={routes.myHotels} onClick={closeMenu} title="My Hotels" className={`${sidebarLinkClass(routes.myHotels)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
+            <Link to={routes.myHotels} onClick={closeMenu} title="My Hotels" aria-current={location.pathname === routes.myHotels ? "page" : undefined} className={`${sidebarLinkClass(routes.myHotels)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
               <BriefcaseBusiness size={15} /> {!sidebarCollapsed && "My Hotels"}
             </Link>
           )}
-          <button type="button" title="Notifications" className={`flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[12px] font-semibold text-[#52525b] hover:bg-[#f4f4f5] ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
-            <Bell size={15} /> {!sidebarCollapsed && <>Notifications <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c84b09] px-1 text-[10px] text-white">2</span></>}
-          </button>
+          <Link to={routes.notifications} onClick={closeMenu} title="Notifications" aria-current={location.pathname === routes.notifications ? "page" : undefined} className={`${sidebarLinkClass(routes.notifications)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
+            <Bell size={15} />
+            {!sidebarCollapsed && <>Notifications {unreadNotifications.error ? (
+              <span title="Unread count unavailable" className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#dc2626] px-1 text-[10px] text-white">!</span>
+            ) : unreadNotifications.data > 0 && (
+              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c84b09] px-1 text-[10px] text-white">{unreadNotifications.data > 99 ? "99+" : unreadNotifications.data}</span>
+            )}</>}
+          </Link>
           <Link to={routes.dashboard} onClick={closeMenu} title="Account Settings" className={`${sidebarLinkClass(routes.dashboard)} ${sidebarCollapsed ? "justify-center px-0" : ""}`}>
             <Settings size={15} /> {!sidebarCollapsed && "Account Settings"}
           </Link>

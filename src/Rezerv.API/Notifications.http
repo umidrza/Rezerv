@@ -1,0 +1,26 @@
+@baseUrl = https://localhost:7221/api
+
+### Get the latest notifications and category counts
+GET {{baseUrl}}/notifications
+
+### Get the unread notification count
+GET {{baseUrl}}/notifications/unread-count
+
+### Mark one notification as read
+PATCH {{baseUrl}}/notifications/00000000-0000-0000-0000-000000000000/read
+
+### Mark all notifications as read
+POST {{baseUrl}}/notifications/read-all
+
+### Get notification preferences
+GET {{baseUrl}}/notifications/preferences
+
+### Update notification preferences
+PUT {{baseUrl}}/notifications/preferences
+Content-Type: application/json
+
+{
+  "bookingNotificationsEnabled": true,
+  "priceAlertsEnabled": true,
+  "securityNotificationsEnabled": true
+}

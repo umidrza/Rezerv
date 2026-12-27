@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Rezerv.Application.DTOs.Booking;
 using Rezerv.Application.Interfaces;
 using Rezerv.Application.Security;
@@ -24,19 +25,25 @@ public class BookingService : IBookingService
     private readonly IHotelManagerRepository _hotelManagerRepository;
     private readonly IBookingNotificationService? _bookingNotificationService;
     private readonly IPaymentService? _paymentService;
+    private readonly IInAppNotificationService? _inAppNotificationService;
+    private readonly ILogger<BookingService>? _logger;
 
     public BookingService(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
         IHotelManagerRepository hotelManagerRepository,
         IBookingNotificationService? bookingNotificationService = null,
-        IPaymentService? paymentService = null)
+        IPaymentService? paymentService = null,
+        IInAppNotificationService? inAppNotificationService = null,
+        ILogger<BookingService>? logger = null)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
         _hotelManagerRepository = hotelManagerRepository;
         _bookingNotificationService = bookingNotificationService;
         _paymentService = paymentService;
+        _inAppNotificationService = inAppNotificationService;
+        _logger = logger;
     }
 
     public async Task<BookingDto> CreateBookingAsync(
@@ -89,8 +96,23 @@ public class BookingService : IBookingService
 
         await _bookingRepository.AddIfAvailableAsync(booking, cancellationToken);
 
-        return await GetBookingAsync(booking.Id, cancellationToken)
+        var createdBooking = await GetBookingAsync(booking.Id, cancellationToken)
             ?? throw new InvalidOperationException("Booking could not be retrieved.");
+
+        if (_inAppNotificationService is not null)
+        {
+            await TryNotifyInAppAsync(
+                booking.Id,
+                () => _inAppNotificationService.NotifyBookingSubmittedAsync(
+                    userId,
+                    booking.Id,
+                    createdBooking.HotelName,
+                    createdBooking.CheckIn,
+                    cancellationToken),
+                cancellationToken);
+        }
+
+        return createdBooking;
     }
 
     public async Task<BookingDto?> GetBookingAsync(
@@ -181,6 +203,19 @@ public class BookingService : IBookingService
                 cancellationToken);
         }
 
+        if (approved && _inAppNotificationService is not null)
+        {
+            await TryNotifyInAppAsync(
+                bookingId,
+                () => _inAppNotificationService.NotifyBookingStatusChangedAsync(
+                    booking.UserId,
+                    booking.Id,
+                    booking.Hotel.Name,
+                    BookingStatus.Approved,
+                    cancellationToken),
+                cancellationToken);
+        }
+
         return approved;
     }
 
@@ -231,6 +266,19 @@ public class BookingService : IBookingService
                 booking.Id,
                 booking.Hotel.Name,
                 BookingStatus.Rejected,
+                cancellationToken);
+        }
+
+        if (_inAppNotificationService is not null)
+        {
+            await TryNotifyInAppAsync(
+                bookingId,
+                () => _inAppNotificationService.NotifyBookingStatusChangedAsync(
+                    booking.UserId,
+                    booking.Id,
+                    booking.Hotel.Name,
+                    BookingStatus.Rejected,
+                    cancellationToken),
                 cancellationToken);
         }
 
@@ -319,6 +367,19 @@ public class BookingService : IBookingService
                 BookingStatus.Cancelled,
                 cancellationToken);
         }
+
+        if (_inAppNotificationService is not null)
+        {
+            await TryNotifyInAppAsync(
+                bookingId,
+                () => _inAppNotificationService.NotifyBookingStatusChangedAsync(
+                    booking.UserId,
+                    booking.Id,
+                    booking.Hotel.Name,
+                    BookingStatus.Cancelled,
+                    cancellationToken),
+                cancellationToken);
+        }
     }
 
     public async Task<int> CompleteExpiredApprovedBookingsAsync(
@@ -329,6 +390,28 @@ public class BookingService : IBookingService
             .CompleteExpiredApprovedBookingsAsync(
                 now ?? DateTime.UtcNow,
                 cancellationToken);
+    }
+
+    private async Task TryNotifyInAppAsync(
+        Guid bookingId,
+        Func<Task> notify,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await notify();
+        }
+        catch (OperationCanceledException) when (
+            cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogError(
+                exception,
+                "Could not create in-app notification for booking {BookingId}.",
+                bookingId);
+        }
     }
 
     public Task<int> ExpireUnpaidBookingsAsync(

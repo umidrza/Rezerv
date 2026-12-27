@@ -22,17 +22,23 @@ public class AuthController : ApiControllerBase
     private readonly JwtSettings _jwtSettings;
     private readonly IHostEnvironment _environment;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IInAppNotificationService? _inAppNotificationService;
+    private readonly ILogger<AuthController>? _logger;
 
     public AuthController(
         IAuthService authService,
         IOptions<JwtSettings> jwtOptions,
         IHostEnvironment environment,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IInAppNotificationService? inAppNotificationService = null,
+        ILogger<AuthController>? logger = null)
     {
         _authService = authService;
         _jwtSettings = jwtOptions.Value;
         _environment = environment;
         _userManager = userManager;
+        _inAppNotificationService = inAppNotificationService;
+        _logger = logger;
     }
 
     [HttpPost("register")]
@@ -63,6 +69,28 @@ public class AuthController : ApiControllerBase
         {
             var result = await _authService.LoginAsync(dto, cancellationToken);
             SetAuthCookie(result.Token, dto.RememberMe);
+
+            if (_inAppNotificationService is not null)
+            {
+                try
+                {
+                    await _inAppNotificationService.NotifySecuritySignInAsync(
+                        result.User.Id,
+                        cancellationToken);
+                }
+                catch (OperationCanceledException) when (
+                    cancellationToken.IsCancellationRequested)
+                {
+                }
+                catch (Exception exception)
+                {
+                    _logger?.LogError(
+                        exception,
+                        "Could not create sign-in notification for user {UserId}.",
+                        result.User.Id);
+                }
+            }
+
             return Ok(result.User);
         }
         catch (UnauthorizedAccessException)

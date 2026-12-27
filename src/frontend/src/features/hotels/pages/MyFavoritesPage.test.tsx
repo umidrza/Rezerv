@@ -41,6 +41,11 @@ describe("MyFavoritesPage", () => {
     renderWithProviders(<MyFavoritesPage />);
 
     expect(await screen.findByText("2 saved")).toBeInTheDocument();
+    const pageTitle = screen.getByRole("heading", { name: "My Favorites" });
+    const page = pageTitle.closest(".min-h-screen");
+    expect(pageTitle.className).toContain("text-[24px]");
+    expect(page).toHaveClass("bg-[#fafafa]");
+    expect(page?.querySelector(".mx-auto.w-full")?.className).toContain("max-w-[1350px]");
     expect(screen.getByRole("heading", { name: "Five Star Hotel" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Four Star Hotel" })).toBeInTheDocument();
 

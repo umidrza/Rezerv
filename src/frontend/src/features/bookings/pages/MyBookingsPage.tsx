@@ -90,12 +90,12 @@ export default function MyBookingsPage() {
     });
 
   return (
-    <div className="min-h-screen bg-[#18181b] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#fafafa] px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-[1350px]">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h1 className="text-[24px] font-bold tracking-[-0.35px] text-white">My Bookings</h1>
-            <p className="mt-1 text-[12px] text-[#d1d5db]">View and manage all your hotel reservations in one place.</p>
+            <h1 className="text-[24px] font-bold tracking-[-0.35px] text-[#18181b]">My Bookings</h1>
+            <p className="mt-1 text-[12px] text-[#71717a]">View and manage all your hotel reservations in one place.</p>
           </div>
           <a href="/hotels" className="hidden rounded-[8px] bg-[#c84b09] px-4 py-2.5 text-[12px] font-bold text-white hover:bg-[#9f3b07] sm:inline-flex">
             Find Hotels
