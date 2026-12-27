@@ -4,8 +4,8 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useMyHotels } from "../hooks/useMyHotels";
 
 import MyHotelCard from "../components/MyHotelCard";
-import EditHotelModal from "../components/EditHotelModal";
 import HotelImagesManager from "../components/HotelImagesManager";
+import HotelEditPage from "./HotelEditPage";
 
 import EmptyState from "../../../shared/components/EmptyState";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
@@ -178,6 +178,19 @@ export default function MyHotelsPage() {
 
     if (loading) {
         return <LoadingState message="Loading your hotels..." />;
+    }
+
+    if (selectedHotel) {
+        return (
+            <HotelEditPage
+                hotel={selectedHotel}
+                saving={saving}
+                error={error}
+                success={success}
+                onCancel={() => setSelectedHotel(null)}
+                onSave={handleSave}
+            />
+        );
     }
 
     return (
@@ -430,12 +443,6 @@ export default function MyHotelsPage() {
                 </div>
             )}
 
-            <EditHotelModal
-                hotel={selectedHotel}
-                saving={saving}
-                onClose={() => setSelectedHotel(null)}
-                onSave={handleSave}
-            />
             <ConfirmDialog
                 open={statusHotel !== null}
                 title={statusHotel?.isActive ? "Deactivate this hotel?" : "Activate this hotel?"}

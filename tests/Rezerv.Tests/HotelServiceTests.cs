@@ -330,6 +330,46 @@ public sealed class HotelServiceTests
     }
 
     [Fact]
+    public async Task UpdateHotelAsync_SavesHotelProfileFieldsAndFacilities()
+    {
+        var (service, hotels, _, _) = CreateService();
+        var hotel = CreateHotel();
+        hotels.Setup(x => x.GetByIdAsync(
+                hotel.Id,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(hotel);
+        hotels.Setup(x => x.UpdateAsync(
+                hotel,
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var dto = ValidUpdate();
+        dto.HotelType = "Boutique Hotel";
+        dto.ContactEmail = "hello@example.com";
+        dto.ContactPhone = "+994 12 555 0100";
+        dto.SeoTitle = "Boutique Hotel in Baku";
+        dto.SeoDescription = "Stay in central Baku.";
+        dto.CheckInTime = "15:00";
+        dto.CheckOutTime = "11:00";
+        dto.CancellationPolicy = "Flexible";
+        dto.HouseRules = "No smoking indoors.";
+        dto.Facilities = ["Wi-Fi", "Pool"];
+
+        var result = await service.UpdateHotelAsync(
+            hotel.Id,
+            dto,
+            Guid.NewGuid(),
+            isAdmin: true);
+
+        result.HotelType.Should().Be("Boutique Hotel");
+        result.ContactEmail.Should().Be("hello@example.com");
+        result.ContactPhone.Should().Be("+994 12 555 0100");
+        result.SeoTitle.Should().Be("Boutique Hotel in Baku");
+        result.CheckInTime.Should().Be("15:00");
+        result.Facilities.Should().BeEquivalentTo(["Wi-Fi", "Pool"]);
+        hotel.HouseRules.Should().Be("No smoking indoors.");
+    }
+
+    [Fact]
     public async Task UpdateHotelAsync_UpdatesExistingPrimaryImageUrl()
     {
         var (service, hotels, images, _) = CreateService();

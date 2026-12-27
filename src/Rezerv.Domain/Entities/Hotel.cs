@@ -16,6 +16,26 @@ public class Hotel
 
     public int StarRating { get; set; }
 
+    public string HotelType { get; set; } = "Hotel";
+
+    public string ContactEmail { get; set; } = string.Empty;
+
+    public string ContactPhone { get; set; } = string.Empty;
+
+    public string SeoTitle { get; set; } = string.Empty;
+
+    public string SeoDescription { get; set; } = string.Empty;
+
+    public string CheckInTime { get; set; } = string.Empty;
+
+    public string CheckOutTime { get; set; } = string.Empty;
+
+    public string CancellationPolicy { get; set; } = string.Empty;
+
+    public string HouseRules { get; set; } = string.Empty;
+
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+
     public bool IsActive { get; set; } = true;
 
     public Guid? PrimaryImageId { get; set; }
@@ -24,6 +44,7 @@ public class Hotel
     public ICollection<RoomType> RoomTypes { get; set; } = new List<RoomType>();
     public ICollection<HotelManager> HotelManagers { get; set; } = new List<HotelManager>();
     public ICollection<HotelImage> Images { get; set; } = new List<HotelImage>();
+    public ICollection<HotelFacility> Facilities { get; set; } = new List<HotelFacility>();
     public ICollection<HotelReview> Reviews { get; set; } = new List<HotelReview>();
     public ICollection<HotelFavorite> Favorites { get; set; } = new List<HotelFavorite>();
 

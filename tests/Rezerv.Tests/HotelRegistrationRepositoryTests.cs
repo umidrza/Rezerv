@@ -124,6 +124,49 @@ public sealed class HotelRegistrationRepositoryTests
         persistedRegistration.HotelId.Should().Be(persistedHotel.Id);
     }
 
+    [Fact]
+    public async Task UpdateAsync_ReplacesHotelFacilities()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var hotel = new Hotel
+        {
+            Id = Guid.NewGuid(),
+            Name = "Caspian View",
+            Address = "1 Caspian Road",
+            City = "Baku",
+            Country = "Azerbaijan",
+            StarRating = 4,
+            Facilities =
+            [
+                new HotelFacility
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Old Facility"
+                }
+            ]
+        };
+        database.Context.Hotels.Add(hotel);
+        await database.Context.SaveChangesAsync();
+        var repository = new HotelRepository(database.Context);
+        var loadedHotel = await repository.GetByIdAsync(hotel.Id);
+        loadedHotel.Should().NotBeNull();
+        loadedHotel!.Facilities.Clear();
+        loadedHotel.Facilities.Add(new HotelFacility
+        {
+            Id = Guid.NewGuid(),
+            HotelId = hotel.Id,
+            Name = "New Facility"
+        });
+
+        await repository.UpdateAsync(loadedHotel);
+
+        var savedFacilities = await database.Context.HotelFacilities
+            .Where(facility => facility.HotelId == hotel.Id)
+            .Select(facility => facility.Name)
+            .ToListAsync();
+        savedFacilities.Should().ContainSingle().Which.Should().Be("New Facility");
+    }
+
     private sealed class TestDatabase : IAsyncDisposable
     {
         private readonly SqliteConnection _connection;

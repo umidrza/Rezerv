@@ -28,6 +28,38 @@ public class UpdateHotelDto : IValidatableObject
     [Range(1, 5)]
     public int StarRating { get; set; }
 
+    [StringLength(80)]
+    public string? HotelType { get; set; }
+
+    [EmailAddress]
+    [StringLength(254)]
+    public string? ContactEmail { get; set; }
+
+    [Phone]
+    [StringLength(40)]
+    public string? ContactPhone { get; set; }
+
+    [StringLength(200)]
+    public string? SeoTitle { get; set; }
+
+    [StringLength(500)]
+    public string? SeoDescription { get; set; }
+
+    [StringLength(5)]
+    public string? CheckInTime { get; set; }
+
+    [StringLength(5)]
+    public string? CheckOutTime { get; set; }
+
+    [StringLength(40)]
+    public string? CancellationPolicy { get; set; }
+
+    [StringLength(2000)]
+    public string? HouseRules { get; set; }
+
+    [MaxLength(30)]
+    public IReadOnlyList<string>? Facilities { get; set; }
+
     [Url]
     [StringLength(2048)]
     public string? PrimaryImageUrl { get; set; }

@@ -234,9 +234,39 @@ namespace Rezerv.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("CancellationPolicy")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("CheckInTime")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<string>("CheckOutTime")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(5)");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("ContactEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("Country")
                         .IsRequired()
@@ -249,6 +279,18 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("HotelType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasDefaultValue("Hotel")
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("HouseRules")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -256,8 +298,25 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Property<Guid?>("PrimaryImageId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("SeoDescription")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SeoTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasDefaultValue("")
+                        .HasColumnType("character varying(200)");
+
                     b.Property<int>("StarRating")
                         .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.HasKey("Id");
 
@@ -319,6 +378,28 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.HasIndex("HotelId");
 
                     b.ToTable("HotelImages");
+                });
+
+            modelBuilder.Entity("Rezerv.Domain.Entities.HotelFacility", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HotelId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HotelId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("HotelFacilities");
                 });
 
             modelBuilder.Entity("Rezerv.Domain.Entities.HotelManager", b =>
@@ -938,6 +1019,17 @@ namespace Rezerv.Infrastructure.Data.Migrations
                     b.Navigation("Hotel");
                 });
 
+            modelBuilder.Entity("Rezerv.Domain.Entities.HotelFacility", b =>
+                {
+                    b.HasOne("Rezerv.Domain.Entities.Hotel", "Hotel")
+                        .WithMany("Facilities")
+                        .HasForeignKey("HotelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hotel");
+                });
+
             modelBuilder.Entity("Rezerv.Domain.Entities.HotelImage", b =>
                 {
                     b.HasOne("Rezerv.Domain.Entities.Hotel", "Hotel")
@@ -1075,6 +1167,8 @@ namespace Rezerv.Infrastructure.Data.Migrations
             modelBuilder.Entity("Rezerv.Domain.Entities.Hotel", b =>
                 {
                     b.Navigation("Favorites");
+
+                    b.Navigation("Facilities");
 
                     b.Navigation("HotelManagers");
 

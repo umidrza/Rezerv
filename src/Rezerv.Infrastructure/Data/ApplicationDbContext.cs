@@ -20,6 +20,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<HotelManager> HotelManagers { get; set; }
     public DbSet<HotelRegistration> HotelRegistrations { get; set; }
     public DbSet<HotelImage> HotelImages { get; set; }
+    public DbSet<HotelFacility> HotelFacilities { get; set; }
     public DbSet<HotelReview> HotelReviews { get; set; }
     public DbSet<HotelFavorite> HotelFavorites { get; set; }
     public DbSet<RoomImage> RoomImages { get; set; }
@@ -59,11 +60,54 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
         modelBuilder.Entity<Hotel>(entity =>
         {
+            entity.Property(hotel => hotel.HotelType)
+                .HasMaxLength(80)
+                .HasDefaultValue("Hotel");
+            entity.Property(hotel => hotel.ContactEmail)
+                .HasMaxLength(254)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.ContactPhone)
+                .HasMaxLength(40)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.SeoTitle)
+                .HasMaxLength(200)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.SeoDescription)
+                .HasMaxLength(500)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.CheckInTime)
+                .HasMaxLength(5)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.CheckOutTime)
+                .HasMaxLength(5)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.CancellationPolicy)
+                .HasMaxLength(40)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.HouseRules)
+                .HasMaxLength(2000)
+                .HasDefaultValue(string.Empty);
+            entity.Property(hotel => hotel.UpdatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.HasIndex(hotel => hotel.IsActive);
             entity.HasIndex(hotel => new { hotel.IsActive, hotel.Name });
             entity.HasIndex(hotel => new { hotel.IsActive, hotel.City });
             entity.HasIndex(hotel => new { hotel.IsActive, hotel.Country });
             entity.HasIndex(hotel => new { hotel.IsActive, hotel.StarRating });
+        });
+
+        modelBuilder.Entity<HotelFacility>(entity =>
+        {
+            entity.HasKey(facility => facility.Id);
+            entity.Property(facility => facility.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.HasOne(facility => facility.Hotel)
+                .WithMany(hotel => hotel.Facilities)
+                .HasForeignKey(facility => facility.HotelId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(facility => new { facility.HotelId, facility.Name })
+                .IsUnique();
         });
 
         modelBuilder.Entity<RoomType>(entity =>

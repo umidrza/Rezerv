@@ -38,6 +38,7 @@ export default function HotelDetailsHeader({
           <p className="mt-1 flex items-center gap-1 text-[13px] font-medium tracking-[0.1px] text-[#71717a]">
             <MapPin size={14} /> {hotel.address}, {hotel.city}, {hotel.country}
           </p>
+          <p className="mt-1 text-[12px] text-[#71717a]">{hotel.hotelType}</p>
           <p className="mt-1 text-[13px] text-[#71717a]">
             ({hotel.reviewCount} {hotel.reviewCount === 1 ? "review" : "reviews"})
           </p>

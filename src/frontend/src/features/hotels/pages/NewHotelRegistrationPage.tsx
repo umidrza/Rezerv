@@ -15,6 +15,7 @@ import {
   submitHotelRegistration,
   uploadHotelRegistrationImage,
 } from "../api/hotelRegistrationService";
+import { facilityOptions, hotelTypes } from "../constants/hotelProfileOptions";
 import type {
   HotelRegistration,
   HotelRegistrationData,
@@ -28,29 +29,6 @@ const steps = [
   "Images",
   "Review",
 ] as const;
-
-const hotelTypes = [
-  "Hotel",
-  "Luxury Resort",
-  "Boutique Hotel",
-  "Resort",
-  "Apartment Hotel",
-  "Guest House",
-  "Hostel",
-];
-
-const facilityOptions = [
-  "Wi-Fi",
-  "Parking",
-  "Pool",
-  "Restaurant",
-  "Room service",
-  "Spa",
-  "Fitness center",
-  "Airport shuttle",
-  "Family rooms",
-  "Business center",
-];
 
 interface RegistrationForm {
   name: string;

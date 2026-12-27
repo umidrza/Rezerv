@@ -20,6 +20,20 @@ public static class HotelDtoMapper
             City = hotel.City,
             Country = hotel.Country,
             StarRating = hotel.StarRating,
+            HotelType = hotel.HotelType,
+            ContactEmail = hotel.ContactEmail,
+            ContactPhone = hotel.ContactPhone,
+            SeoTitle = hotel.SeoTitle,
+            SeoDescription = hotel.SeoDescription,
+            CheckInTime = hotel.CheckInTime,
+            CheckOutTime = hotel.CheckOutTime,
+            CancellationPolicy = hotel.CancellationPolicy,
+            HouseRules = hotel.HouseRules,
+            Facilities = hotel.Facilities
+                .OrderBy(facility => facility.Name)
+                .Select(facility => facility.Name)
+                .ToArray(),
+            UpdatedAt = hotel.UpdatedAt,
             PrimaryImageId = hotel.PrimaryImageId,
             PrimaryImageUrl = hotel.PrimaryImage?.ImageUrl,
             IsActive = hotel.IsActive,

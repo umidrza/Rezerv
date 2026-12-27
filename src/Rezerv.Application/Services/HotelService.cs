@@ -5,6 +5,8 @@ using Rezerv.Application.DTOs.Common;
 using Rezerv.Application.Mappings;
 using Rezerv.Application.Security;
 using Rezerv.Application.Validation;
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 
 
 namespace Rezerv.Application.Services;
@@ -215,6 +217,7 @@ public class HotelService : IHotelService
 
         HotelValidation.ValidateName(dto.Name);
         HotelValidation.ValidateStarRating(dto.StarRating);
+        ValidateHotelProfile(dto);
 
         if (HotelValidation.GetPrimaryImageUrlError(dto.PrimaryImageUrl) is not null)
             throw new ArgumentException("Invalid primary image URL.");
@@ -225,6 +228,34 @@ public class HotelService : IHotelService
         hotel.City = dto.City;
         hotel.Country = dto.Country;
         hotel.StarRating = dto.StarRating;
+        hotel.HotelType = dto.HotelType?.Trim() ?? hotel.HotelType;
+        hotel.ContactEmail = dto.ContactEmail?.Trim() ?? hotel.ContactEmail;
+        hotel.ContactPhone = dto.ContactPhone?.Trim() ?? hotel.ContactPhone;
+        hotel.SeoTitle = dto.SeoTitle?.Trim() ?? hotel.SeoTitle;
+        hotel.SeoDescription = dto.SeoDescription?.Trim() ?? hotel.SeoDescription;
+        hotel.CheckInTime = dto.CheckInTime?.Trim() ?? hotel.CheckInTime;
+        hotel.CheckOutTime = dto.CheckOutTime?.Trim() ?? hotel.CheckOutTime;
+        hotel.CancellationPolicy =
+            dto.CancellationPolicy?.Trim() ?? hotel.CancellationPolicy;
+        hotel.HouseRules = dto.HouseRules?.Trim() ?? hotel.HouseRules;
+
+        if (dto.Facilities is not null)
+        {
+            hotel.Facilities.Clear();
+            foreach (var facility in dto.Facilities
+                         .Select(item => item.Trim())
+                         .Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                hotel.Facilities.Add(new HotelFacility
+                {
+                    Id = Guid.NewGuid(),
+                    HotelId = hotel.Id,
+                    Name = facility
+                });
+            }
+        }
+
+        hotel.UpdatedAt = DateTimeOffset.UtcNow;
 
         // Update or create primary image
         if (!string.IsNullOrWhiteSpace(dto.PrimaryImageUrl))
@@ -278,8 +309,43 @@ public class HotelService : IHotelService
             hotel.HotelManagers.Any(hm => hm.UserId == userId));
 
         hotel.IsActive = isActive;
+        hotel.UpdatedAt = DateTimeOffset.UtcNow;
 
         await _hotelRepository.UpdateAsync(hotel, cancellationToken);
     }
+
+    private static void ValidateHotelProfile(UpdateHotelDto dto)
+    {
+        if (!string.IsNullOrWhiteSpace(dto.ContactEmail) &&
+            !new EmailAddressAttribute().IsValid(dto.ContactEmail))
+        {
+            throw new ArgumentException("Contact email is invalid.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(dto.ContactPhone) &&
+            !new PhoneAttribute().IsValid(dto.ContactPhone))
+        {
+            throw new ArgumentException("Contact phone is invalid.");
+        }
+
+        if (dto.Facilities?.Any(facility =>
+                string.IsNullOrWhiteSpace(facility) || facility.Length > 100) == true)
+        {
+            throw new ArgumentException(
+                "Each facility must contain 1 to 100 characters.");
+        }
+
+        if (!IsValidTime(dto.CheckInTime) || !IsValidTime(dto.CheckOutTime))
+            throw new ArgumentException("Hotel times must use HH:mm format.");
+    }
+
+    private static bool IsValidTime(string? value) =>
+        string.IsNullOrWhiteSpace(value) ||
+        TimeOnly.TryParseExact(
+            value,
+            "HH:mm",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out _);
 
 }

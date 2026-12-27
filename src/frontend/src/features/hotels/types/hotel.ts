@@ -6,6 +6,17 @@ export interface Hotel {
   city: string;
   country: string;
   starRating: number;
+  hotelType: string;
+  contactEmail: string;
+  contactPhone: string;
+  seoTitle: string;
+  seoDescription: string;
+  checkInTime: string;
+  checkOutTime: string;
+  cancellationPolicy: string;
+  houseRules: string;
+  facilities: string[];
+  updatedAt: string;
   primaryImageId: string | null;
   primaryImageUrl: string | null;
   isActive: boolean;
@@ -42,6 +53,16 @@ export interface UpdateHotelRequest {
   city: string;
   country: string;
   starRating: number;
+  hotelType: string;
+  contactEmail: string;
+  contactPhone: string;
+  seoTitle: string;
+  seoDescription: string;
+  checkInTime: string;
+  checkOutTime: string;
+  cancellationPolicy: string;
+  houseRules: string;
+  facilities: string[];
   primaryImageUrl?: string;
 }
 

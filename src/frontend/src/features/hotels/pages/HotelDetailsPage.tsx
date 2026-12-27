@@ -30,8 +30,12 @@ export default function HotelDetailsPage() {
   const { hotel, roomTypes, loading, error: hotelError } = useHotelDetails(id);
 
   usePageMetadata({
-    title: hotel ? `${hotel.name} - Rezerv` : "Hotel Details - Rezerv",
-    description: hotel ? `View rooms, photos, reviews, and availability at ${hotel.name}.` : "Hotel details on Rezerv.",
+    title: hotel
+      ? `${hotel.seoTitle || hotel.name} - Rezerv`
+      : "Hotel Details - Rezerv",
+    description: hotel
+      ? hotel.seoDescription || `View rooms, photos, reviews, and availability at ${hotel.name}.`
+      : "Hotel details on Rezerv.",
   });
 
   const {

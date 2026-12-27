@@ -204,8 +204,27 @@ public sealed class HotelRegistrationService : IHotelRegistrationService
             City = data.City!,
             Country = data.Country!,
             StarRating = data.StarRating!.Value,
+            HotelType = data.HotelType!,
+            ContactEmail = data.ContactEmail!,
+            ContactPhone = data.ContactPhone!,
+            CheckInTime = data.CheckInTime!,
+            CheckOutTime = data.CheckOutTime!,
+            CancellationPolicy = data.CancellationPolicy!,
+            HouseRules = data.HouseRules ?? string.Empty,
+            SeoTitle = data.Name!,
+            SeoDescription = data.Description ?? string.Empty,
             IsActive = true
         };
+
+        foreach (var facilityName in data.Facilities ?? [])
+        {
+            hotel.Facilities.Add(new HotelFacility
+            {
+                Id = Guid.NewGuid(),
+                HotelId = hotel.Id,
+                Name = facilityName
+            });
+        }
 
         foreach (var imageUrl in data.ImageUrls ?? [])
         {

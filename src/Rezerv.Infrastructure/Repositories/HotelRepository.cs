@@ -25,6 +25,7 @@ public class HotelRepository : IHotelRepository
             .Include(h => h.PrimaryImage)
             .Include(h => h.Images)
             .Include(h => h.HotelManagers)
+            .Include(h => h.Facilities)
             .FirstOrDefaultAsync(h => h.Id == id, cancellationToken);
     }
 
@@ -34,6 +35,7 @@ public class HotelRepository : IHotelRepository
         return await _context.Hotels
             .AsNoTracking()
             .Include(h => h.PrimaryImage)
+            .Include(h => h.Facilities)
             .ToListAsync(cancellationToken);
     }
 
@@ -49,7 +51,37 @@ public class HotelRepository : IHotelRepository
         Hotel hotel,
         CancellationToken cancellationToken = default)
     {
-        _context.Hotels.Update(hotel);
+        if (_context.Entry(hotel).State == EntityState.Detached)
+        {
+            _context.Hotels.Update(hotel);
+        }
+        else
+        {
+            var facilityIds = hotel.Facilities
+                .Select(facility => facility.Id)
+                .ToHashSet();
+            var persistedFacilityIds = await _context.HotelFacilities
+                .AsNoTracking()
+                .Where(facility => facility.HotelId == hotel.Id)
+                .Select(facility => facility.Id)
+                .ToHashSetAsync(cancellationToken);
+
+            foreach (var entry in _context.ChangeTracker
+                         .Entries<HotelFacility>()
+                         .Where(entry => entry.Entity.HotelId == hotel.Id &&
+                             persistedFacilityIds.Contains(entry.Entity.Id) &&
+                             !facilityIds.Contains(entry.Entity.Id)))
+            {
+                entry.State = EntityState.Deleted;
+            }
+
+            foreach (var facility in hotel.Facilities)
+            {
+                if (!persistedFacilityIds.Contains(facility.Id))
+                    _context.Entry(facility).State = EntityState.Added;
+            }
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
     }
 
@@ -60,6 +92,7 @@ public class HotelRepository : IHotelRepository
         return await ApplySorting(BuildSearchQuery(dto), dto)
             .AsNoTracking()
             .Include(h => h.PrimaryImage)
+            .Include(h => h.Facilities)
             .Skip((dto.Page - 1) * dto.PageSize)
             .Take(dto.PageSize)
             .ToListAsync(cancellationToken);
@@ -166,6 +199,7 @@ public class HotelRepository : IHotelRepository
             .AsNoTracking()
             .Where(h => h.HotelManagers.Any(hm => hm.UserId == userId))
             .Include(h => h.PrimaryImage)
+            .Include(h => h.Facilities)
             .OrderBy(h => h.Name)
             .ToListAsync(cancellationToken);
     }
