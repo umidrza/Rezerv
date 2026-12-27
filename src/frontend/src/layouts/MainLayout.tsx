@@ -12,7 +12,8 @@ export default function MainLayout() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const isSimplePublicPage =
         location.pathname === routes.about ||
-        location.pathname === routes.contact;
+        location.pathname === routes.contact ||
+        location.pathname === routes.faq;
     const isSidebarPage =
         isAuthenticated &&
         (location.pathname === "/dashboard" ||

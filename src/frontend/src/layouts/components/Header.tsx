@@ -131,13 +131,17 @@ export default function Header({
           to={link.to}
           onClick={closeMenu}
           aria-current={
-            (link.to === routes.contact || link.to === routes.about) &&
+            (link.to === routes.contact ||
+              link.to === routes.about ||
+              link.to === routes.faq) &&
             location.pathname === link.to
               ? "page"
               : undefined
           }
           className={
-            link.to === routes.contact || link.to === routes.about
+            link.to === routes.contact ||
+            link.to === routes.about ||
+            link.to === routes.faq
               ? linkClass(link.to)
               : "whitespace-nowrap py-5 text-[14px] font-semibold text-[#52525b] transition-colors hover:text-[#18181b]"
           }

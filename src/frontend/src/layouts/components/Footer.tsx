@@ -39,7 +39,7 @@ export default function Footer({ className = "" }: FooterProps) {
             <Link to={routes.about} className={linkClass}>
               About Us
             </Link>
-            <Link to="/#footer" className={linkClass}>
+            <Link to={routes.faq} className={linkClass}>
               FAQ
             </Link>
           </nav>

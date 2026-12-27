@@ -12,6 +12,7 @@ import { Link } from "react-router";
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
 import { usePageMetadata } from "../../../shared/hooks/usePageMetadata";
+import { routes } from "../../../shared/routing/routes";
 
 const fieldClassName =
   "field-control h-[26px] rounded-lg px-2.5 text-[10px] leading-4 focus-visible:outline-2 focus-visible:outline-[#c84b09]";
@@ -214,7 +215,7 @@ export default function ContactPage() {
                 cancellations, check-in times, and refunds.
               </p>
               <Link
-                to="/#footer"
+                to={routes.faq}
                 className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#c84b09] px-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
               >
                 Browse FAQ <ArrowRight size={13} aria-hidden="true" />

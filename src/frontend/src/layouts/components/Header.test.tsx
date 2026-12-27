@@ -69,7 +69,7 @@ describe("Header", () => {
         expect(contactLink).toHaveAttribute("aria-current", "page");
         expect(contactLink.className).toContain("after:bg-[#c84b09]");
         expect(screen.getByRole("link", { name: "FAQ" }))
-            .toHaveAttribute("href", "/#footer");
+            .toHaveAttribute("href", "/faq");
     });
 
     it("highlights About Us and links to the About page", () => {
@@ -84,6 +84,20 @@ describe("Header", () => {
         expect(aboutLink).toHaveAttribute("href", "/about");
         expect(aboutLink).toHaveAttribute("aria-current", "page");
         expect(aboutLink.className).toContain("after:bg-[#c84b09]");
+    });
+
+    it("highlights FAQ and links to the FAQ page", () => {
+        mockAuth({});
+        render(
+            <MemoryRouter initialEntries={["/faq"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const faqLink = screen.getByRole("link", { name: "FAQ" });
+        expect(faqLink).toHaveAttribute("href", "/faq");
+        expect(faqLink).toHaveAttribute("aria-current", "page");
+        expect(faqLink.className).toContain("after:bg-[#c84b09]");
     });
 
     it.each([

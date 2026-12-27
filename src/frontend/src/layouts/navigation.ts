@@ -13,7 +13,7 @@ export const publicNavigationLinks: NavigationLink[] = [
 export const publicAnchorLinks = [
   { label: "About Us", to: routes.about },
   { label: "Contact", to: routes.contact },
-  { label: "FAQ", to: "/#footer" },
+  { label: "FAQ", to: routes.faq },
 ];
 
 export const footerExploreLinks: NavigationLink[] = [
