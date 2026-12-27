@@ -7,6 +7,7 @@ interface BrandLinkProps {
   className?: string;
   compact?: boolean;
   ariaLabel?: string;
+  to?: string;
 }
 
 export default function BrandLink({
@@ -14,10 +15,11 @@ export default function BrandLink({
   className = "flex items-center gap-2",
   compact = false,
   ariaLabel,
+  to = routes.home,
 }: BrandLinkProps) {
   return (
     <Link
-      to={routes.home}
+      to={to}
       onClick={onNavigate}
       className={className}
       aria-label={ariaLabel}

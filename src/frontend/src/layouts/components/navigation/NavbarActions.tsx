@@ -1,6 +1,6 @@
 import { LogOut } from "lucide-react";
 import { Link } from "react-router";
-import { routes } from "../../../shared/routing/routes";
+import { authActionLinks } from "../../navigation";
 
 interface NavbarActionsProps {
   isLoading: boolean;
@@ -37,16 +37,16 @@ export default function NavbarActions({
   if (mobile) {
     return (
       <>
-        <Link to={routes.login} onClick={onNavigate} className="rounded-[10px] border border-[#e4e4e7] px-4 py-2.5 text-center text-sm font-semibold text-[#18181b]">Login</Link>
-        <Link to={routes.register} onClick={onNavigate} className="rounded-[10px] bg-[#c84b09] px-4 py-2.5 text-center text-sm font-semibold text-white">Register</Link>
+        <Link to={authActionLinks.login.to} onClick={onNavigate} className="rounded-[10px] border border-[#e4e4e7] px-4 py-2.5 text-center text-sm font-semibold text-[#18181b]">{authActionLinks.login.label}</Link>
+        <Link to={authActionLinks.register.to} onClick={onNavigate} className="rounded-[10px] bg-[#c84b09] px-4 py-2.5 text-center text-sm font-semibold text-white">{authActionLinks.register.label}</Link>
       </>
     );
   }
 
   return (
     <>
-      <Link to={routes.login} className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[#e4e4e7] bg-white px-4 text-[14px] font-semibold text-[#18181b] transition hover:bg-[#fafafa]">Login</Link>
-      <Link to={routes.register} className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#c84b09] px-4 text-[14px] font-semibold text-white transition hover:bg-[#9f3b07]">Register</Link>
+      <Link to={authActionLinks.login.to} className="inline-flex h-9 items-center justify-center rounded-[10px] border border-[#e4e4e7] bg-white px-4 text-[14px] font-semibold text-[#18181b] transition hover:bg-[#fafafa]">{authActionLinks.login.label}</Link>
+      <Link to={authActionLinks.register.to} className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#c84b09] px-4 text-[14px] font-semibold text-white transition hover:bg-[#9f3b07]">{authActionLinks.register.label}</Link>
     </>
   );
 }

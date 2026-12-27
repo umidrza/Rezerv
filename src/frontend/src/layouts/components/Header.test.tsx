@@ -25,9 +25,56 @@ describe("Header", () => {
 
         expect(screen.getByRole("link", { name: "My Bookings" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "My Favorites" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Explore Hotels" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Help & Support" })).toHaveAttribute(
+            "href",
+            "/support",
+        );
         expect(screen.getAllByRole("link", { name: "Notifications" }).length).toBeGreaterThan(0);
         expect(screen.queryByRole("link", { name: "My Hotels" })).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Account menu for Account" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Sign Out" })).not.toBeInTheDocument();
+    });
+
+    it("shows notifications and an expandable named account menu on authenticated public pages", () => {
+        mockAuth({
+            isAuthenticated: true,
+            isCustomer: true,
+            user: {
+                id: "customer-1",
+                email: "customer@example.com",
+                name: "Jordan Lee",
+                roles: ["Customer"],
+            },
+        });
+        render(
+            <MemoryRouter initialEntries={["/about"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        expect(screen.getAllByRole("link", { name: "Notifications" }).length).toBeGreaterThan(0);
+        const accountButton = screen.getByRole("button", {
+            name: "Account menu for Jordan Lee",
+        });
+        expect(accountButton).toHaveAttribute("aria-expanded", "false");
+
+        fireEvent.click(accountButton);
+
+        const accountMenu = screen.getByRole("navigation", {
+            name: "Account menu",
+        });
+        expect(accountButton).toHaveAttribute("aria-expanded", "true");
+        expect(
+            within(accountMenu).getByRole("link", { name: "My Profile" }),
+        ).toHaveAttribute("href", "/profile");
+        expect(
+            within(accountMenu).getByRole("link", { name: "Account Settings" }),
+        ).toHaveAttribute("href", "/account-settings");
+        expect(
+            within(accountMenu).getByRole("button", { name: "Sign Out" }),
+        ).toBeInTheDocument();
     });
 
     it("highlights the notifications route and exposes its unread count", async () => {
@@ -72,7 +119,7 @@ describe("Header", () => {
             .toHaveAttribute("href", "/faq");
     });
 
-    it("highlights About Us and links to the About page", () => {
+    it("highlights About and links to the About page", () => {
         mockAuth({});
         render(
             <MemoryRouter initialEntries={["/about"]}>
@@ -80,10 +127,23 @@ describe("Header", () => {
             </MemoryRouter>
         );
 
-        const aboutLink = screen.getByRole("link", { name: "About Us" });
+        const aboutLink = screen.getByRole("link", { name: "About" });
         expect(aboutLink).toHaveAttribute("href", "/about");
         expect(aboutLink).toHaveAttribute("aria-current", "page");
         expect(aboutLink.className).toContain("after:bg-[#c84b09]");
+    });
+
+    it("links to Help & Support from the public header", () => {
+        mockAuth({});
+        render(
+            <MemoryRouter initialEntries={["/support"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const supportLink = screen.getByRole("link", { name: "Help & Support" });
+        expect(supportLink).toHaveAttribute("href", "/support");
+        expect(supportLink).toHaveAttribute("aria-current", "page");
     });
 
     it("highlights FAQ and links to the FAQ page", () => {
@@ -141,7 +201,8 @@ describe("Header", () => {
             </MemoryRouter>
         );
 
-        fireEvent.click(screen.getByRole("button", { name: "Logout" }));
+        fireEvent.click(screen.getByRole("button", { name: "Account menu for Account" }));
+        fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Logout unavailable."

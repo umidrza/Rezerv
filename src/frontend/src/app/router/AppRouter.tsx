@@ -9,6 +9,7 @@ import { routePatterns, routes } from "../../shared/routing/routes";
 const HomePage = lazy(() => import("../../features/home/pages/HomePage"));
 const AboutPage = lazy(() => import("../../features/about/pages/AboutPage"));
 const ContactPage = lazy(() => import("../../features/contact/pages/ContactPage"));
+const HelpSupportPage = lazy(() => import("../../features/support/pages/HelpSupportPage"));
 const FaqPage = lazy(() => import("../../features/faq/pages/FaqPage"));
 const LegalPage = lazy(() => import("../../features/legal/pages/LegalPage"));
 const ExploreHotelsPage = lazy(() => import("../../features/hotels/pages/ExploreHotelsPage"));
@@ -65,6 +66,7 @@ export default function AppRouter() {
           <Route path={routes.home} element={<LazyRoute><HomePage /></LazyRoute>} />
           <Route path={routes.about} element={<LazyRoute><AboutPage /></LazyRoute>} />
           <Route path={routes.contact} element={<LazyRoute><ContactPage /></LazyRoute>} />
+          <Route path={routes.support} element={<LazyRoute><HelpSupportPage /></LazyRoute>} />
           <Route path={routes.faq} element={<LazyRoute><FaqPage /></LazyRoute>} />
           <Route path={routes.legal} element={<LazyRoute><LegalPage /></LazyRoute>} />
           <Route path={routes.hotels} element={<LazyRoute><ExploreHotelsPage /></LazyRoute>} />

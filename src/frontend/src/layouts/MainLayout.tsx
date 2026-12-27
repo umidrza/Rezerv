@@ -5,6 +5,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { useAuth } from "../features/auth";
 import { routes } from "../shared/routing/routes";
+import { authenticatedNavigationLinks } from "./navigation";
 
 export default function MainLayout() {
     const location = useLocation();
@@ -13,17 +14,18 @@ export default function MainLayout() {
     const isSimplePublicPage =
         location.pathname === routes.about ||
         location.pathname === routes.contact ||
+        location.pathname === routes.support ||
         location.pathname === routes.faq ||
         location.pathname === routes.legal;
+
     const isSidebarPage =
         isAuthenticated &&
-        (location.pathname === "/dashboard" ||
-            location.pathname === "/notifications" ||
-            location.pathname === "/my-bookings" ||
-            location.pathname === "/my-favorites" ||
-            location.pathname === "/my-hotels" ||
-            location.pathname === "/profile" ||
-            location.pathname === "/account-settings");
+        authenticatedNavigationLinks.some(
+            (link) =>
+                "to" in link &&
+                link.placements.includes("sidebar") &&
+                location.pathname === link.to,
+        );
 
     useEffect(() => {
         if (!location.hash) return;
@@ -53,9 +55,11 @@ export default function MainLayout() {
             <main id="main-content" tabIndex={-1} className={`flex-1 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-60" : ""}`}>
                 <Outlet />
             </main>
-            <Footer
-                className={`${isSimplePublicPage ? "!mt-0" : ""} relative z-20 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-60" : ""}`}
-            />
+            {!isSidebarPage && (
+                <Footer
+                    className={isSimplePublicPage ? "!mt-0" : ""}
+                />
+            )}
         </div>
     );
 }
