@@ -130,7 +130,16 @@ export default function Header({
           key={link.to}
           to={link.to}
           onClick={closeMenu}
-          className="whitespace-nowrap py-5 text-[14px] font-semibold text-[#52525b] transition-colors hover:text-[#18181b]"
+          aria-current={
+            link.to === routes.contact && location.pathname === routes.contact
+              ? "page"
+              : undefined
+          }
+          className={
+            link.to === routes.contact
+              ? linkClass(routes.contact)
+              : "whitespace-nowrap py-5 text-[14px] font-semibold text-[#52525b] transition-colors hover:text-[#18181b]"
+          }
         >
           {link.label}
         </Link>
@@ -349,19 +358,19 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-[#e4e4e7] bg-white">
-      <div className="relative mx-auto flex h-full w-full items-center justify-between px-6">
+      <div className="relative mx-auto flex h-full w-full items-center justify-between px-4">
         {/* Logo */}
         <NavbarBrand onNavigate={closeMenu} />
 
         {/* Desktop Navigation - Centered */}
         {!isLoading && (
-          <nav className="hidden items-center gap-6 lg:flex">
+          <nav className="hidden items-center gap-6 md:flex">
             {isAuthenticated ? authenticatedLinks : publicLinks}
           </nav>
         )}
 
         {/* Desktop Actions */}
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 md:flex">
           <NavbarActions
             isLoading={isLoading}
             isAuthenticated={isAuthenticated}
@@ -376,7 +385,7 @@ export default function Header({
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
           onClick={() => setMenuOpen(!menuOpen)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#52525b] transition hover:bg-[#f4f4f5] lg:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#52525b] transition hover:bg-[#f4f4f5] md:hidden"
         >
           {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
@@ -386,7 +395,7 @@ export default function Header({
           <nav
             id="mobile-navigation"
             aria-label="Mobile navigation"
-            className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-[#e4e4e7] bg-white p-5 shadow-lg lg:hidden"
+            className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-[#e4e4e7] bg-white p-5 shadow-lg md:hidden"
           >
             {isLoading ? (
               <NavbarActions

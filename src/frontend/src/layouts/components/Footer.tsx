@@ -16,7 +16,7 @@ export default function Footer({ className = "" }: FooterProps) {
 
   return (
     <footer id="footer" className={`mt-12 border-t border-[#e4e4e7] bg-white ${className}`}>
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1fr_0.75fr_0.75fr_0.85fr] lg:gap-12">
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-4 py-12 sm:grid-cols-2 md:grid-cols-[1fr_0.75fr_0.75fr_0.85fr] md:gap-8 lg:gap-12">
 
         {/* Brand */}
         <div className="max-w-[310px]">
@@ -38,6 +38,9 @@ export default function Footer({ className = "" }: FooterProps) {
             ))}
             <Link to="/#why-rezerv" className={linkClass}>
               About Us
+            </Link>
+            <Link to="/#footer" className={linkClass}>
+              FAQ
             </Link>
           </nav>
         </div>
@@ -62,9 +65,9 @@ export default function Footer({ className = "" }: FooterProps) {
         <div>
           <h2 className={headingClass}>Contact</h2>
           <div className="mt-4 flex flex-col gap-2">
-            <a href="mailto:support@rezerv.travel" className={linkClass}>
+            <Link to={routes.contact} className={linkClass}>
               Contact Support
-            </a>
+            </Link>
             <a href="mailto:support@rezerv.travel" className={linkClass}>
               support@rezerv.travel
             </a>

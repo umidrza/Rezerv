@@ -12,7 +12,8 @@ export const publicNavigationLinks: NavigationLink[] = [
 
 export const publicAnchorLinks = [
   { label: "About Us", to: "/#why-rezerv" },
-  { label: "Contact", to: "/#footer" },
+  { label: "Contact", to: routes.contact },
+  { label: "FAQ", to: "/#footer" },
 ];
 
 export const footerExploreLinks: NavigationLink[] = [

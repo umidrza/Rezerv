@@ -56,6 +56,22 @@ describe("Header", () => {
         expect(screen.getByRole("banner").className).not.toContain("lg:hidden");
     });
 
+    it("highlights the public Contact route and keeps the FAQ link available", () => {
+        mockAuth({});
+        render(
+            <MemoryRouter initialEntries={["/contact"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const contactLink = screen.getByRole("link", { name: "Contact" });
+        expect(contactLink).toHaveAttribute("href", "/contact");
+        expect(contactLink).toHaveAttribute("aria-current", "page");
+        expect(contactLink.className).toContain("after:bg-[#c84b09]");
+        expect(screen.getByRole("link", { name: "FAQ" }))
+            .toHaveAttribute("href", "/#footer");
+    });
+
     it.each([
         ["/dashboard", "Dashboard"],
         ["/notifications", "Notifications"],
