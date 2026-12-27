@@ -10,7 +10,9 @@ export default function MainLayout() {
     const location = useLocation();
     const { isAuthenticated } = useAuth();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-    const isContactPage = location.pathname === routes.contact;
+    const isSimplePublicPage =
+        location.pathname === routes.about ||
+        location.pathname === routes.contact;
     const isSidebarPage =
         isAuthenticated &&
         (location.pathname === "/dashboard" ||
@@ -50,7 +52,7 @@ export default function MainLayout() {
                 <Outlet />
             </main>
             <Footer
-                className={`${isContactPage ? "!mt-0" : ""} relative z-20 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-60" : ""}`}
+                className={`${isSimplePublicPage ? "!mt-0" : ""} relative z-20 transition-[margin] duration-200 ${isSidebarPage ? sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-60" : ""}`}
             />
         </div>
     );

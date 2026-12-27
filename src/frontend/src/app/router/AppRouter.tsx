@@ -7,6 +7,7 @@ import { ProtectedRoute } from "../../features/auth";
 import { routePatterns, routes } from "../../shared/routing/routes";
 
 const HomePage = lazy(() => import("../../features/home/pages/HomePage"));
+const AboutPage = lazy(() => import("../../features/about/pages/AboutPage"));
 const ContactPage = lazy(() => import("../../features/contact/pages/ContactPage"));
 const ExploreHotelsPage = lazy(() => import("../../features/hotels/pages/ExploreHotelsPage"));
 const HotelDetailsPage = lazy(() => import("../../features/hotels/pages/HotelDetailsPage"));
@@ -60,6 +61,7 @@ export default function AppRouter() {
       <Route element={<MainLayout />}>
         <Route element={<ErrorBoundary><Outlet /></ErrorBoundary>}>
           <Route path={routes.home} element={<LazyRoute><HomePage /></LazyRoute>} />
+          <Route path={routes.about} element={<LazyRoute><AboutPage /></LazyRoute>} />
           <Route path={routes.contact} element={<LazyRoute><ContactPage /></LazyRoute>} />
           <Route path={routes.hotels} element={<LazyRoute><ExploreHotelsPage /></LazyRoute>} />
           <Route path={routes.forgotPassword} element={<LazyRoute><ForgotPasswordPage /></LazyRoute>} />

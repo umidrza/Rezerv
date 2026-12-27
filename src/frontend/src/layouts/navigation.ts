@@ -11,7 +11,7 @@ export const publicNavigationLinks: NavigationLink[] = [
 ];
 
 export const publicAnchorLinks = [
-  { label: "About Us", to: "/#why-rezerv" },
+  { label: "About Us", to: routes.about },
   { label: "Contact", to: routes.contact },
   { label: "FAQ", to: "/#footer" },
 ];

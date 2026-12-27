@@ -36,7 +36,7 @@ export default function Footer({ className = "" }: FooterProps) {
                 {link.label}
               </Link>
             ))}
-            <Link to="/#why-rezerv" className={linkClass}>
+            <Link to={routes.about} className={linkClass}>
               About Us
             </Link>
             <Link to="/#footer" className={linkClass}>

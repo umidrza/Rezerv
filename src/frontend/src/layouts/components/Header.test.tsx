@@ -72,6 +72,20 @@ describe("Header", () => {
             .toHaveAttribute("href", "/#footer");
     });
 
+    it("highlights About Us and links to the About page", () => {
+        mockAuth({});
+        render(
+            <MemoryRouter initialEntries={["/about"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const aboutLink = screen.getByRole("link", { name: "About Us" });
+        expect(aboutLink).toHaveAttribute("href", "/about");
+        expect(aboutLink).toHaveAttribute("aria-current", "page");
+        expect(aboutLink.className).toContain("after:bg-[#c84b09]");
+    });
+
     it.each([
         ["/dashboard", "Dashboard"],
         ["/notifications", "Notifications"],
