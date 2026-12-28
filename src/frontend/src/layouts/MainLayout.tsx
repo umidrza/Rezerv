@@ -9,7 +9,8 @@ import { authenticatedNavigationLinks } from "./navigation";
 
 export default function MainLayout() {
     const location = useLocation();
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isAdmin, isHotelManager } = useAuth();
+    const isManagerPortal = isAdmin || isHotelManager;
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const isSimplePublicPage =
         location.pathname === routes.about ||
@@ -26,7 +27,9 @@ export default function MainLayout() {
                 link.placements.includes("sidebar") &&
                 (location.pathname === link.to ||
                     (link.to === routes.reservations &&
-                        /^\/hotels\/[^/]+\/bookings$/.test(location.pathname)) ||
+                        isManagerPortal &&
+                        (/^\/hotels\/[^/]+\/bookings$/.test(location.pathname) ||
+                            /^\/bookings\/[^/]+$/.test(location.pathname))) ||
                     (link.to === routes.roomTypes &&
                         location.pathname.startsWith(`${routes.roomTypes}/`))),
         );
