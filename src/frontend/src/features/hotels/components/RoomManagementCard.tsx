@@ -1,17 +1,19 @@
 import type { Room } from "../types/room";
 import RoomImagesManager from "./RoomImagesManager";
+import { Link } from "react-router";
+import { editRoomPath } from "../../../shared/routing/routes";
 
 interface RoomManagementCardProps {
     room: Room;
+    roomTypeId: string;
     saving: boolean;
-    onEdit: (room: Room) => void;
     onToggleStatus: (roomId: string) => void;
 }
 
 export default function RoomManagementCard({
     room,
+    roomTypeId,
     saving,
-    onEdit,
     onToggleStatus,
 }: RoomManagementCardProps) {
     return (
@@ -39,14 +41,12 @@ export default function RoomManagementCard({
             </div>
 
             <div className="mt-5 flex gap-3">
-                <button
-                    type="button"
-                    onClick={() => onEdit(room)}
-                    disabled={saving}
-                    className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                <Link
+                    to={editRoomPath(roomTypeId, room.id)}
+                    className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                     Edit
-                </button>
+                </Link>
 
                 <button
                     type="button"

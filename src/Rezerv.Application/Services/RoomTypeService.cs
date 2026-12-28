@@ -326,10 +326,71 @@ public class RoomTypeService : IRoomTypeService
 
         roomType.Name = dto.Name.Trim();
         roomType.Description = dto.Description.Trim();
-        roomType.Capacity = dto.Capacity;
-        roomType.MaximumAdults = dto.Capacity;
-        roomType.MaximumChildren = 0;
         roomType.PricePerNight = dto.PricePerNight;
+
+        if (dto.RoomSizeSquareMeters.HasValue)
+            roomType.RoomSizeSquareMeters = dto.RoomSizeSquareMeters.Value;
+
+        if (dto.MaximumAdults.HasValue)
+        {
+            roomType.MaximumAdults = dto.MaximumAdults.Value;
+            roomType.MaximumChildren = dto.MaximumChildren ?? roomType.MaximumChildren;
+            roomType.Capacity = roomType.MaximumAdults + roomType.MaximumChildren;
+        }
+        else
+        {
+            roomType.Capacity = dto.Capacity;
+            roomType.MaximumAdults = dto.Capacity;
+            roomType.MaximumChildren = 0;
+        }
+
+        if (dto.Beds is not null)
+        {
+            if (dto.Beds.Count is < 1 or > 20)
+                throw new ArgumentException("Provide between 1 and 20 bed configurations.");
+            if (dto.Beds.Any(bed =>
+                string.IsNullOrWhiteSpace(bed.BedType) ||
+                bed.BedType.Length > 40 ||
+                bed.Quantity is < 1 or > 10))
+                throw new ArgumentException("Beds must contain valid types and quantities.");
+            if (dto.Beds
+                .GroupBy(bed => bed.BedType.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Any(group => group.Sum(bed => bed.Quantity) > 10))
+                throw new ArgumentException("Each bed type can have at most 10 units.");
+
+            roomType.Beds.Clear();
+            foreach (var bed in dto.Beds
+                .GroupBy(b => b.BedType.Trim(), StringComparer.OrdinalIgnoreCase))
+            {
+                roomType.Beds.Add(new RoomTypeBed
+                {
+                    Id = Guid.NewGuid(),
+                    BedType = bed.First().BedType.Trim(),
+                    Quantity = bed.Sum(b => b.Quantity),
+                });
+            }
+        }
+
+        if (dto.Amenities is not null)
+        {
+            if (dto.Amenities.Count > 30 ||
+                dto.Amenities.Any(amenity =>
+                    string.IsNullOrWhiteSpace(amenity) || amenity.Length > 100))
+                throw new ArgumentException("Amenities must contain no more than 30 valid values.");
+
+            roomType.Amenities.Clear();
+            foreach (var amenity in dto.Amenities
+                .Where(a => !string.IsNullOrWhiteSpace(a))
+                .Select(a => a.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                roomType.Amenities.Add(new RoomTypeAmenity
+                {
+                    Id = Guid.NewGuid(),
+                    Name = amenity,
+                });
+            }
+        }
 
         await _roomTypeRepository.UpdateAsync(roomType, cancellationToken);
 

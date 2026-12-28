@@ -1,0 +1,326 @@
+import { useCallback, useState } from "react";
+import type { FormEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+
+import ErrorMessage from "../../../shared/components/ErrorMessage";
+import LoadingState from "../../../shared/components/LoadingState";
+import FormField from "../../../shared/components/FormField";
+import FormInput from "../../../shared/components/FormInput";
+import PropertyManagementHeader from "../components/PropertyManagementHeader";
+import { getRoomTypeById } from "../api/hotelService";
+import { createRoom, getRoomsByRoomType } from "../api/roomService";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
+import { roomManagementPath } from "../../../shared/routing/routes";
+import type { Room } from "../types/room";
+import type { RoomType } from "../types/roomType";
+
+type CreationMode = "single" | "bulk";
+
+export default function AddRoomPage() {
+  const { roomTypeId } = useParams<{ roomTypeId: string }>();
+  const navigate = useNavigate();
+  const [creationMode, setCreationMode] = useState<CreationMode>("single");
+  const [roomNumber, setRoomNumber] = useState("");
+  const [floor, setFloor] = useState(1);
+  const [bulkStart, setBulkStart] = useState("");
+  const [bulkEnd, setBulkEnd] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  const fetchData = useCallback(async () => {
+    if (!roomTypeId) throw new Error("Room type ID is missing.");
+    const [roomType, rooms] = await Promise.all([
+      getRoomTypeById(roomTypeId),
+      getRoomsByRoomType(roomTypeId),
+    ]);
+    return { roomType, rooms };
+  }, [roomTypeId]);
+
+  const state = useAsyncData<{
+    roomType: RoomType;
+    rooms: Room[];
+  } | null>({
+    fetchData,
+    fallbackError: "Failed to load room details.",
+    initialData: null,
+  });
+
+  if (state.loading) {
+    return <LoadingState message="Loading room setup..." />;
+  }
+
+  const roomType = state.data?.roomType;
+  const existingRooms = state.data?.rooms ?? [];
+  if (state.error || !roomType || !roomTypeId) {
+    return (
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        <ErrorMessage message={state.error || "Room type not found."} />
+      </div>
+    );
+  }
+  const activeRoomTypeId = roomTypeId;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitError("");
+
+    const roomNumbers: string[] = [];
+
+    if (creationMode === "single") {
+      if (!roomNumber.trim()) {
+        setSubmitError("Room number is required.");
+        return;
+      }
+      roomNumbers.push(roomNumber.trim());
+    } else {
+      const start = Number(bulkStart);
+      const end = Number(bulkEnd);
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start) {
+        setSubmitError("Enter a valid room number range.");
+        return;
+      }
+      if (end - start > 100) {
+        setSubmitError("Create at most 100 rooms at once.");
+        return;
+      }
+      for (let number = start; number <= end; number += 1) {
+        roomNumbers.push(String(number));
+      }
+    }
+
+    if (floor < 0) {
+      setSubmitError("Floor cannot be negative.");
+      return;
+    }
+
+    const duplicateNumbers = roomNumbers.filter((number) =>
+      existingRooms.some((room) =>
+        room.roomNumber.trim().toLowerCase() === number.toLowerCase(),
+      ),
+    );
+    if (duplicateNumbers.length > 0) {
+      setSubmitError(`Room ${duplicateNumbers[0]} already exists.`);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      for (const number of roomNumbers) {
+        await createRoom({
+          roomTypeId: activeRoomTypeId,
+          roomNumber: number,
+          floor,
+        });
+      }
+      navigate(roomManagementPath(activeRoomTypeId));
+    } catch (error) {
+      setSubmitError(getErrorMessage(error, "Failed to create room."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <PropertyManagementHeader
+        title={creationMode === "single" ? "Add Room" : "Add Rooms"}
+        description={`Register a physical room unit under the ${roomType.name} room category at this hotel.`}
+        action={
+          <div className="flex items-center gap-3">
+            <Link
+              to={roomManagementPath(activeRoomTypeId)}
+              className="inline-flex min-h-10 items-center rounded-lg border border-[#e4e4e7] bg-white px-4 py-2 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa]"
+            >
+              Cancel
+            </Link>
+            <button
+              form="add-room-form"
+              type="submit"
+              disabled={saving}
+              className="inline-flex min-h-10 items-center rounded-lg bg-[#c84b09] px-5 py-2 text-xs font-semibold text-white hover:bg-[#a83e06] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {saving
+                ? "Creating..."
+                : creationMode === "single"
+                  ? "Create Room"
+                  : "Create Rooms"}
+            </button>
+          </div>
+        }
+      />
+
+      <section
+        aria-label="Room creation mode"
+        className="mb-4 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-semibold text-[#18181b]">Creation Mode</h2>
+            <p className="mt-1 text-xs leading-5 text-[#71717a]">
+              Add one specific room number or generate a consecutive room range.
+            </p>
+          </div>
+          <div className="flex items-center gap-1 rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-1">
+            <button
+              type="button"
+              aria-pressed={creationMode === "single"}
+              onClick={() => setCreationMode("single")}
+              className={`h-8 rounded-md px-3 text-[11px] font-semibold ${
+                creationMode === "single"
+                  ? "bg-[#c84b09] text-white"
+                  : "text-[#52525b] hover:bg-white"
+              }`}
+            >
+              Single Room
+            </button>
+            <button
+              type="button"
+              aria-pressed={creationMode === "bulk"}
+              onClick={() => setCreationMode("bulk")}
+              className={`h-8 rounded-md px-3 text-[11px] font-semibold ${
+                creationMode === "bulk"
+                  ? "bg-[#c84b09] text-white"
+                  : "text-[#52525b] hover:bg-white"
+              }`}
+            >
+              Bulk Range
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <form id="add-room-form" onSubmit={handleSubmit}>
+        {submitError && (
+          <div className="mb-4">
+            <ErrorMessage message={submitError} />
+          </div>
+        )}
+
+        <section className="rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+            Room Identification &amp; Category
+          </h2>
+          <div className="mt-5">
+            <FormField
+              label="Assigned Room Type"
+              htmlFor="room-type"
+              labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+            >
+              <input
+                id="room-type"
+                value={`${roomType.name} (${roomType.maximumAdults ?? roomType.capacity} adults)`}
+                readOnly
+                className="field-control"
+              />
+            </FormField>
+
+            {creationMode === "single" ? (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Room Number / Code"
+                  htmlFor="room-number"
+                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                >
+                  <FormInput
+                    id="room-number"
+                    value={roomNumber}
+                    onChange={(event) => setRoomNumber(event.target.value)}
+                    placeholder="e.g. 809"
+                    required
+                  />
+                </FormField>
+                <FormField
+                  label="Floor"
+                  htmlFor="room-floor"
+                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                >
+                  <FormInput
+                    id="room-floor"
+                    type="number"
+                    min={0}
+                    value={floor}
+                    onChange={(event) => setFloor(Number(event.target.value))}
+                    required
+                  />
+                </FormField>
+              </div>
+            ) : (
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <FormField
+                  label="First Room Number"
+                  htmlFor="bulk-start"
+                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                >
+                  <FormInput
+                    id="bulk-start"
+                    type="number"
+                    min={0}
+                    value={bulkStart}
+                    onChange={(event) => setBulkStart(event.target.value)}
+                    placeholder="801"
+                    required
+                  />
+                </FormField>
+                <FormField
+                  label="Last Room Number"
+                  htmlFor="bulk-end"
+                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                >
+                  <FormInput
+                    id="bulk-end"
+                    type="number"
+                    min={0}
+                    value={bulkEnd}
+                    onChange={(event) => setBulkEnd(event.target.value)}
+                    placeholder="810"
+                    required
+                  />
+                </FormField>
+                <FormField
+                  label="Floor"
+                  htmlFor="bulk-floor"
+                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                >
+                  <FormInput
+                    id="bulk-floor"
+                    type="number"
+                    min={0}
+                    value={floor}
+                    onChange={(event) => setFloor(Number(event.target.value))}
+                    required
+                  />
+                </FormField>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="mt-4 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+            Initial Status &amp; Features
+          </h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className="mb-2 text-xs font-medium text-[#52525b]">
+                Operational Status
+              </p>
+              <div className="flex h-12 items-center rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-sm text-[#52525b]">
+                Available (Bookable)
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-medium text-[#52525b]">
+                Room Category
+              </p>
+              <div className="flex h-12 items-center rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-sm text-[#52525b]">
+                {roomType.name}
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+  );
+}
+

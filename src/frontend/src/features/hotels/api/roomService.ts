@@ -14,6 +14,10 @@ export function getRoomsByRoomType(
     );
 }
 
+export function getRoom(roomId: string): Promise<Room> {
+    return getJson<Room>(`/rooms/${encodeURIComponent(roomId)}`);
+}
+
 export function createRoom(
     data: CreateRoomRequest
 ): Promise<Room> {

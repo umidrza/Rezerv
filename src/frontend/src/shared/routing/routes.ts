@@ -33,6 +33,8 @@ export const routePatterns = {
   bookingDetails: "/bookings/:id",
   hotelBookings: "/hotels/:hotelId/bookings",
   roomManagement: "/room-types/:roomTypeId/rooms",
+  addRoom: "/room-types/:roomTypeId/rooms/new",
+  editRoom: "/room-types/:roomTypeId/rooms/:roomId/edit",
   roomTypeAvailability: "/room-types/:roomTypeId/availability",
   roomTypeEdit: "/room-types/:roomTypeId/edit",
   notFound: "*",
@@ -60,6 +62,14 @@ export function hotelBookingsPath(hotelId: string): string {
 
 export function roomManagementPath(roomTypeId: string): string {
   return `/room-types/${encodeURIComponent(roomTypeId)}/rooms`;
+}
+
+export function addRoomPath(roomTypeId: string): string {
+  return `/room-types/${encodeURIComponent(roomTypeId)}/rooms/new`;
+}
+
+export function editRoomPath(roomTypeId: string, roomId: string): string {
+  return `/room-types/${encodeURIComponent(roomTypeId)}/rooms/${encodeURIComponent(roomId)}/edit`;
 }
 
 export function roomTypeAvailabilityPath(

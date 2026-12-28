@@ -17,4 +17,17 @@ public sealed record UpdateRoomTypeDto
 
     [Range(typeof(decimal), "0.01", "99999999.99")]
     public decimal PricePerNight { get; init; }
+
+    [Range(typeof(decimal), "1", "5000")]
+    public decimal? RoomSizeSquareMeters { get; init; }
+
+    [Range(1, 100)]
+    public int? MaximumAdults { get; init; }
+
+    [Range(0, 100)]
+    public int? MaximumChildren { get; init; }
+
+    public List<RoomTypeBedInputDto>? Beds { get; init; }
+
+    public List<string>? Amenities { get; init; }
 }

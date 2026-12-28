@@ -25,6 +25,8 @@ const BookingDetailsPage = lazy(() => import("../../features/bookings/pages/Book
 const HotelBookingsPage = lazy(() => import("../../features/bookings/pages/HotelBookingsPage"));
 const ReservationsPage = lazy(() => import("../../features/bookings/pages/ReservationsPage"));
 const RoomManagementPage = lazy(() => import("../../features/hotels/pages/RoomManagementPage"));
+const AddRoomPage = lazy(() => import("../../features/hotels/pages/AddRoomPage"));
+const EditRoomPage = lazy(() => import("../../features/hotels/pages/EditRoomPage"));
 const RoomTypeAvailabilityPage = lazy(() => import("../../features/hotels/pages/RoomTypeAvailabilityPage"));
 const RoomTypesPage = lazy(() => import("../../features/hotels/pages/RoomTypesPage"));
 const RoomTypeEditorPage = lazy(() => import("../../features/hotels/pages/RoomTypeEditorPage"));
@@ -115,6 +117,14 @@ export default function AppRouter() {
             <Route
               path={routePatterns.hotelBookings}
               element={<LazyRoute><HotelBookingsPage /></LazyRoute>}
+            />
+            <Route
+              path={routePatterns.addRoom}
+              element={<LazyRoute><AddRoomPage /></LazyRoute>}
+            />
+            <Route
+              path={routePatterns.editRoom}
+              element={<LazyRoute><EditRoomPage /></LazyRoute>}
             />
             <Route
               path={routePatterns.roomManagement}

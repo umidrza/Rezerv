@@ -42,6 +42,11 @@ export interface CreateRoomTypeRequest {
   description: string;
   capacity: number;
   pricePerNight: number;
+  roomSizeSquareMeters?: number;
+  maximumAdults?: number;
+  maximumChildren?: number;
+  beds?: RoomTypeBed[];
+  amenities?: string[];
 }
 
 export interface UpdateRoomTypeRequest {
@@ -49,4 +54,9 @@ export interface UpdateRoomTypeRequest {
   description: string;
   capacity: number;
   pricePerNight: number;
+  roomSizeSquareMeters?: number;
+  maximumAdults?: number;
+  maximumChildren?: number;
+  beds?: RoomTypeBed[];
+  amenities?: string[];
 }

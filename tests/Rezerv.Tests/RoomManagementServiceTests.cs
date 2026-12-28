@@ -281,7 +281,15 @@ public sealed class RoomManagementServiceTests
                 Name = " Executive Suite ",
                 Description = "Corner suite",
                 Capacity = 4,
-                PricePerNight = 420
+                PricePerNight = 420,
+                RoomSizeSquareMeters = 58,
+                MaximumAdults = 3,
+                MaximumChildren = 1,
+                Beds =
+                [
+                    new RoomTypeBedInputDto { BedType = "King", Quantity = 1 },
+                ],
+                Amenities = ["Free Wi-Fi", "Air conditioning"],
             },
             userId,
             isAdmin: false);
@@ -291,6 +299,12 @@ public sealed class RoomManagementServiceTests
         result.Description.Should().Be("Corner suite");
         result.Capacity.Should().Be(4);
         result.PricePerNight.Should().Be(420);
+        result.RoomSizeSquareMeters.Should().Be(58);
+        result.MaximumAdults.Should().Be(3);
+        result.MaximumChildren.Should().Be(1);
+        result.Beds.Should().ContainSingle()
+            .Which.BedType.Should().Be("King");
+        result.Amenities.Should().BeEquivalentTo("Free Wi-Fi", "Air conditioning");
         roomTypeRepository.Verify(x => x.UpdateAsync(
             roomType,
             It.IsAny<CancellationToken>()), Times.Once);
