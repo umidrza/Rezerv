@@ -1,28 +1,65 @@
 
-import { useState } from "react";
-import { useParams } from "react-router";
+import { useMemo, useState } from "react";
+import { Link, useParams } from "react-router";
+import { Download, Plus, Search } from "lucide-react";
 
 import { useHotelBookings } from "../hooks/useHotelBookings";
 import { useBookingActions } from "../hooks/useBookingActions";
 
-import BookingPageHeader from "../components/BookingPageHeader";
-import BookingList from "../components/BookingList";
-import BookingSection from "../components/BookingSection";
 import BookingStatusBadge from "../components/BookingStatusBadge";
-import BookingDates from "../components/BookingDates";
-import BookingGuestInfo from "../components/BookingGuestInfo";
-import BookingPriceSummary from "../components/BookingPriceSummary";
-import BookingActions from "../components/BookingActions";
 import LoadingState from "../../../shared/components/LoadingState";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
-import { isSubmittedStatus } from "../utils/bookingUtils";
+import {
+    calculateNights,
+    formatBookingDate,
+    getStatusLabel,
+    isSubmittedStatus,
+} from "../utils/bookingUtils";
 import EmptyState from "../../../shared/components/EmptyState";
+import { formatCurrency } from "../../../shared/lib/formatCurrency";
+import type { Booking } from "../types/booking";
+import {
+    hotelDetailsPath,
+} from "../../../shared/routing/routes";
+
+type ReservationFilter =
+    | "All"
+    | "Confirmed"
+    | "Pending"
+    | "Completed"
+    | "Cancelled";
+
+const FILTERS: ReservationFilter[] = [
+    "All",
+    "Confirmed",
+    "Pending",
+    "Completed",
+    "Cancelled",
+];
+
+function matchesFilter(booking: Booking, filter: ReservationFilter) {
+    const status = getStatusLabel(booking.status);
+
+    if (filter === "All") return true;
+    if (filter === "Confirmed") return status === "Approved";
+    if (filter === "Pending") return status === "Submitted";
+    if (filter === "Completed") return status === "Completed";
+    return status === "Cancelled";
+}
+
+function toInputDate(date: Date) {
+    const offset = date.getTimezoneOffset();
+    return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
+}
 
 export default function HotelBookingsPage() {
     const [successMessage, setSuccessMessage] = useState("");
     const [rejectBookingId, setRejectBookingId] = useState<string | null>(null);
+    const [activeFilter, setActiveFilter] = useState<ReservationFilter>("All");
+    const [searchTerm, setSearchTerm] = useState("");
+    const [dateFilter, setDateFilter] = useState("");
     const { hotelId } = useParams<{ hotelId: string }>();
     const {
         bookings,
@@ -85,84 +122,376 @@ export default function HotelBookingsPage() {
         await executeBookingAction(bookingId, "reject");
     }
 
+    const filteredBookings = useMemo(() => {
+        const normalizedSearch = searchTerm.trim().toLowerCase();
+
+        return bookings.filter((booking) => {
+            if (!matchesFilter(booking, activeFilter)) return false;
+
+            if (
+                normalizedSearch &&
+                ![
+                    booking.id,
+                    booking.hotelName,
+                    booking.roomNumber,
+                    booking.roomTypeName,
+                ].some((value) =>
+                    value.toLowerCase().includes(normalizedSearch),
+                )
+            ) {
+                return false;
+            }
+
+            if (
+                dateFilter &&
+                booking.checkIn.slice(0, 10) !== dateFilter
+            ) {
+                return false;
+            }
+
+            return true;
+        });
+    }, [activeFilter, bookings, dateFilter, searchTerm]);
+
+    const today = toInputDate(new Date());
+    const arrivingToday = bookings.filter(
+        (booking) =>
+            booking.checkIn.slice(0, 10) === today &&
+            getStatusLabel(booking.status) === "Approved",
+    ).length;
+    const inHouseGuests = bookings
+        .filter((booking) => {
+            const status = getStatusLabel(booking.status);
+            return (
+                status === "Approved" &&
+                booking.checkIn.slice(0, 10) <= today &&
+                booking.checkOut.slice(0, 10) >= today
+            );
+        })
+        .reduce((total, booking) => total + booking.numberOfGuests, 0);
+    const pendingCount = bookings.filter((booking) =>
+        isSubmittedStatus(booking.status),
+    ).length;
+    const todaysRevenue = bookings
+        .filter((booking) =>
+            booking.paymentStatus === "Paid" &&
+            booking.checkIn.slice(0, 10) === today,
+        )
+        .reduce((total, booking) => total + booking.totalPrice, 0);
+
+    function exportReservations() {
+        const header = [
+            "Booking ID",
+            "Hotel",
+            "Room",
+            "Room Type",
+            "Check-in",
+            "Check-out",
+            "Guests",
+            "Total",
+            "Status",
+        ];
+        const rows = filteredBookings.map((booking) => [
+            booking.id,
+            booking.hotelName,
+            booking.roomNumber,
+            booking.roomTypeName,
+            formatBookingDate(booking.checkIn),
+            formatBookingDate(booking.checkOut),
+            String(booking.numberOfGuests),
+            formatCurrency(booking.totalPrice),
+            getStatusLabel(booking.status),
+        ]);
+        const csv = [header, ...rows]
+            .map((row) =>
+                row
+                    .map((value) =>
+                        `"${value.replaceAll('"', '""')}"`,
+                    )
+                    .join(","),
+            )
+            .join("\n");
+        const url = URL.createObjectURL(
+            new Blob([csv], { type: "text/csv;charset=utf-8" }),
+        );
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "reservations.csv";
+        anchor.click();
+        URL.revokeObjectURL(url);
+    }
+
     if (loading) {
         return <LoadingState message="Loading hotel bookings..." />;
     }
 
     return (
-        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-            <BookingPageHeader
-                title="Hotel Bookings"
-                description="Review and manage booking requests for this hotel."
-            />
-
-            <div className="mb-6">
-                <ErrorMessage message={loadingError || actionError} />
-            </div>
-
-            <div className="mb-3">
-                <SuccessMessage message={successMessage} />
-            </div>
-
-            {bookings.length === 0 ? (
-                <EmptyState
-                    title="No booking requests yet"
-                    message="New reservations for this property will appear here."
-                    className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"
-                />
-            ) : (
-                <BookingList>
-                    {bookings.map((booking) => (
-                        <BookingSection
-                            key={booking.id}
-                            title={booking.hotelName}
+        <div className="min-h-[calc(100vh-64px)] bg-[#fafafa]">
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
+                <header className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h1 className="text-[22px] font-bold leading-7 tracking-[-0.35px] text-[#18181b] sm:text-[24px]">
+                            Hotel Bookings
+                        </h1>
+                        <p className="mt-1 text-[11px] text-[#71717a]">
+                            Manage incoming guest stays, room assignments, and check-ins at this hotel.
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={exportReservations}
+                            disabled={filteredBookings.length === 0}
+                            className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[#e4e4e7] bg-white px-3 text-[11px] font-semibold text-[#52525b] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-[#fafafa] disabled:opacity-50"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <p className="text-sm text-slate-500">
-                                    Room {booking.roomNumber} · {booking.roomTypeName}
-                                </p>
+                            <Download size={13} aria-hidden="true" />
+                            Export
+                        </button>
+                        {hotelId && (
+                            <Link
+                                to={hotelDetailsPath(hotelId)}
+                                className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#c84b09] px-3 text-[11px] font-bold text-white hover:bg-[#9f3b07]"
+                            >
+                                <Plus size={13} aria-hidden="true" />
+                                Walk-in Booking
+                            </Link>
+                        )}
+                    </div>
+                </header>
 
-                                <BookingStatusBadge status={booking.status} />
-                            </div>
+                <ErrorMessage
+                    message={loadingError || actionError}
+                    className="mt-4"
+                />
+                <div className="mt-3">
+                    <SuccessMessage message={successMessage} />
+                </div>
 
-                            <div className="mt-5">
-                                <BookingDates
-                                    checkIn={booking.checkIn}
-                                    checkOut={booking.checkOut}
-                                />
-                            </div>
-
-                            <div className="mt-5">
-                                <BookingGuestInfo
-                                    numberOfGuests={booking.numberOfGuests}
-                                />
-                            </div>
-
-                            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
-                                <BookingPriceSummary
-                                    totalPrice={booking.totalPrice}
-                                />
-
-                                {isSubmittedStatus(booking.status) && (
-                                    <BookingActions
-                                        onApprove={() => handleAction(booking.id, "approve")}
-                                        onReject={() => handleAction(booking.id, "reject")}
-                                        showApproveReject
-                                        approveLabel="Accept"
-                                        disabled={processingBookingId !== null}
-                                        loading={processingBookingId === booking.id}
-                                        loadingAction={
-                                            processingBookingId === booking.id
-                                                ? processingAction ?? undefined
-                                                : undefined
-                                        }
-                                    />
-                                )}
-                            </div>
-                        </BookingSection>
+                <section
+                    aria-label="Reservation overview"
+                    className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
+                >
+                    {[
+                        {
+                            label: "Arriving today",
+                            value: arrivingToday.toLocaleString(),
+                            hint: "Confirmed arrivals",
+                        },
+                        {
+                            label: "In-house guests",
+                            value: inHouseGuests.toLocaleString(),
+                            hint: "Current occupancy",
+                        },
+                        {
+                            label: "Pending action",
+                            value: pendingCount.toLocaleString(),
+                            hint: "Awaiting confirmation",
+                        },
+                        {
+                            label: "Today's revenue",
+                            value: formatCurrency(todaysRevenue),
+                            hint: "Paid reservations",
+                        },
+                    ].map((stat) => (
+                        <article
+                            key={stat.label}
+                            className="min-h-[88px] rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                        >
+                            <p className="text-[9px] font-bold uppercase tracking-[0.04em] text-[#71717a]">
+                                {stat.label}
+                            </p>
+                            <p className="mt-2 text-[20px] font-bold leading-6 tracking-[-0.35px] text-[#18181b]">
+                                {stat.value}
+                            </p>
+                            <p className="mt-1 text-[9px] font-semibold text-[#783200]">
+                                {stat.hint}
+                            </p>
+                        </article>
                     ))}
-                </BookingList>
-            )}
+                </section>
+
+                <section className="mt-4 rounded-[12px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f4f4f5] px-4 py-3">
+                        <div className="flex max-w-full flex-wrap items-center gap-1" aria-label="Filter bookings">
+                            {FILTERS.map((filter) => (
+                                <button
+                                    key={filter}
+                                    type="button"
+                                    aria-pressed={activeFilter === filter}
+                                    onClick={() => setActiveFilter(filter)}
+                                    className={`h-8 rounded-[8px] px-3 text-[10px] font-semibold transition ${
+                                        activeFilter === filter
+                                            ? "bg-[#fff7ed] text-[#783200]"
+                                            : "text-[#52525b] hover:bg-[#f4f4f5]"
+                                    }`}
+                                >
+                                    {filter}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="flex w-full items-center gap-2 sm:w-auto">
+                            <label className="relative min-w-0 flex-1 sm:w-[220px]">
+                                <span className="sr-only">Search reservations</span>
+                                <Search
+                                    size={13}
+                                    aria-hidden="true"
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717a]"
+                                />
+                                <input
+                                    type="search"
+                                    value={searchTerm}
+                                    onChange={(event) => setSearchTerm(event.target.value)}
+                                    placeholder="Search guest, room, or RZ ID"
+                                    className="h-8 w-full rounded-[8px] border border-[#e4e4e7] bg-[#fafafa] pl-8 pr-3 text-[10px] text-[#18181b] outline-none placeholder:text-[#71717a] focus:border-[#c84b09]"
+                                />
+                            </label>
+                            <label>
+                                <span className="sr-only">Filter by check-in date</span>
+                                <input
+                                    type="date"
+                                    value={dateFilter}
+                                    onChange={(event) => setDateFilter(event.target.value)}
+                                    className="h-8 rounded-[8px] border border-[#e4e4e7] bg-white px-2 text-[10px] text-[#52525b] outline-none focus:border-[#c84b09]"
+                                />
+                            </label>
+                        </div>
+                    </div>
+
+                    {bookings.length === 0 ? (
+                        <EmptyState
+                            title="No booking requests yet"
+                            message="New reservations for this property will appear here."
+                            className="px-6 py-12 text-center"
+                        />
+                    ) : filteredBookings.length === 0 ? (
+                        <EmptyState
+                            title="No reservations match"
+                            message="Try a different status, search, or check-in date."
+                            className="px-6 py-12 text-center"
+                        />
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[820px] text-left">
+                                <caption className="sr-only">Hotel reservations</caption>
+                                <thead>
+                                    <tr className="h-9 border-b border-[#f4f4f5] bg-[#fafafa] text-[9px] font-bold uppercase tracking-[0.02em] text-[#71717a]">
+                                        <th scope="col" className="px-4">Booking ID</th>
+                                        <th scope="col" className="px-3">Guest</th>
+                                        <th scope="col" className="px-3">Room unit</th>
+                                        <th scope="col" className="px-3">Stay dates</th>
+                                        <th scope="col" className="px-3">Total</th>
+                                        <th scope="col" className="px-3">Status</th>
+                                        <th scope="col" className="px-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#f4f4f5]">
+                                    {filteredBookings.map((booking) => {
+                                        const nights = calculateNights(
+                                            booking.checkIn,
+                                            booking.checkOut,
+                                        );
+
+                                        return (
+                                            <tr key={booking.id} className="text-[10px] hover:bg-[#fafafa]">
+                                                <td className="whitespace-nowrap px-4 py-3 font-bold text-[#783200]">
+                                                    RZ-{booking.id.slice(-6).toUpperCase()}
+                                                </td>
+                                                <td className="px-3 py-3">
+                                                    <p className="font-semibold text-[#18181b]">Guest</p>
+                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                        {booking.numberOfGuests}{" "}
+                                                        {booking.numberOfGuests === 1 ? "adult" : "guests"}
+                                                    </p>
+                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                        {booking.hotelName}
+                                                    </p>
+                                                </td>
+                                                <td className="px-3 py-3">
+                                                    <p className="font-semibold text-[#18181b]">
+                                                        {booking.roomTypeName}
+                                                    </p>
+                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                        Unit {booking.roomNumber}
+                                                    </p>
+                                                </td>
+                                                <td className="whitespace-nowrap px-3 py-3">
+                                                    <p className="font-semibold text-[#52525b]">
+                                                        {formatBookingDate(booking.checkIn)} -{" "}
+                                                        {formatBookingDate(booking.checkOut)}
+                                                    </p>
+                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                        {nights} {nights === 1 ? "night" : "nights"}
+                                                    </p>
+                                                </td>
+                                                <td className="whitespace-nowrap px-3 py-3">
+                                                    <p className="font-bold text-[#18181b]">
+                                                        {formatCurrency(booking.totalPrice)}
+                                                    </p>
+                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                        {booking.paymentStatus === "Paid"
+                                                            ? "Paid online"
+                                                            : booking.paymentStatus}
+                                                    </p>
+                                                </td>
+                                                <td className="whitespace-nowrap px-3 py-3">
+                                                    <BookingStatusBadge
+                                                        status={booking.status}
+                                                        variant="dashboard"
+                                                    />
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3">
+                                                    <div className="flex justify-end gap-2">
+                                                        {isSubmittedStatus(booking.status) ? (
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        void handleAction(
+                                                                            booking.id,
+                                                                            "approve",
+                                                                        )
+                                                                    }
+                                                                    disabled={processingBookingId !== null}
+                                                                    className="h-7 rounded-[7px] bg-[#c84b09] px-3 text-[9px] font-bold text-white hover:bg-[#9f3b07] disabled:opacity-50"
+                                                                >
+                                                                    {processingBookingId === booking.id &&
+                                                                    processingAction === "approve"
+                                                                        ? "Approving..."
+                                                                        : "Accept"}
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        void handleAction(
+                                                                            booking.id,
+                                                                            "reject",
+                                                                        )
+                                                                    }
+                                                                    disabled={processingBookingId !== null}
+                                                                    className="h-7 rounded-[7px] border border-[#ef4444] bg-white px-3 text-[9px] font-bold text-[#ef4444] hover:bg-red-50 disabled:opacity-50"
+                                                                >
+                                                                    Reject
+                                                                </button>
+                                                            </>
+                                                        ) : (
+                                                            <Link
+                                                                to={`/bookings/${encodeURIComponent(booking.id)}`}
+                                                                className="inline-flex h-7 items-center rounded-[7px] border border-[#e4e4e7] px-3 text-[9px] font-bold text-[#52525b] hover:bg-[#f4f4f5]"
+                                                            >
+                                                                Details
+                                                            </Link>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
+            </div>
             <ConfirmDialog
                 open={rejectBookingId !== null}
                 title="Reject this booking?"

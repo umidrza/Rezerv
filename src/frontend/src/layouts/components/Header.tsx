@@ -54,6 +54,8 @@ export default function Header({
   );
   const isSidebarLinkActive = (path: string) =>
     location.pathname === path ||
+    (path === routes.reservations &&
+      /^\/hotels\/[^/]+\/bookings$/.test(location.pathname)) ||
     (path === routes.roomAvailability &&
       /^\/room-types\/[^/]+\/availability$/.test(location.pathname)) ||
     (path === routes.roomTypes &&

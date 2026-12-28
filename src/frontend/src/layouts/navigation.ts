@@ -4,6 +4,7 @@ import {
   Building2,
   BriefcaseBusiness,
   CalendarDays,
+  ClipboardList,
   ClipboardCheck,
   CircleHelp,
   Heart,
@@ -136,6 +137,14 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     roles: ["Admin", "HotelManager"],
     placements: ["sidebar"],
     sidebarSection: "Room Management",
+  },
+  {
+    label: "All Bookings",
+    to: routes.reservations,
+    icon: ClipboardList,
+    roles: ["Admin", "HotelManager"],
+    placements: ["sidebar"],
+    sidebarSection: "Reservations",
   },
   {
     label: "Room Types",

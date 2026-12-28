@@ -25,6 +25,8 @@ export default function MainLayout() {
                 "to" in link &&
                 link.placements.includes("sidebar") &&
                 (location.pathname === link.to ||
+                    (link.to === routes.reservations &&
+                        /^\/hotels\/[^/]+\/bookings$/.test(location.pathname)) ||
                     (link.to === routes.roomTypes &&
                         location.pathname.startsWith(`${routes.roomTypes}/`))),
         );
