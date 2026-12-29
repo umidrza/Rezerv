@@ -41,11 +41,11 @@ export default function ExploreSearchToolbar({
         </label>
         <label className="lg:col-span-2">
           <span className="mb-1 block text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">Check-in</span>
-          <DatePicker id="explore-check-in" ariaLabelledBy="explore-check-in-label" value={checkIn} onChange={onCheckInChange} placeholder="05/14/2026" />
+          <DatePicker id="explore-check-in" ariaLabelledBy="explore-check-in-label" value={checkIn} onChange={onCheckInChange} placeholder="05/14/2026" className="h-10" />
         </label>
         <label className="lg:col-span-2">
           <span className="mb-1 block text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">Check-out</span>
-          <DatePicker id="explore-check-out" ariaLabelledBy="explore-check-out-label" value={checkOut} onChange={onCheckOutChange} placeholder="05/18/2026" />
+          <DatePicker id="explore-check-out" ariaLabelledBy="explore-check-out-label" value={checkOut} onChange={onCheckOutChange} placeholder="05/18/2026" className="h-10" />
         </label>
         <label className="lg:col-span-2">
           <span className="mb-1 block text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">Guests &amp; Rooms</span>

@@ -5,7 +5,10 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { useAuth } from "../features/auth";
 import { routes } from "../shared/routing/routes";
-import { authenticatedNavigationLinks } from "./navigation";
+import {
+    authenticatedNavigationLinks,
+    matchesNavigationPath,
+} from "./navigation";
 
 export default function MainLayout() {
     const location = useLocation();
@@ -25,13 +28,8 @@ export default function MainLayout() {
             (link) =>
                 "to" in link &&
                 link.placements.includes("sidebar") &&
-                (location.pathname === link.to ||
-                    (link.to === routes.reservations &&
-                        isManagerPortal &&
-                        (/^\/hotels\/[^/]+\/bookings$/.test(location.pathname) ||
-                            /^\/bookings\/[^/]+$/.test(location.pathname))) ||
-                    (link.to === routes.roomTypes &&
-                        location.pathname.startsWith(`${routes.roomTypes}/`))),
+                matchesNavigationPath(link, location.pathname) &&
+                (link.to !== routes.reservations || isManagerPortal),
         );
 
     useEffect(() => {

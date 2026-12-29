@@ -1,4 +1,8 @@
-import { getJson, postJson } from "../../../shared/api/client";
+import {
+  getJson,
+  parseApiResponse,
+  postJson,
+} from "../../../shared/api/client";
 import type { AuthUser } from "../types/auth";
 
 export interface TwoFactorChallenge {
@@ -8,12 +12,50 @@ export interface TwoFactorChallenge {
 
 export type LoginResult = AuthUser | TwoFactorChallenge;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isAuthUser(value: unknown): value is AuthUser {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.email === "string" &&
+    typeof value.name === "string" &&
+    Array.isArray(value.roles) &&
+    value.roles.every((role: unknown) => typeof role === "string")
+  );
+}
+
+function isTwoFactorChallenge(value: unknown): value is TwoFactorChallenge {
+  return (
+    isRecord(value) &&
+    typeof value.challengeId === "string" &&
+    Array.isArray(value.availableChannels) &&
+    value.availableChannels.every(
+      (channel: unknown) => channel === "email" || channel === "sms",
+    )
+  );
+}
+
+function isLoginResult(value: unknown): value is LoginResult {
+  return isAuthUser(value) || isTwoFactorChallenge(value);
+}
+
+function isMessageResponse(
+  value: unknown,
+): value is { message: string } {
+  return isRecord(value) && typeof value.message === "string";
+}
+
 export function loginUser(
   email: string,
   password: string,
   rememberMe = false,
 ): Promise<LoginResult> {
-  return postJson<LoginResult>("/auth/login", { email, password, rememberMe });
+  return postJson<unknown>("/auth/login", { email, password, rememberMe }).then(
+    (response) => parseApiResponse("/auth/login", response, isLoginResult),
+  );
 }
 
 export function sendTwoFactorCode(
@@ -27,7 +69,12 @@ export function verifyTwoFactorCode(
   challengeId: string,
   code: string,
 ): Promise<AuthUser> {
-  return postJson<AuthUser>("/auth/two-factor/verify", { challengeId, code });
+  return postJson<unknown>("/auth/two-factor/verify", {
+    challengeId,
+    code,
+  }).then((response) =>
+    parseApiResponse("/auth/two-factor/verify", response, isAuthUser),
+  );
 }
 
 export function registerUser(
@@ -35,15 +82,19 @@ export function registerUser(
   email: string,
   password: string,
 ): Promise<AuthUser> {
-  return postJson<AuthUser>("/auth/register", {
+  return postJson<unknown>("/auth/register", {
     fullName,
     email,
     password,
-  });
+  }).then((response) =>
+    parseApiResponse("/auth/register", response, isAuthUser),
+  );
 }
 
 export function getCurrentUser(): Promise<AuthUser> {
-  return getJson<AuthUser>("/auth/me");
+  return getJson<unknown>("/auth/me").then((response) =>
+    parseApiResponse("/auth/me", response, isAuthUser),
+  );
 }
 
 export function logoutUser(): Promise<void> {
@@ -54,19 +105,28 @@ export function verifyEmail(
   email: string,
   token: string,
 ): Promise<{ message: string }> {
-  return postJson<{ message: string }>("/auth/verify-email", { email, token });
+  return postJson<unknown>("/auth/verify-email", { email, token }).then(
+    (response) =>
+      parseApiResponse("/auth/verify-email", response, isMessageResponse),
+  );
 }
 
 export function resendEmailVerification(
   email: string,
 ): Promise<{ message: string }> {
-  return postJson<{ message: string }>("/auth/resend-verification", { email });
+  return postJson<unknown>("/auth/resend-verification", { email }).then(
+    (response) =>
+      parseApiResponse("/auth/resend-verification", response, isMessageResponse),
+  );
 }
 
 export function forgotPassword(
   email: string,
 ): Promise<{ message: string }> {
-  return postJson<{ message: string }>("/auth/forgot-password", { email });
+  return postJson<unknown>("/auth/forgot-password", { email }).then(
+    (response) =>
+      parseApiResponse("/auth/forgot-password", response, isMessageResponse),
+  );
 }
 
 export function resetPassword(
@@ -74,9 +134,11 @@ export function resetPassword(
   token: string,
   newPassword: string,
 ): Promise<{ message: string }> {
-  return postJson<{ message: string }>("/auth/reset-password", {
+  return postJson<unknown>("/auth/reset-password", {
     email,
     token,
     newPassword,
-  });
+  }).then((response) =>
+    parseApiResponse("/auth/reset-password", response, isMessageResponse),
+  );
 }

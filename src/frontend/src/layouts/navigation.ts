@@ -45,6 +45,7 @@ interface AuthenticatedNavigationBase {
   placements: readonly NavigationPlacement[];
   roles?: readonly NavigationRole[];
   sidebarSection?: string;
+  activePathPatterns?: readonly RegExp[];
 }
 
 export interface RouteAuthenticatedNavigationLink
@@ -60,6 +61,17 @@ export interface ExternalAuthenticatedNavigationLink
 export type AuthenticatedNavigationLink =
   | RouteAuthenticatedNavigationLink
   | ExternalAuthenticatedNavigationLink;
+
+export function matchesNavigationPath(
+  link: AuthenticatedNavigationLink,
+  pathname: string,
+): boolean {
+  return (
+    "to" in link &&
+    (link.to === pathname ||
+      link.activePathPatterns?.some((pattern) => pattern.test(pathname)) === true)
+  );
+}
 
 export const hotelSearchLink: NavigationLink = {
   label: "Explore Hotels",
@@ -137,14 +149,7 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     roles: ["Admin", "HotelManager"],
     placements: ["sidebar"],
     sidebarSection: "Room Management",
-  },
-  {
-    label: "All Bookings",
-    to: routes.reservations,
-    icon: ClipboardList,
-    roles: ["Admin", "HotelManager"],
-    placements: ["sidebar"],
-    sidebarSection: "Reservations",
+    activePathPatterns: [/^\/room-types\/[^/]+\/availability$/],
   },
   {
     label: "Room Types",
@@ -153,6 +158,9 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     roles: ["Admin", "HotelManager"],
     placements: ["sidebar"],
     sidebarSection: "Room Management",
+    activePathPatterns: [
+      /^\/room-types\/(?!new$)(?![^/]+\/availability$)[^/]+(?:\/.*)?$/,
+    ],
   },
   {
     label: "Add Room Type",
@@ -161,6 +169,18 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
     roles: ["Admin", "HotelManager"],
     placements: ["sidebar"],
     sidebarSection: "Room Management",
+  },
+  {
+    label: "All Bookings",
+    to: routes.reservations,
+    icon: ClipboardList,
+    roles: ["Admin", "HotelManager"],
+    placements: ["sidebar"],
+    sidebarSection: "Reservations",
+    activePathPatterns: [
+      /^\/hotels\/[^/]+\/bookings$/,
+      /^\/bookings\/[^/]+$/,
+    ],
   },
   notificationsNavigationLink,
   {

@@ -5,7 +5,10 @@ import {
   createBooking,
 } from "../api/bookingService";
 import type { Booking, BookingDraft } from "../types/booking";
-import { validateBookingRequest } from "../utils/bookingUtils";
+import {
+  parseBookingDraft,
+  validateBookingRequest,
+} from "../utils/bookingUtils";
 
 interface UseBookingFlowProps {
   hotelId: string | undefined;
@@ -15,6 +18,11 @@ interface UseBookingFlowProps {
   restoreDraft?: boolean;
 }
 
+interface BookingDraftReadResult {
+  draft: BookingDraft | null;
+  invalid: boolean;
+}
+
 export function useBookingFlow({
   hotelId,
   roomCapacity,
@@ -22,19 +30,13 @@ export function useBookingFlow({
   onLoginRequired,
   restoreDraft = true,
 }: UseBookingFlowProps) {
-  const [initialDraft] = useState<BookingDraft | null>(() => {
-    if (!restoreDraft || !hotelId || !isAuthenticated) return null;
-    const savedDraft = sessionStorage.getItem("bookingDraft");
-    if (!savedDraft) return null;
-    try {
-      const draft = JSON.parse(savedDraft) as BookingDraft;
-      return draft.hotelId === hotelId ? draft : null;
-    } catch {
-      return null;
-    } finally {
-      sessionStorage.removeItem("bookingDraft");
+  const [initialDraftResult] = useState<BookingDraftReadResult>(() => {
+    if (!restoreDraft || !hotelId || !isAuthenticated) {
+      return { draft: null, invalid: false };
     }
+    return consumeBookingDraft(hotelId);
   });
+  const initialDraft = initialDraftResult.draft;
 
   const [selectedRoomId, setSelectedRoomIdState] = useState(initialDraft?.roomId ?? "");
   const [checkIn, setCheckInState] = useState(initialDraft?.checkIn ?? "");
@@ -45,33 +47,41 @@ export function useBookingFlow({
   const [availabilityConfirmed, setAvailabilityConfirmed] = useState(false);
   const [availabilityMessage, setAvailabilityMessage] = useState("");
   const [bookingLoading, setBookingLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    initialDraftResult.invalid
+      ? "Saved booking details could not be restored. Please enter them again."
+      : "",
+  );
 
   useEffect(() => {
     if (draftRestoredRef.current || !restoreDraft || !hotelId || !isAuthenticated) return;
 
-    const savedDraft = sessionStorage.getItem("bookingDraft");
-    if (!savedDraft) return;
-
+    if (sessionStorage.getItem("bookingDraft") === null) return;
     draftRestoredRef.current = true;
-    sessionStorage.removeItem("bookingDraft");
 
-    try {
-      const draft = JSON.parse(savedDraft) as BookingDraft;
-      if (draft.hotelId !== hotelId) return;
+    const { draft, invalid } = consumeBookingDraft(hotelId);
+    if (!draft && !invalid) return;
 
-      queueMicrotask(() => {
-        setSelectedRoomIdState(draft.roomId);
-        setCheckInState(draft.checkIn);
-        setCheckOutState(draft.checkOut);
-        setNumberOfGuestsState(draft.numberOfGuests);
-        setAvailabilityConfirmed(false);
-        setAvailabilityMessage("");
-        setError("");
-      });
-    } catch {
-      // Ignore malformed drafts.
-    }
+    let isCurrent = true;
+    queueMicrotask(() => {
+      if (!isCurrent) return;
+      if (!draft) {
+        setError("Saved booking details could not be restored. Please enter them again.");
+        return;
+      }
+
+      setSelectedRoomIdState(draft.roomId);
+      setCheckInState(draft.checkIn);
+      setCheckOutState(draft.checkOut);
+      setNumberOfGuestsState(draft.numberOfGuests);
+      setAvailabilityConfirmed(false);
+      setAvailabilityMessage("");
+      setError("");
+    });
+
+    return () => {
+      isCurrent = false;
+    };
   }, [hotelId, isAuthenticated, restoreDraft]);
 
   function resetAvailability() {
@@ -212,4 +222,13 @@ export function useBookingFlow({
     handleCheckAvailability,
     submitBooking,
   };
+}
+
+function consumeBookingDraft(hotelId: string): BookingDraftReadResult {
+  const savedDraft = sessionStorage.getItem("bookingDraft");
+  if (savedDraft === null) return { draft: null, invalid: false };
+
+  sessionStorage.removeItem("bookingDraft");
+  const draft = parseBookingDraft(savedDraft, hotelId);
+  return { draft, invalid: draft === null };
 }

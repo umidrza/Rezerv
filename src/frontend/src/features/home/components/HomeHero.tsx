@@ -1,9 +1,21 @@
 import { BadgeCheck, HeartHandshake, ShieldCheck } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface HomeHeroProps {
   searchForm: ReactNode;
 }
+
+interface HeroBenefit {
+  label: string;
+  icon: LucideIcon;
+}
+
+const heroBenefits: HeroBenefit[] = [
+  { label: "Free cancellation on most stays", icon: ShieldCheck },
+  { label: "Instant booking confirmation", icon: BadgeCheck },
+  { label: "Best price guarantee", icon: HeartHandshake },
+];
 
 export default function HomeHero({ searchForm }: HomeHeroProps) {
   return (
@@ -21,13 +33,9 @@ export default function HomeHero({ searchForm }: HomeHeroProps) {
           <br className="hidden sm:block" /> with confidence.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {[
-            ["Free cancellation on most stays", ShieldCheck],
-            ["Instant booking confirmation", BadgeCheck],
-            ["Best price guarantee", HeartHandshake],
-          ].map(([label, Icon]) => (
-            <span key={label as string} className="inline-flex items-center gap-1 rounded-full bg-[#18181b]/75 px-3 py-1 text-[13px] font-medium text-white">
-              <Icon size={18} aria-hidden="true" /> {label as string}
+          {heroBenefits.map(({ label, icon: Icon }) => (
+            <span key={label} className="inline-flex items-center gap-1 rounded-full bg-[#18181b]/75 px-3 py-1 text-[13px] font-medium text-white">
+              <Icon size={18} aria-hidden="true" /> {label}
             </span>
           ))}
         </div>

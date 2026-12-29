@@ -17,6 +17,7 @@ interface DatePickerProps {
     minDate?: Date;
     id?: string;
     ariaLabelledBy?: string;
+    className?: string;
 }
 
 export default function DatePicker({
@@ -26,6 +27,7 @@ export default function DatePicker({
     minDate,
     id,
     ariaLabelledBy,
+    className,
 }: DatePickerProps) {
     const [open, setOpen] = useState(false);
 
@@ -55,7 +57,7 @@ export default function DatePicker({
                     )}
                     aria-labelledby={ariaLabelledBy}
                     aria-haspopup="dialog"
-                    className="field-control inline-flex items-center justify-between gap-2 text-left text-sm font-normal leading-normal hover:bg-white hover:text-slate-800"
+                    className={`field-control inline-flex items-center justify-between gap-2 text-left text-sm font-normal leading-normal hover:bg-white hover:text-slate-800 ${className ?? ""}`}
                 >
                     <span className="truncate">
                         {selectedDate

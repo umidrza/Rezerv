@@ -1,4 +1,6 @@
 
+import type { BookingDraft } from "../types/booking";
+
 export const BOOKING_STATUSES = [
     "Draft",
     "Submitted",
@@ -109,6 +111,53 @@ export interface BookingValidationInput {
     checkOut: string;
     numberOfGuests: number;
     roomCapacity?: number;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function parseBookingDraft(
+    serializedDraft: string,
+    expectedHotelId: string,
+): BookingDraft | null {
+    let value: unknown;
+    try {
+        value = JSON.parse(serializedDraft);
+    } catch {
+        return null;
+    }
+
+    if (!isRecord(value)) return null;
+
+    const draft = value;
+    const isDate = (date: unknown): date is string =>
+        typeof date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+        !Number.isNaN(Date.parse(`${date}T00:00:00Z`)) &&
+        new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date;
+
+    if (
+        draft.hotelId !== expectedHotelId ||
+        typeof draft.roomId !== "string" ||
+        !draft.roomId ||
+        !isDate(draft.checkIn) ||
+        !isDate(draft.checkOut) ||
+        draft.checkOut <= draft.checkIn ||
+        typeof draft.numberOfGuests !== "number" ||
+        !Number.isInteger(draft.numberOfGuests) ||
+        draft.numberOfGuests < 1
+    ) {
+        return null;
+    }
+
+    return {
+        hotelId: expectedHotelId,
+        roomId: draft.roomId,
+        checkIn: draft.checkIn,
+        checkOut: draft.checkOut,
+        numberOfGuests: draft.numberOfGuests,
+    };
 }
 
 export function validateBookingRequest({

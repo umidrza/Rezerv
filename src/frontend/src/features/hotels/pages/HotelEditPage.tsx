@@ -150,16 +150,16 @@ export default function HotelEditPage({
   ];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#18181b] py-6 sm:py-8">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#FAFAFA] py-6 sm:py-8">
       <div className="page-container">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-[#18181B] sm:text-3xl">
                 Edit Hotel
               </h1>
               <span
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                className={`rounded-full px-2.5 py-1 text-[10px] font-se  mibold ${
                   hotel.isActive
                     ? "bg-green-50 text-green-800"
                     : "bg-[#f4f4f5] text-[#52525b]"
@@ -221,7 +221,10 @@ export default function HotelEditPage({
           })}
         </nav>
 
-        <form id="hotel-edit-form" onSubmit={(event) => void handleSubmit(event)}>
+        <form
+          id="hotel-edit-form"
+          onSubmit={(event) => void handleSubmit(event)}
+        >
           <section
             id="hotel-edit-panel"
             role="tabpanel"
@@ -277,11 +280,13 @@ export default function HotelEditPage({
                         }
                         className={inputClass}
                       >
-                        {[...new Set([...hotelTypes, form.hotelType])].map((hotelType) => (
-                          <option key={hotelType} value={hotelType}>
-                            {hotelType}
-                          </option>
-                        ))}
+                        {[...new Set([...hotelTypes, form.hotelType])].map(
+                          (hotelType) => (
+                            <option key={hotelType} value={hotelType}>
+                              {hotelType}
+                            </option>
+                          ),
+                        )}
                       </select>
                     </FormField>
                     <FormField
@@ -293,7 +298,10 @@ export default function HotelEditPage({
                         id="edit-hotel-rating"
                         value={form.starRating}
                         onChange={(event) =>
-                          updateField("starRating", Number(event.currentTarget.value))
+                          updateField(
+                            "starRating",
+                            Number(event.currentTarget.value),
+                          )
                         }
                         className={inputClass}
                       >
@@ -331,7 +339,11 @@ export default function HotelEditPage({
                   description="Set the address guests will see when finding your property."
                 />
                 <div className="space-y-4">
-                  <FormField label="Street Address" htmlFor="edit-hotel-address" labelClassName={labelClass}>
+                  <FormField
+                    label="Street Address"
+                    htmlFor="edit-hotel-address"
+                    labelClassName={labelClass}
+                  >
                     <FormInput
                       id="edit-hotel-address"
                       name="address"
@@ -343,7 +355,11 @@ export default function HotelEditPage({
                     />
                   </FormField>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <FormField label="City" htmlFor="edit-hotel-city" labelClassName={labelClass}>
+                    <FormField
+                      label="City"
+                      htmlFor="edit-hotel-city"
+                      labelClassName={labelClass}
+                    >
                       <FormInput
                         id="edit-hotel-city"
                         name="city"
@@ -354,7 +370,11 @@ export default function HotelEditPage({
                         className={inputClass}
                       />
                     </FormField>
-                    <FormField label="Country" htmlFor="edit-hotel-country" labelClassName={labelClass}>
+                    <FormField
+                      label="Country"
+                      htmlFor="edit-hotel-country"
+                      labelClassName={labelClass}
+                    >
                       <FormInput
                         id="edit-hotel-country"
                         name="country"
@@ -377,7 +397,11 @@ export default function HotelEditPage({
                   description="Provide the contact details guests can use to reach your hotel."
                 />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Contact Email" htmlFor="edit-hotel-email" labelClassName={labelClass}>
+                  <FormField
+                    label="Contact Email"
+                    htmlFor="edit-hotel-email"
+                    labelClassName={labelClass}
+                  >
                     <FormInput
                       id="edit-hotel-email"
                       name="contactEmail"
@@ -388,7 +412,11 @@ export default function HotelEditPage({
                       className={inputClass}
                     />
                   </FormField>
-                  <FormField label="Contact Phone" htmlFor="edit-hotel-phone" labelClassName={labelClass}>
+                  <FormField
+                    label="Contact Phone"
+                    htmlFor="edit-hotel-phone"
+                    labelClassName={labelClass}
+                  >
                     <FormInput
                       id="edit-hotel-phone"
                       name="contactPhone"
@@ -410,7 +438,11 @@ export default function HotelEditPage({
                   description="Control how your property appears in search results and public listings."
                 />
                 <div className="space-y-4">
-                  <FormField label="Search Title" htmlFor="edit-hotel-seo-title" labelClassName={labelClass}>
+                  <FormField
+                    label="Search Title"
+                    htmlFor="edit-hotel-seo-title"
+                    labelClassName={labelClass}
+                  >
                     <FormInput
                       id="edit-hotel-seo-title"
                       name="seoTitle"
@@ -420,7 +452,11 @@ export default function HotelEditPage({
                       className={inputClass}
                     />
                   </FormField>
-                  <FormField label="Meta Description" htmlFor="edit-hotel-seo-description" labelClassName={labelClass}>
+                  <FormField
+                    label="Meta Description"
+                    htmlFor="edit-hotel-seo-description"
+                    labelClassName={labelClass}
+                  >
                     <textarea
                       id="edit-hotel-seo-description"
                       name="seoDescription"
@@ -442,7 +478,9 @@ export default function HotelEditPage({
                   description="Select the amenities available to guests at this property."
                 />
                 <fieldset>
-                  <legend className="sr-only">Available hotel facilities</legend>
+                  <legend className="sr-only">
+                    Available hotel facilities
+                  </legend>
                   <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {displayedFacilityOptions.map((facility) => (
                       <label
@@ -471,7 +509,11 @@ export default function HotelEditPage({
                 />
                 <div className="space-y-4">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <FormField label="Check-in Time" htmlFor="edit-hotel-check-in" labelClassName={labelClass}>
+                    <FormField
+                      label="Check-in Time"
+                      htmlFor="edit-hotel-check-in"
+                      labelClassName={labelClass}
+                    >
                       <FormInput
                         id="edit-hotel-check-in"
                         name="checkInTime"
@@ -481,7 +523,11 @@ export default function HotelEditPage({
                         className={inputClass}
                       />
                     </FormField>
-                    <FormField label="Check-out Time" htmlFor="edit-hotel-check-out" labelClassName={labelClass}>
+                    <FormField
+                      label="Check-out Time"
+                      htmlFor="edit-hotel-check-out"
+                      labelClassName={labelClass}
+                    >
                       <FormInput
                         id="edit-hotel-check-out"
                         name="checkOutTime"
@@ -492,12 +538,19 @@ export default function HotelEditPage({
                       />
                     </FormField>
                   </div>
-                  <FormField label="Cancellation Policy" htmlFor="edit-hotel-cancellation" labelClassName={labelClass}>
+                  <FormField
+                    label="Cancellation Policy"
+                    htmlFor="edit-hotel-cancellation"
+                    labelClassName={labelClass}
+                  >
                     <select
                       id="edit-hotel-cancellation"
                       value={form.cancellationPolicy}
                       onChange={(event) =>
-                        updateField("cancellationPolicy", event.currentTarget.value)
+                        updateField(
+                          "cancellationPolicy",
+                          event.currentTarget.value,
+                        )
                       }
                       className={inputClass}
                     >
@@ -507,7 +560,11 @@ export default function HotelEditPage({
                       <option value="Strict">Strict</option>
                     </select>
                   </FormField>
-                  <FormField label="House Rules" htmlFor="edit-hotel-house-rules" labelClassName={labelClass}>
+                  <FormField
+                    label="House Rules"
+                    htmlFor="edit-hotel-house-rules"
+                    labelClassName={labelClass}
+                  >
                     <textarea
                       id="edit-hotel-house-rules"
                       name="houseRules"

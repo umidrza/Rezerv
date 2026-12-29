@@ -2,6 +2,7 @@
 import {
     buildQueryString,
     getJson,
+    parseApiResponse,
     postJson,
     putJson,
 } from "../../../shared/api/client";
@@ -13,41 +14,101 @@ import type {
     CreateBookingRequest,
 } from "../types/booking";
 
+const paymentStatuses = [
+  "Pending",
+  "Processing",
+  "Paid",
+  "Failed",
+  "Refunded",
+  "PartiallyRefunded",
+] as const;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isBooking(value: unknown): value is Booking {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.hotelId === "string" &&
+    typeof value.roomId === "string" &&
+    typeof value.checkIn === "string" &&
+    typeof value.checkOut === "string" &&
+    typeof value.numberOfGuests === "number" &&
+    typeof value.userId === "string" &&
+    typeof value.hotelName === "string" &&
+    typeof value.roomNumber === "string" &&
+    typeof value.roomTypeName === "string" &&
+    typeof value.pricePerNight === "number" &&
+    typeof value.totalPrice === "number" &&
+    (typeof value.status === "string" || typeof value.status === "number") &&
+    typeof value.createdAt === "string" &&
+    paymentStatuses.some((status) => status === value.paymentStatus) &&
+    typeof value.refundedAmount === "number"
+  );
+}
+
+function isBookingList(value: unknown): value is Booking[] {
+  return Array.isArray(value) && value.every(isBooking);
+}
+
+function isAvailabilityResponse(
+  value: unknown,
+): value is CheckRoomAvailabilityResponse {
+  return isRecord(value) && typeof value.isAvailable === "boolean";
+}
+
+function isPaymentCheckout(value: unknown): value is PaymentCheckout {
+  return (
+    isRecord(value) &&
+    typeof value.checkoutUrl === "string" &&
+    typeof value.paymentIntentId === "string"
+  );
+}
+
 export function checkRoomAvailability(
     request: CheckRoomAvailabilityRequest
 ): Promise<CheckRoomAvailabilityResponse> {
-    return getJson<CheckRoomAvailabilityResponse>(
-        `/bookings/check-availability${buildQueryString({
+    const endpoint = `/bookings/check-availability${buildQueryString({
             roomId: request.roomId,
             checkIn: request.checkIn,
             checkOut: request.checkOut,
-        })}`
+        })}`;
+    return getJson<unknown>(endpoint).then((response) =>
+        parseApiResponse(endpoint, response, isAvailabilityResponse),
     );
 }
 
 export function createBooking(
     request: CreateBookingRequest
 ): Promise<Booking> {
-    return postJson<Booking>("/bookings", request);
+    return postJson<unknown>("/bookings", request).then((response) =>
+        parseApiResponse("/bookings", response, isBooking),
+    );
 }
 
 export function getMyBookings(): Promise<Booking[]> {
-    return getJson<Booking[]>("/bookings/my-bookings");
+    return getJson<unknown>("/bookings/my-bookings").then((response) =>
+        parseApiResponse("/bookings/my-bookings", response, isBookingList),
+    );
 }
 
 export function getBookingById(
     bookingId: string
 ): Promise<Booking> {
-    return getJson<Booking>(
-        `/bookings/${encodeURIComponent(bookingId)}`
+    const endpoint = `/bookings/${encodeURIComponent(bookingId)}`;
+    return getJson<unknown>(endpoint).then((response) =>
+        parseApiResponse(endpoint, response, isBooking),
     );
 }
 
 export function getHotelBookings(
     hotelId: string
 ): Promise<Booking[]> {
-    return getJson<Booking[]>(
-        `/bookings/hotel/${encodeURIComponent(hotelId)}`
+    const endpoint = `/bookings/hotel/${encodeURIComponent(hotelId)}`;
+    return getJson<unknown>(endpoint).then((response) =>
+        parseApiResponse(endpoint, response, isBookingList),
     );
 }
 
@@ -85,8 +146,9 @@ export function createPaymentCheckout(
     successUrl: string,
     cancelUrl: string,
 ): Promise<PaymentCheckout> {
-    return postJson<PaymentCheckout>(
-        `/payments/bookings/${encodeURIComponent(bookingId)}/checkout`,
+    const endpoint = `/payments/bookings/${encodeURIComponent(bookingId)}/checkout`;
+    return postJson<unknown>(
+        endpoint,
         { successUrl, cancelUrl },
-    );
+    ).then((response) => parseApiResponse(endpoint, response, isPaymentCheckout));
 }

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useNavigate } from "react-router";
 import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Header from "./Header";
@@ -59,6 +59,7 @@ describe("Header", () => {
         expect(within(sidebar).getByText("Overview")).toBeInTheDocument();
         expect(within(sidebar).getByText("Hotel Management")).toBeInTheDocument();
         expect(within(sidebar).getByText("Account")).toBeInTheDocument();
+        expect(within(sidebar).getAllByText("Room Management")).toHaveLength(1);
         expect(within(sidebar).getByRole("link", { name: "My Hotels" }))
             .toHaveAttribute("href", "/my-hotels");
         expect(within(sidebar).getByRole("link", { name: "Add New Hotel" }))
@@ -67,6 +68,41 @@ describe("Header", () => {
             .toHaveAttribute("href", "/room-types");
         expect(within(sidebar).getByRole("link", { name: "Add Room Type" }))
             .toHaveAttribute("href", "/room-types/new");
+        expect(sidebar.className).toContain("overflow-y-auto");
+        expect(sidebar.className).toContain("pb-4");
+        expect(within(sidebar).queryByRole("button", { name: "Sign Out" }))
+            .not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Account menu for Account" }));
+        const accountMenu = screen.getByRole("navigation", { name: "Account menu" });
+        expect(within(accountMenu).getByRole("button", { name: "Sign Out" }))
+            .toBeInTheDocument();
+    });
+
+    it("includes sidebar destinations in the authenticated mobile menu", () => {
+        mockAuth({
+            isAuthenticated: true,
+            isHotelManager: true,
+        });
+        render(
+            <MemoryRouter initialEntries={["/dashboard"]}>
+                <Header />
+            </MemoryRouter>
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+
+        const mobileNavigation = screen.getByRole("navigation", {
+            name: "Mobile navigation",
+        });
+        expect(within(mobileNavigation).getByRole("link", { name: "Dashboard" }))
+            .toHaveAttribute("href", "/dashboard");
+        expect(within(mobileNavigation).getByRole("link", { name: "Room Types" }))
+            .toHaveAttribute("href", "/room-types");
+        expect(within(mobileNavigation).getByRole("link", { name: "Room Availability" }))
+            .toHaveAttribute("href", "/room-availability");
+        expect(within(mobileNavigation).getByRole("link", { name: "All Bookings" }))
+            .toHaveAttribute("href", "/reservations");
     });
 
     it("exposes the hotel registration review queue to administrators", () => {
@@ -171,6 +207,47 @@ describe("Header", () => {
             .toHaveAttribute("href", "/faq");
     });
 
+    it("places the mobile menu toggle before the brand in the left header group", () => {
+        mockAuth({});
+        render(
+            <MemoryRouter>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const header = screen.getByRole("banner");
+        const row = header.firstElementChild;
+        const leftGroup = row?.firstElementChild;
+        expect(leftGroup).toHaveClass("flex", "shrink-0");
+        expect(leftGroup?.firstElementChild).toBe(
+            screen.getByRole("button", { name: "Open navigation" }),
+        );
+        expect(leftGroup?.children[1]).toBe(
+            screen.getByRole("link", { name: "Rezerv home" }),
+        );
+    });
+
+    it("closes the mobile menu after route changes outside its links", () => {
+        mockAuth({});
+        render(
+            <MemoryRouter>
+                <Header />
+                <NavigateToAbout />
+            </MemoryRouter>
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+        expect(screen.getByRole("navigation", { name: "Mobile navigation" }))
+            .toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Navigate to About" }));
+
+        expect(screen.queryByRole("navigation", { name: "Mobile navigation" }))
+            .not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Open navigation" }))
+            .toHaveAttribute("aria-expanded", "false");
+    });
+
     it("highlights About and links to the About page", () => {
         mockAuth({});
         render(
@@ -220,6 +297,9 @@ describe("Header", () => {
         ["/my-hotels", "My Hotels"],
         ["/profile", "My Profile"],
         ["/account-settings", "Account Settings"],
+        ["/room-types/room-type-1/rooms/new", "Room Types"],
+        ["/room-types/room-type-1/availability", "Room Availability"],
+        ["/bookings/booking-1", "All Bookings"],
     ])("uses the same sidebar style on %s", (path, label) => {
         mockAuth({
             isAuthenticated: true,
@@ -276,4 +356,14 @@ function mockAuth(overrides: Partial<ReturnType<typeof useAuth>>) {
         logout: vi.fn().mockResolvedValue(undefined),
         ...overrides,
     });
+}
+
+function NavigateToAbout() {
+    const navigate = useNavigate();
+
+    return (
+        <button type="button" onClick={() => navigate("/about")}>
+            Navigate to About
+        </button>
+    );
 }

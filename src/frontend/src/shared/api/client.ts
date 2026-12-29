@@ -32,6 +32,52 @@ interface ApiErrorPayload {
     errors?: Record<string, string[] | string>;
 }
 
+type ApiResponseGuard<T> = (value: unknown) => value is T;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseApiErrorPayload(value: unknown): ApiErrorPayload | null {
+    if (!isRecord(value)) return null;
+
+    const errors: Record<string, string[] | string> = {};
+    if (isRecord(value.errors)) {
+      for (const [key, messages] of Object.entries(value.errors)) {
+        if (typeof messages === "string") {
+          errors[key] = messages;
+        } else if (
+          Array.isArray(messages) &&
+          messages.every((message) => typeof message === "string")
+        ) {
+          errors[key] = messages.filter(
+            (message): message is string => typeof message === "string",
+          );
+        }
+      }
+    }
+
+    return {
+      ...(typeof value.message === "string" ? { message: value.message } : {}),
+      ...(typeof value.detail === "string" ? { detail: value.detail } : {}),
+      ...(Object.keys(errors).length > 0 ? { errors } : {}),
+    };
+}
+
+export function parseApiResponse<T>(
+    endpoint: string,
+    value: unknown,
+    guard: ApiResponseGuard<T>,
+): T {
+    if (!guard(value)) {
+      throw new ApiError(
+        `The server returned an invalid response for ${endpoint}.`,
+        502,
+      );
+    }
+    return value;
+}
+
 export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {},
@@ -63,7 +109,9 @@ export async function apiRequest<T>(
             window.dispatchEvent(new Event("auth:unauthorized"));
         }
 
-        const error = await response.json().catch(() => null) as ApiErrorPayload | null;
+        const error = parseApiErrorPayload(
+          await response.json().catch((): unknown => null),
+        );
         throw new ApiError(
             error?.message || "Your session has expired. Please log in again.",
             response.status
@@ -71,7 +119,9 @@ export async function apiRequest<T>(
     }
 
     if (!response.ok) {
-        const error = await response.json().catch(() => null) as ApiErrorPayload | null;
+        const error = parseApiErrorPayload(
+          await response.json().catch((): unknown => null),
+        );
         const validationMessage = error?.errors
             ? Object.values(error.errors).flat()[0]
             : undefined;

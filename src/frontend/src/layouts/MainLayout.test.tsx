@@ -5,7 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import MainLayout from "./MainLayout";
 
 vi.mock("../features/auth", () => ({
-  useAuth: () => ({ isAuthenticated: true }),
+  useAuth: () => ({
+    isAuthenticated: true,
+    isAdmin: true,
+    isHotelManager: true,
+  }),
 }));
 
 vi.mock("./components/Header", () => ({
@@ -31,6 +35,9 @@ describe("MainLayout", () => {
     "/room-types/new",
     "/room-types/room-type-1/edit",
     "/room-types/room-type-1/rooms",
+    "/room-types/room-type-1/availability",
+    "/hotels/hotel-1/bookings",
+    "/bookings/booking-1",
     "/profile",
     "/account-settings",
   ])("omits the footer on the sidebar page %s", (path) => {

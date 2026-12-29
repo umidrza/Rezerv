@@ -37,4 +37,33 @@ describe("useBookingFlow", () => {
     });
     expect(sessionStorage.getItem("bookingDraft")).toBeNull();
   });
+
+  it("discards malformed saved drafts instead of restoring untyped fields", () => {
+    sessionStorage.setItem(
+      "bookingDraft",
+      JSON.stringify({
+        hotelId: "hotel-1",
+        roomId: "room-9",
+        checkIn: "2035-06-01",
+        checkOut: "2035-06-03",
+        numberOfGuests: "3",
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useBookingFlow({
+        hotelId: "hotel-1",
+        isAuthenticated: true,
+        onLoginRequired: vi.fn(),
+      }),
+    );
+
+    expect(result.current.selectedRoomId).toBe("");
+    expect(result.current.checkIn).toBe("");
+    expect(result.current.numberOfGuests).toBe(1);
+    expect(result.current.error).toBe(
+      "Saved booking details could not be restored. Please enter them again.",
+    );
+    expect(sessionStorage.getItem("bookingDraft")).toBeNull();
+  });
 });

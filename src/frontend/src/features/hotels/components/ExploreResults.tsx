@@ -41,7 +41,7 @@ export default function ExploreResults({
         </p>
         <label className="flex items-center gap-2 text-[13px] font-medium text-[#52525b]">
           Sort by:
-          <select value={sortBy} onChange={(event) => onSortChange(event.target.value)} className="h-8 rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-[#18181b]">
+          <select value={sortBy} onChange={(event) => onSortChange(event.target.value)} className="h-10 rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-[#18181b]">
             <option value="Name">Recommended</option>
             <option value="AverageRating">Guest rating</option>
             <option value="StarRating">Star rating</option>
