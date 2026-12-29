@@ -23,26 +23,26 @@ export default function ConfirmDialog({
 
   return (
     <ModalShell aria-labelledby="confirm-dialog-title" onEscapeKeyDown={onCancel}>
-      <div className="w-full max-w-md rounded-[16px] border border-[#e4e4e7] bg-white p-6 shadow-xl">
-        <h2 id="confirm-dialog-title" className="text-xl font-bold text-[#18181b]">
+      <div className="w-full max-w-md rounded-[16px] border border-border bg-card p-6 text-card-foreground shadow-xl">
+        <h2 id="confirm-dialog-title" className="text-xl font-bold text-foreground">
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="min-h-11 rounded-lg border border-input bg-background px-4 text-sm font-semibold text-foreground hover:bg-surface-hover"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`min-h-11 rounded-lg px-4 text-sm font-semibold text-white ${
+            className={`min-h-11 rounded-lg px-4 text-sm font-semibold text-background ${
               tone === "danger"
-                ? "bg-red-600 hover:bg-red-700"
-                : "bg-orange-700 hover:bg-orange-800"
+                ? "bg-destructive hover:bg-destructive/90"
+                : "bg-brand-primary text-brand-primary-foreground hover:bg-brand-primary-dark"
             }`}
           >
             {confirmLabel}

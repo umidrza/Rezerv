@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
             variant="compact"
             title="Reset your password"
             description="Enter your email and we will send reset instructions if an account exists."
-            footer={<Link to={routes.login} className="font-semibold text-orange-700">Back to sign in</Link>}
+            footer={<Link to={routes.login} className="font-semibold text-brand-accent-text">Back to sign in</Link>}
         >
             <form onSubmit={handleSubmit} className="space-y-5">
                 <FormField label="Email address" htmlFor="forgot-email">
@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
                     type="submit"
                     disabled={loading}
                     size="lg"
-                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white hover:bg-orange-800"
+                    className="h-12 w-full rounded-lg bg-brand-primary dark:text-brand-primary-foreground font-semibold text-white hover:bg-brand-primary-dark"
                 >
                     {loading ? "Sending..." : "Send reset link"}
                 </Button>

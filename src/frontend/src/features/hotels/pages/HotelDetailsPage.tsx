@@ -82,7 +82,7 @@ export default function HotelDetailsPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <ErrorMessage message={hotelError || "Hotel not found."} />
-        <Link to={routes.hotels} className="mt-4 inline-block text-sm font-semibold text-[#783200]">Back to hotels</Link>
+        <Link to={routes.hotels} className="mt-4 inline-block text-sm font-semibold text-brand-accent-text">Back to hotels</Link>
       </div>
     );
   }
@@ -95,12 +95,12 @@ export default function HotelDetailsPage() {
     : 4;
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
         {searchParams.get("payment") === "cancelled" && (
           <SuccessMessage
             message="Checkout was cancelled. Your booking request remains submitted and unpaid."
-            className="mb-4 rounded-[10px] border border-[#fed7aa] bg-[#fff7ed] px-4 py-3 text-sm text-[#783200]"
+            className="mb-4 rounded-[10px] border border-brand-primary/30 bg-brand-subtle px-4 py-3 text-sm text-brand-accent-text"
           />
         )}
 

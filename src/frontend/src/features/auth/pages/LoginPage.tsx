@@ -110,7 +110,7 @@ export default function LoginPage() {
     <AuthPageShell
       title="Welcome back"
       description={<>Sign in to manage your hotel reservations,<br className="hidden sm:block" /> saved stays, and member rates.</>}
-      footer={<>New to Rezerv?{" "}<Link to={routes.register} className="font-semibold text-[#783200]">Create an account</Link></>}
+      footer={<>New to Rezerv?{" "}<Link to={routes.register} className="font-semibold text-brand-accent-text">Create an account</Link></>}
       marketingBadge="Rezerv Member Benefits"
       marketingTitle={<>Unlock instant member savings<br />at 12,000+ curated hotels</>}
       marketingDescription={<>Enjoy complimentary room upgrades when available, flexible check-in,<br />and seamless trip management.</>}
@@ -118,21 +118,21 @@ export default function LoginPage() {
           {challenge ? (
             <section className="mt-6 space-y-4">
               <div>
-                <h2 className="text-[15px] font-semibold text-[#18181b]">
+                <h2 className="text-[15px] font-semibold text-foreground">
                   {t("login.verifyTitle")}
                 </h2>
-                <p className="mt-1 text-[12px] leading-5 text-[#71717a]">
+                <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
                   {t("login.verifyDescription")}
                 </p>
               </div>
               <fieldset className="space-y-2">
-                <legend className="mb-2 text-[12px] font-semibold text-[#3f3f46]">
+                <legend className="mb-2 text-[12px] font-semibold text-foreground">
                   {t("login.sendCodeTo")}
                 </legend>
                 {challenge.availableChannels.map((availableChannel) => (
                   <label
                     key={availableChannel}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#e4e4e7] px-3 py-2.5 text-[13px] text-[#3f3f46] focus-within:ring-2 focus-within:ring-[#c84b09]"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-[13px] text-foreground focus-within:ring-2 focus-within:ring-ring"
                   >
                     <input
                       type="radio"
@@ -143,7 +143,7 @@ export default function LoginPage() {
                         setChannel(availableChannel);
                         setCodeSent(false);
                       }}
-                      className="accent-[#c84b09]"
+                      className="accent-brand-primary"
                     />
                     {t(
                       availableChannel === "email"
@@ -157,7 +157,7 @@ export default function LoginPage() {
                 <form onSubmit={handleVerifyCode} className="space-y-4">
                   <label
                     htmlFor="verification-code"
-                    className="block text-[12px] font-semibold text-[#3f3f46]"
+                    className="block text-[12px] font-semibold text-foreground"
                   >
                     {t("login.code")}
                   </label>
@@ -169,14 +169,14 @@ export default function LoginPage() {
                     inputMode="numeric"
                     maxLength={20}
                     required
-                    className="h-11 w-full rounded-[10px] border border-[#e4e4e7] bg-white px-3 text-[14px] text-[#18181b] outline-none focus:border-[#c84b09] focus:ring-2 focus:ring-[#c84b09]/20"
+                    className="h-11 w-full rounded-[10px] border border-border bg-card px-3 text-[14px] text-foreground outline-none focus:border-brand-primary focus:ring-2 focus:ring-ring"
                   />
                   {error && <ErrorMessage message={error} />}
                   <Button
                     type="submit"
                     disabled={loading || !verificationCode.trim()}
                     size="lg"
-                    className="h-11 w-full rounded-[10px] bg-[#c84b09] text-[14px] font-semibold text-white hover:bg-[#9f3b07]"
+                    className="h-11 w-full rounded-[10px] bg-brand-primary dark:text-brand-primary-foreground text-[14px] font-semibold text-white hover:bg-brand-primary-dark"
                   >
                     {loading ? t("login.verifying") : t("login.verifyAndSignIn")}
                   </Button>
@@ -184,7 +184,7 @@ export default function LoginPage() {
                     type="button"
                     disabled={loading}
                     onClick={() => void handleSendCode()}
-                    className="w-full text-[12px] font-semibold text-[#783200] hover:underline disabled:opacity-50"
+                    className="w-full text-[12px] font-semibold text-brand-accent-text hover:underline disabled:opacity-50"
                   >
                     {t("login.sendNewCode")}
                   </button>
@@ -197,7 +197,7 @@ export default function LoginPage() {
                     disabled={loading}
                     onClick={() => void handleSendCode()}
                     size="lg"
-                    className="h-11 w-full rounded-[10px] bg-[#c84b09] text-[14px] font-semibold text-white hover:bg-[#9f3b07]"
+                    className="h-11 w-full rounded-[10px] bg-brand-primary dark:text-brand-primary-foreground text-[14px] font-semibold text-white hover:bg-brand-primary-dark"
                   >
                     {loading ? t("login.sending") : t("login.sendCode")}
                   </Button>
@@ -211,7 +211,7 @@ export default function LoginPage() {
                   setVerificationCode("");
                   setError("");
                 }}
-                className="w-full text-[12px] font-semibold text-[#71717a] hover:text-[#18181b]"
+                className="w-full text-[12px] font-semibold text-muted-foreground hover:text-foreground"
               >
                 {t("login.backToSignIn")}
               </button>
@@ -235,14 +235,14 @@ export default function LoginPage() {
             />
 
             <div className="flex h-[18px] items-center justify-between">
-              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium tracking-[0.1px] text-[#52525b]">
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium tracking-[0.1px] text-muted-foreground">
                 <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="sr-only" />
-                <span className={`flex size-[18px] items-center justify-center rounded-[5px] border ${rememberMe ? "border-[#c84b09] bg-[#c84b09] text-white" : "border-[#e4e4e7] bg-white"}`}>
+                <span className={`flex size-[18px] items-center justify-center rounded-[5px] border ${rememberMe ? "border-brand-primary bg-brand-primary dark:text-brand-primary-foreground text-white" : "border-border bg-card"}`}>
                   {rememberMe && <span className="block h-2 w-1 rotate-45 border-b-2 border-r-2" />}
                 </span>
                 Remember me
               </label>
-              <Link to={routes.forgotPassword} className="text-[13px] font-medium tracking-[0.1px] text-[#783200]">Forgot password?</Link>
+              <Link to={routes.forgotPassword} className="text-[13px] font-medium tracking-[0.1px] text-brand-accent-text">Forgot password?</Link>
             </div>
 
             {error && <ErrorMessage message={error} />}
@@ -252,7 +252,7 @@ export default function LoginPage() {
               disabled={loading}
               aria-label={loading ? "Signing in..." : "Sign in"}
               size="lg"
-              className="h-11 w-full rounded-[10px] bg-[#c84b09] text-[14px] font-semibold text-white hover:bg-[#9f3b07]"
+              className="h-11 w-full rounded-[10px] bg-brand-primary dark:text-brand-primary-foreground text-[14px] font-semibold text-white hover:bg-brand-primary-dark"
             >
               {loading ? "Signing in..." : "Login"}
             </Button>

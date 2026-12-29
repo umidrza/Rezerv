@@ -30,29 +30,29 @@ export default class ErrorBoundary extends Component<
     render() {
         if (this.state.hasError) {
             return (
-                <section className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+                <section className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
                     <section
                         role="alert"
                         aria-live="assertive"
-                        className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm"
+                        className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 text-center text-card-foreground shadow-sm"
                     >
-                        <h1 className="text-2xl font-bold text-slate-900">
+                        <h1 className="text-2xl font-bold text-foreground">
                             Something went wrong
                         </h1>
-                        <p className="mt-3 text-slate-600">
+                        <p className="mt-3 text-muted-foreground">
                             An unexpected error occurred. You can try again or return home.
                         </p>
                         <div className="mt-6 flex flex-wrap justify-center gap-3">
                             <button
                                 type="button"
                                 onClick={this.reset}
-                                className="rounded-lg bg-orange-500 px-5 py-3 font-semibold text-white hover:bg-orange-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                                className="rounded-lg bg-brand-primary px-5 py-3 font-semibold text-brand-primary-foreground hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             >
                                 Try Again
                             </button>
                             <a
                                 href="/"
-                                className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600"
+                                className="rounded-lg border border-input px-5 py-3 font-semibold text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             >
                                 Back to Home
                             </a>

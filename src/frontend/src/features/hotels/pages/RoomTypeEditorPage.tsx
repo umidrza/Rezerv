@@ -202,7 +202,7 @@ export default function RoomTypeEditorPage() {
           <div className="flex items-center">
             <Link
               to={`${routes.roomTypes}?hotelId=${encodeURIComponent(effectiveForm.hotelId)}`}
-              className="inline-flex min-h-10 items-center rounded-lg border border-[#e4e4e7] bg-white px-4 py-2 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa]"
+              className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-background"
             >
               Cancel
             </Link>
@@ -217,16 +217,16 @@ export default function RoomTypeEditorPage() {
         )}
 
         {!isEditing && hotels.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-[#e4e4e7] bg-white p-6 text-sm text-[#52525b]">
+          <div className="mt-5 rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
             Add or get assigned to a hotel before creating a room type.
           </div>
         ) : (
           <>
             <section
-              className="mt-6 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
+              className="mt-6 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
               aria-label="Room type setup"
             >
-              <ol className="mb-6 grid grid-cols-2 gap-2 border-b border-[#e4e4e7] pb-5 sm:grid-cols-3 lg:grid-cols-6">
+              <ol className="mb-6 grid grid-cols-2 gap-2 border-b border-border pb-5 sm:grid-cols-3 lg:grid-cols-6">
                 {[
                   ["general", "General Info", ""],
                   ["beds", "Beds & Occupancy", "?section=beds"],
@@ -248,14 +248,14 @@ export default function RoomTypeEditorPage() {
                         aria-current={isCurrent ? "step" : undefined}
                         className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold ${
                           isCurrent
-                            ? "bg-[#fff7ed] text-[#9a3412]"
-                            : "text-[#71717a] hover:bg-[#fafafa]"
+                            ? "bg-brand-subtle text-brand-accent-text"
+                            : "text-muted-foreground hover:bg-background"
                         }`}
                       >
                         <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] ${
                           isCurrent
-                            ? "bg-[#c84b09] text-white"
-                            : "border border-[#e4e4e7]"
+                            ? "bg-brand-primary dark:text-brand-primary-foreground text-white"
+                            : "border border-border"
                         }`}>
                           {index + 1}
                         </span>
@@ -271,7 +271,7 @@ export default function RoomTypeEditorPage() {
               onSubmit={handleSubmit}
               className="min-h-[360px]"
             >
-              <h2 className="text-[16px] font-bold tracking-[-0.2px] text-[#18181b]">
+              <h2 className="text-[16px] font-bold tracking-[-0.2px] text-foreground">
                 {activeSection === "general"
                   ? "General Information"
                   : activeSection === "beds"
@@ -284,7 +284,7 @@ export default function RoomTypeEditorPage() {
                           ? "Review Room Type"
                           : "Pricing & Units"}
               </h2>
-              <p className="mt-1 text-[10px] text-[#71717a]">
+              <p className="mt-1 text-[10px] text-muted-foreground">
                 {activeSection === "general"
                   ? "Category title, room dimensions, and public description shown on Rezerv."
                   : activeSection === "beds"
@@ -308,7 +308,7 @@ export default function RoomTypeEditorPage() {
                 <FormField
                   label="Hotel"
                   htmlFor="room-type-hotel"
-                  labelClassName="mb-2 mt-5 block text-[10px] font-bold text-[#52525b]"
+                  labelClassName="mb-2 mt-5 block text-[10px] font-bold text-muted-foreground"
                 >
                   <select
                     id="room-type-hotel"
@@ -331,7 +331,7 @@ export default function RoomTypeEditorPage() {
                   <FormField
                     label="Room Type Name"
                     htmlFor="room-type-name"
-                    labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                    labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                   >
                     <FormInput
                       id="room-type-name"
@@ -347,7 +347,7 @@ export default function RoomTypeEditorPage() {
                     <div>
                       <label
                         htmlFor="room-type-code"
-                        className="mb-2 block text-[10px] font-bold text-[#52525b]"
+                        className="mb-2 block text-[10px] font-bold text-muted-foreground"
                       >
                         Category Code
                       </label>
@@ -365,7 +365,7 @@ export default function RoomTypeEditorPage() {
                     <div>
                       <label
                         htmlFor="room-type-status"
-                        className="mb-2 block text-[10px] font-bold text-[#52525b]"
+                        className="mb-2 block text-[10px] font-bold text-muted-foreground"
                       >
                         Listing Status
                       </label>
@@ -385,7 +385,7 @@ export default function RoomTypeEditorPage() {
                     <FormField
                       label="Room Size (m²)"
                       htmlFor="room-size"
-                      labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                      labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                     >
                       <FormInput
                         id="room-size"
@@ -406,7 +406,7 @@ export default function RoomTypeEditorPage() {
                     <FormField
                       label="Maximum Guests"
                       htmlFor="room-type-capacity"
-                      labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                      labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                     >
                       <FormInput
                         id="room-type-capacity"
@@ -424,7 +424,7 @@ export default function RoomTypeEditorPage() {
                     <FormField
                       label="Description"
                       htmlFor="room-type-description"
-                      labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                      labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                     >
                       <textarea
                         id="room-type-description"
@@ -442,7 +442,7 @@ export default function RoomTypeEditorPage() {
                     <FormField
                       label={`Price Per Night (${PAYMENT_CURRENCY})`}
                       htmlFor="room-type-price"
-                      labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                      labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                     >
                       <FormInput
                         id="room-type-price"
@@ -465,12 +465,12 @@ export default function RoomTypeEditorPage() {
                     {(effectiveForm.beds ?? []).map((bed, index) => (
                       <div
                         key={`${bed.bedType}-${index}`}
-                        className="grid gap-3 rounded-[10px] border border-[#e4e4e7] p-3 sm:grid-cols-[1fr_150px_auto] sm:items-end"
+                        className="grid gap-3 rounded-[10px] border border-border p-3 sm:grid-cols-[1fr_150px_auto] sm:items-end"
                       >
                         <FormField
                           label="Bed Type"
                           htmlFor={`bed-type-${index}`}
-                          labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                          labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                         >
                           <select
                             id={`bed-type-${index}`}
@@ -495,7 +495,7 @@ export default function RoomTypeEditorPage() {
                         <FormField
                           label="Quantity"
                           htmlFor={`bed-quantity-${index}`}
-                          labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                          labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                         >
                           <FormInput
                             id={`bed-quantity-${index}`}
@@ -525,7 +525,7 @@ export default function RoomTypeEditorPage() {
                               ),
                             )
                           }
-                          className="h-12 rounded-[8px] border border-[#e4e4e7] px-3 text-[10px] font-bold text-[#b91c1c] hover:bg-red-50"
+                          className="h-12 rounded-[8px] border border-border px-3 text-[10px] font-bold text-red-700 dark:text-red-200 hover:bg-red-50 dark:hover:bg-red-950"
                         >
                           Remove
                         </button>
@@ -540,14 +540,14 @@ export default function RoomTypeEditorPage() {
                         { bedType: "Queen", quantity: 1 },
                       ])
                     }
-                    className="h-9 rounded-[8px] border border-[#e4e4e7] px-3 text-[10px] font-bold text-[#52525b] hover:bg-[#fafafa]"
+                    className="h-9 rounded-[8px] border border-border px-3 text-[10px] font-bold text-muted-foreground hover:bg-background"
                   >
                     Add Bed Configuration
                   </button>
                   {roomTypeId && (
                     <Link
                       to={roomManagementPath(roomTypeId)}
-                      className="ml-2 inline-flex h-9 items-center rounded-[8px] bg-[#fff7ed] px-3 text-[10px] font-bold text-[#783200] hover:bg-[#ffedd5]"
+                      className="ml-2 inline-flex h-9 items-center rounded-[8px] bg-brand-subtle px-3 text-[10px] font-bold text-brand-accent-text hover:bg-brand-subtle"
                     >
                       Manage Physical Units
                     </Link>
@@ -564,8 +564,8 @@ export default function RoomTypeEditorPage() {
                         key={amenity}
                         className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-[8px] border px-3 py-2 text-[10px] font-semibold ${
                           checked
-                            ? "border-[#fdba74] bg-[#fff7ed] text-[#783200]"
-                            : "border-[#e4e4e7] text-[#52525b] hover:bg-[#fafafa]"
+                            ? "border-brand-primary-dark bg-brand-subtle text-brand-accent-text"
+                            : "border-border text-muted-foreground hover:bg-background"
                         }`}
                       >
                         <input
@@ -581,7 +581,7 @@ export default function RoomTypeEditorPage() {
                                 : [...(effectiveForm.amenities ?? []), amenity],
                             )
                           }
-                          className="size-4 accent-[#c84b09]"
+                          className="size-4 accent-brand-primary"
                         />
                         {amenity}
                       </label>
@@ -592,18 +592,18 @@ export default function RoomTypeEditorPage() {
 
               {activeSection === "images" && (
                 <div className="mt-5">
-                  <div className="grid min-h-32 place-items-center rounded-[10px] border-2 border-dashed border-[#e4e4e7] bg-[#fafafa] px-4 py-6 text-center">
+                  <div className="grid min-h-32 place-items-center rounded-[10px] border-2 border-dashed border-border bg-background px-4 py-6 text-center">
                     <div>
-                      <p className="text-[11px] font-bold text-[#52525b]">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         Room photos are managed per physical room
                       </p>
-                      <p className="mt-1 text-[10px] text-[#71717a]">
+                      <p className="mt-1 text-[10px] text-muted-foreground">
                         Open Room Management to upload, reorder, or set primary room images.
                       </p>
                       {roomTypeId && (
                         <Link
                           to={roomManagementPath(roomTypeId)}
-                          className="mt-3 inline-flex h-9 items-center rounded-[8px] bg-[#c84b09] px-4 text-[10px] font-bold text-white hover:bg-[#9f3b07]"
+                          className="mt-3 inline-flex h-9 items-center rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-4 text-[10px] font-bold text-white hover:bg-brand-primary-dark"
                         >
                           Manage Room Images
                         </Link>
@@ -614,42 +614,42 @@ export default function RoomTypeEditorPage() {
               )}
 
               {activeSection === "review" && (
-                <dl className="mt-5 grid gap-3 rounded-lg border border-[#e4e4e7] p-4 text-xs sm:grid-cols-2">
+                <dl className="mt-5 grid gap-3 rounded-lg border border-border p-4 text-xs sm:grid-cols-2">
                   <div>
-                    <dt className="text-[#71717a]">Hotel</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">{selectedHotel?.name}</dd>
+                    <dt className="text-muted-foreground">Hotel</dt>
+                    <dd className="mt-1 font-semibold text-foreground">{selectedHotel?.name}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#71717a]">Room type</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">{effectiveForm.name || "—"}</dd>
+                    <dt className="text-muted-foreground">Room type</dt>
+                    <dd className="mt-1 font-semibold text-foreground">{effectiveForm.name || "—"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#71717a]">Room size</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">{effectiveForm.roomSizeSquareMeters || "—"} m²</dd>
+                    <dt className="text-muted-foreground">Room size</dt>
+                    <dd className="mt-1 font-semibold text-foreground">{effectiveForm.roomSizeSquareMeters || "—"} m²</dd>
                   </div>
                   <div>
-                    <dt className="text-[#71717a]">Guest capacity</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">{effectiveForm.capacity} guests</dd>
+                    <dt className="text-muted-foreground">Guest capacity</dt>
+                    <dd className="mt-1 font-semibold text-foreground">{effectiveForm.capacity} guests</dd>
                   </div>
                   <div>
-                    <dt className="text-[#71717a]">Beds</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">
+                    <dt className="text-muted-foreground">Beds</dt>
+                    <dd className="mt-1 font-semibold text-foreground">
                       {(effectiveForm.beds ?? []).map((bed) => `${bed.quantity} × ${bed.bedType}`).join(", ") || "None selected"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#71717a]">Amenities</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">
+                    <dt className="text-muted-foreground">Amenities</dt>
+                    <dd className="mt-1 font-semibold text-foreground">
                       {(effectiveForm.amenities ?? []).join(", ") || "None selected"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#71717a]">Physical rooms</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">{roomType?.physicalRoomCount ?? 0}</dd>
+                    <dt className="text-muted-foreground">Physical rooms</dt>
+                    <dd className="mt-1 font-semibold text-foreground">{roomType?.physicalRoomCount ?? 0}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#71717a]">Nightly price</dt>
-                    <dd className="mt-1 font-semibold text-[#18181b]">{PAYMENT_CURRENCY} {effectiveForm.pricePerNight}</dd>
+                    <dt className="text-muted-foreground">Nightly price</dt>
+                    <dd className="mt-1 font-semibold text-foreground">{PAYMENT_CURRENCY} {effectiveForm.pricePerNight}</dd>
                   </div>
                 </dl>
               )}
@@ -660,7 +660,7 @@ export default function RoomTypeEditorPage() {
                     <FormField
                       label={`Price Per Night (${PAYMENT_CURRENCY})`}
                       htmlFor="room-type-price"
-                      labelClassName="mb-2 block text-[10px] font-bold text-[#52525b]"
+                      labelClassName="mb-2 block text-[10px] font-bold text-muted-foreground"
                     >
                       <FormInput
                         id="room-type-price"
@@ -676,19 +676,19 @@ export default function RoomTypeEditorPage() {
                     </FormField>
                   </div>
                   {roomTypeId && (
-                    <div className="rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] p-4">
-                      <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                    <div className="rounded-[10px] border border-border bg-background p-4">
+                      <p className="text-[9px] font-bold uppercase text-muted-foreground">
                         Physical units
                       </p>
-                      <p className="mt-2 text-[20px] font-bold text-[#18181b]">
+                      <p className="mt-2 text-[20px] font-bold text-foreground">
                         {roomType?.physicalRoomCount ?? 0}
                       </p>
-                      <p className="mt-1 text-[10px] text-[#71717a]">
+                      <p className="mt-1 text-[10px] text-muted-foreground">
                         {roomType?.activeRoomCount ?? 0} active
                       </p>
                       <Link
                         to={roomManagementPath(roomTypeId)}
-                        className="mt-3 inline-flex h-8 items-center rounded-[7px] border border-[#e4e4e7] bg-white px-3 text-[10px] font-bold text-[#52525b] hover:bg-[#fff7ed]"
+                        className="mt-3 inline-flex h-8 items-center rounded-[7px] border border-border bg-card px-3 text-[10px] font-bold text-muted-foreground hover:bg-brand-subtle"
                       >
                         Manage Units
                       </Link>
@@ -697,14 +697,14 @@ export default function RoomTypeEditorPage() {
                 </div>
               )}
             </form>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#f4f4f5] pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                 <Link
                   to={`${routes.roomTypes}?hotelId=${encodeURIComponent(effectiveForm.hotelId)}`}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-[#e4e4e7] bg-white px-4 py-2 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa]"
+                  className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-background"
                 >
                   Back
                 </Link>
-                <span className="text-[11px] text-[#71717a]">
+                <span className="text-[11px] text-muted-foreground">
                   {activeSection === "general"
                     ? "Step 1 of 6"
                     : activeSection === "beds"
@@ -721,7 +721,7 @@ export default function RoomTypeEditorPage() {
                   form="room-type-editor"
                   type="submit"
                   disabled={saving || (!isEditing && !effectiveForm.hotelId)}
-                  className="inline-flex min-h-10 items-center rounded-lg bg-[#c84b09] px-5 py-2 text-xs font-semibold text-white hover:bg-[#a83e06] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-10 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-5 py-2 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving
                     ? "Saving..."

@@ -22,14 +22,15 @@ export default function ModalFormActions({
         variant="outline"
         onClick={onCancel}
         disabled={saving}
-        className="h-11 w-full rounded-lg px-4 text-sm font-medium text-slate-700 sm:w-auto"
+        className="h-11 w-full rounded-lg px-4 text-sm font-medium text-foreground sm:w-auto"
       >
         Cancel
       </Button>
       <Button
         type="submit"
         disabled={saving}
-        className="h-11 w-full rounded-lg bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800 sm:w-auto"
+        variant="brand"
+        className="h-11 w-full rounded-lg px-4 text-sm font-semibold sm:w-auto"
       >
         {saving ? savingLabel : submitLabel}
       </Button>

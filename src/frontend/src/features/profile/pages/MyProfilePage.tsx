@@ -123,29 +123,29 @@ export default function MyProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafafa] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-[1350px] space-y-4">
         <header>
-          <h1 className="text-[24px] font-bold tracking-[-0.35px] text-[#18181b]">
+          <h1 className="text-[24px] font-bold tracking-[-0.35px] text-foreground">
             My Profile
           </h1>
-          <p className="mt-1 text-[12px] text-[#71717a]">
+          <p className="mt-1 text-[12px] text-muted-foreground">
             Manage your personal details and stay preferences.
           </p>
         </header>
 
-        <section className="flex flex-wrap items-center gap-4 rounded-[12px] border border-[#e4e4e7] bg-white p-4 sm:p-5">
+        <section className="flex flex-wrap items-center gap-4 rounded-[12px] border border-border bg-card p-4 sm:p-5">
           <img
             src="/images/login-lobby.png"
             alt=""
-            className="h-14 w-14 rounded-full border-2 border-[#c84b09] object-cover"
+            className="h-14 w-14 rounded-full border-2 border-brand-primary object-cover"
           />
           <div className="min-w-0">
-            <h2 className="text-[16px] font-bold text-[#18181b]">
+            <h2 className="text-[16px] font-bold text-foreground">
               {[profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Rezerv traveler"}
             </h2>
-            <p className="mt-1 truncate text-[12px] text-[#71717a]">{profile.email}</p>
-            <p className="mt-1 text-[11px] text-[#71717a]">
+            <p className="mt-1 truncate text-[12px] text-muted-foreground">{profile.email}</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
               {profile.countryOrRegion || "Complete your profile to personalize your stays."}
             </p>
           </div>
@@ -153,11 +153,11 @@ export default function MyProfilePage() {
 
         <form
           onSubmit={(event) => void handleSavePersonalInformation(event)}
-          className="rounded-[12px] border border-[#e4e4e7] bg-white p-4 sm:p-5"
+          className="rounded-[12px] border border-border bg-card p-4 sm:p-5"
         >
-          <div className="border-b border-[#f4f4f5] pb-3">
-            <h2 className="text-[16px] font-semibold text-[#18181b]">Personal Information</h2>
-            <p className="mt-1 text-[11px] text-[#71717a]">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-[16px] font-semibold text-foreground">Personal Information</h2>
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Manage the contact details associated with your account.
             </p>
           </div>
@@ -177,7 +177,7 @@ export default function MyProfilePage() {
               required
               autoComplete="family-name"
             />
-            <label className="text-[10px] font-semibold text-[#52525b]">
+            <label className="text-[10px] font-semibold text-muted-foreground">
               Email Address
               <input
                 type="email"
@@ -203,7 +203,7 @@ export default function MyProfilePage() {
               value={profile.dateOfBirth ?? ""}
               onChange={(value) => updateProfile("dateOfBirth", value || null)}
             />
-            <label className="text-[10px] font-semibold text-[#52525b]">
+            <label className="text-[10px] font-semibold text-muted-foreground">
               Country / Region
               <select
                 value={profile.countryOrRegion ?? ""}
@@ -222,11 +222,11 @@ export default function MyProfilePage() {
           {personalError && (
             <ErrorMessage
               message={personalError}
-              className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
+              className="mt-3 rounded-lg bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
             />
           )}
           {personalSaved && (
-            <p role="status" className="mt-3 text-[11px] font-medium text-green-700">
+            <p role="status" className="mt-3 text-[11px] font-medium text-green-700 dark:text-green-200">
               Personal details saved.
             </p>
           )}
@@ -234,7 +234,7 @@ export default function MyProfilePage() {
             <button
               type="submit"
               disabled={savingPersonal}
-              className="h-9 rounded-[8px] bg-[#c84b09] px-4 text-[11px] font-semibold text-white hover:bg-[#9f3b07] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="h-9 rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-4 text-[11px] font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {savingPersonal ? "Saving..." : "Save Personal Details"}
             </button>
@@ -244,15 +244,15 @@ export default function MyProfilePage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <form
             onSubmit={(event) => void handleSavePreferences(event)}
-            className="flex flex-col rounded-[12px] border border-[#e4e4e7] bg-white p-4 sm:p-5"
+            className="flex flex-col rounded-[12px] border border-border bg-card p-4 sm:p-5"
           >
-            <div className="border-b border-[#f4f4f5] pb-3">
-              <h2 className="text-[16px] font-semibold text-[#18181b]">Stay Preferences</h2>
-              <p className="mt-1 text-[11px] text-[#71717a]">
+            <div className="border-b border-border pb-3">
+              <h2 className="text-[16px] font-semibold text-foreground">Stay Preferences</h2>
+              <p className="mt-1 text-[11px] text-muted-foreground">
                 Save your default bed, floor, and room requests.
               </p>
             </div>
-            <label className="mt-4 text-[10px] font-semibold text-[#52525b]">
+            <label className="mt-4 text-[10px] font-semibold text-muted-foreground">
               Preferred Bed Type
               <select
                 value={profile.preferredBedType ?? ""}
@@ -265,7 +265,7 @@ export default function MyProfilePage() {
                 ))}
               </select>
             </label>
-            <label className="mt-3 text-[10px] font-semibold text-[#52525b]">
+            <label className="mt-3 text-[10px] font-semibold text-muted-foreground">
               Floor & Quietness
               <select
                 value={profile.floorPreference ?? ""}
@@ -279,7 +279,7 @@ export default function MyProfilePage() {
                 <option>Low floor</option>
               </select>
             </label>
-            <label className="mt-3 text-[10px] font-semibold text-[#52525b]">
+            <label className="mt-3 text-[10px] font-semibold text-muted-foreground">
               Default Special Request
               <textarea
                 value={profile.specialRequests ?? ""}
@@ -292,11 +292,11 @@ export default function MyProfilePage() {
             {preferencesError && (
               <ErrorMessage
                 message={preferencesError}
-                className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
+                className="mt-3 rounded-lg bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
               />
             )}
             {preferencesSaved && (
-              <p role="status" className="mt-3 text-[11px] font-medium text-green-700">
+              <p role="status" className="mt-3 text-[11px] font-medium text-green-700 dark:text-green-200">
                 Stay preferences saved.
               </p>
             )}
@@ -304,30 +304,30 @@ export default function MyProfilePage() {
               <button
                 type="submit"
                 disabled={savingPreferences}
-                className="h-9 rounded-[8px] bg-[#c84b09] px-4 text-[11px] font-semibold text-white hover:bg-[#9f3b07] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                className="h-9 rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-4 text-[11px] font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {savingPreferences ? "Saving..." : "Save Preferences"}
               </button>
             </div>
           </form>
 
-          <section className="flex flex-col rounded-[12px] border border-[#e4e4e7] bg-white p-4 sm:p-5">
-            <div className="flex items-start justify-between border-b border-[#f4f4f5] pb-3">
+          <section className="flex flex-col rounded-[12px] border border-border bg-card p-4 sm:p-5">
+            <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#18181b]">Payment Methods</h2>
-                <p className="mt-1 text-[11px] text-[#71717a]">
+                <h2 className="text-[16px] font-semibold text-foreground">Payment Methods</h2>
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   Payment details are entered securely at checkout.
                 </p>
               </div>
-              <LockKeyhole size={15} className="mt-1 text-green-600" aria-label="Secure checkout" />
+              <LockKeyhole size={15} className="mt-1 text-green-700 dark:text-green-300" aria-label="Secure checkout" />
             </div>
-            <div className="my-auto flex items-center gap-3 py-6 text-[12px] text-[#71717a]">
-              <CreditCard size={18} className="shrink-0 text-[#a1a1aa]" aria-hidden="true" />
+            <div className="my-auto flex items-center gap-3 py-6 text-[12px] text-muted-foreground">
+              <CreditCard size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
               <p>Saved cards are not stored in your Rezerv profile. Add a payment method securely when booking.</p>
             </div>
             <Link
               to={routes.hotels}
-              className="flex h-9 items-center justify-center rounded-[8px] border border-[#e4e4e7] text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="flex h-9 items-center justify-center rounded-[8px] border border-border text-[11px] font-semibold text-muted-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Find a hotel to book
             </Link>
@@ -354,7 +354,7 @@ function ProfileTextField({
   autoComplete?: string;
 }) {
   return (
-    <label className="text-[10px] font-semibold text-[#52525b]">
+    <label className="text-[10px] font-semibold text-muted-foreground">
       {label}
       <input
         type={type}

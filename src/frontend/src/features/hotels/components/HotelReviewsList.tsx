@@ -25,12 +25,12 @@ export default function HotelReviewsList({
 
     return (
         <section className="mt-10">
-            <h2 className="mb-6 text-2xl font-bold text-slate-900">
+            <h2 className="mb-6 text-2xl font-bold text-foreground">
                 Guest Reviews ({reviews.length})
             </h2>
 
             {reviews.length === 0 ? (
-                <p className="text-slate-500">
+                <p className="text-muted-foreground">
                     No reviews yet. Be the first to review this hotel!
                 </p>
             ) : (
@@ -38,26 +38,26 @@ export default function HotelReviewsList({
                     {reviews.map((review) => (
                         <article
                             key={review.id}
-                            className="rounded-xl border border-slate-200 bg-white p-5"
+                            className="rounded-xl border border-border bg-card p-5"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h3 className="font-semibold text-slate-900">
+                                <h3 className="font-semibold text-foreground">
                                     {review.userName}
                                 </h3>
 
-                                <span className="text-sm text-slate-500">
+                                <span className="text-sm text-muted-foreground">
                                     {formatBookingDate(review.createdAt)}
                                 </span>
                             </div>
 
-                            <div className="mt-2 text-yellow-500">
+                            <div className="mt-2 text-amber-700 dark:text-amber-300">
                                 {"★".repeat(review.rating)}
-                                <span className="text-slate-300">
+                                <span className="text-muted-foreground">
                                     {"★".repeat(5 - review.rating)}
                                 </span>
                             </div>
 
-                            <p className="mt-3 leading-7 text-slate-700">
+                            <p className="mt-3 leading-7 text-foreground">
                                 {review.comment}
                             </p>
                         </article>

@@ -45,8 +45,8 @@ const BookingCheckoutPage = lazy(() => import("../../features/bookings/pages/Boo
 function RouteLoadingFallback() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-16" role="status">
-      <div className="h-6 w-48 animate-pulse rounded bg-slate-200" />
-      <p className="mt-4 text-sm text-slate-500">Loading page...</p>
+      <div className="h-6 w-48 animate-pulse rounded bg-muted" />
+      <p className="mt-4 text-sm text-muted-foreground">Loading page...</p>
     </div>
   );
 }

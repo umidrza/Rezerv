@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../../shared/i18n";
@@ -41,6 +41,7 @@ export default function Header({
 
   const navigate = useNavigate();
   const location = useLocation();
+  const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
 
   const [logoutError, setLogoutError] = useState("");
   const [openMenuLocationKey, setOpenMenuLocationKey] = useState<string | null>(
@@ -76,7 +77,10 @@ export default function Header({
     if (!menuOpen) return;
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") {
+        closeMenu();
+        mobileMenuToggleRef.current?.focus();
+      }
     };
 
     document.addEventListener("keydown", handleEscape);
@@ -103,8 +107,8 @@ export default function Header({
   const linkClass = (path: string) =>
     `relative whitespace-nowrap px-1 py-5 text-sm font-semibold transition-colors ${
       location.pathname === path
-        ? "text-[#783200] after:absolute after:bottom-3 after:left-0 after:h-[2px] after:w-full after:bg-[#c84b09]"
-        : "text-[#52525b] hover:text-[#18181b]"
+        ? "text-brand-accent-text after:absolute after:bottom-3 after:left-0 after:h-[2px] after:w-full after:bg-brand-primary"
+        : "text-muted-foreground hover:text-foreground"
     }`;
 
   const publicLinks = publicNavigationLinks.map((link) => (
@@ -152,7 +156,7 @@ export default function Header({
             : link.label;
 
           const className =
-            "block w-full rounded-lg px-4 py-3 text-sm font-semibold text-[#52525b] hover:bg-[#f4f4f5]";
+            "block w-full rounded-lg px-4 py-3 text-sm font-semibold text-muted-foreground hover:bg-surface-hover";
 
           return "to" in link ? (
             <Link
@@ -187,7 +191,7 @@ export default function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#e4e4e7] bg-white">
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-card">
         <div
           className={`relative mx-auto flex h-16 w-full items-center px-4 sm:px-6 ${
             isSidebarPage ? "lg:px-4" : ""
@@ -203,7 +207,7 @@ export default function Header({
                 }
                 aria-expanded={!sidebarCollapsed}
                 onClick={onToggleSidebar}
-                className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#52525b] transition hover:bg-[#f4f4f5] lg:flex"
+                className="hidden h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-surface-hover lg:flex"
               >
                 <Menu size={20} />
               </button>
@@ -211,6 +215,7 @@ export default function Header({
 
             <button
               type="button"
+              ref={mobileMenuToggleRef}
               aria-label={menuOpen ? "Close navigation" : "Open navigation"}
               aria-expanded={menuOpen}
               aria-controls="mobile-navigation"
@@ -219,10 +224,50 @@ export default function Header({
                   currentKey === location.key ? null : location.key,
                 )
               }
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#52525b] transition hover:bg-[#f4f4f5] lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-surface-hover lg:hidden"
             >
               {menuOpen ? <X size={21} /> : <Menu size={21} />}
             </button>
+
+            {menuOpen && (
+              <>
+                <button
+                  type="button"
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  onClick={() => {
+                    closeMenu();
+                    mobileMenuToggleRef.current?.focus();
+                  }}
+                  className="fixed inset-x-0 bottom-0 top-16 z-40 bg-transparent lg:hidden"
+                />
+
+                <nav
+                  id="mobile-navigation"
+                  aria-label="Mobile navigation"
+                  className="absolute left-0 right-0 top-full z-50 flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-border bg-card p-4 shadow-lg lg:hidden"
+                >
+                  {isLoading ? (
+                    <NavbarActions
+                      isLoading
+                      mobile
+                    />
+                  ) : (
+                    <>
+                      {mobileLinks}
+
+                      {!isAuthenticated && (
+                        <NavbarActions
+                          isLoading={false}
+                          mobile
+                          onNavigate={closeMenu}
+                        />
+                      )}
+                    </>
+                  )}
+                </nav>
+              </>
+            )}
 
             <NavbarBrand onNavigate={closeMenu} />
           </div>
@@ -239,10 +284,10 @@ export default function Header({
 
           {/* PORTAL: Current section */}
           {isSidebarPage && (
-            <div className="ml-5 hidden min-w-0 items-center gap-3 border-l border-[#e4e4e7] pl-5 text-xs text-[#71717a] sm:flex">
+            <div className="ml-5 hidden min-w-0 items-center gap-3 border-l border-border pl-5 text-xs text-muted-foreground sm:flex">
               {isHotelManager ? (
                 <>
-                  <span className="rounded-full bg-[#fff7ed] px-3 py-1 font-semibold text-[#783200]">
+                  <span className="rounded-full bg-brand-subtle px-3 py-1 font-semibold text-brand-accent-text">
                     Manager
                   </span>
                   <span>Overview</span>
@@ -255,7 +300,7 @@ export default function Header({
 
               <span>/</span>
 
-              <span className="truncate font-semibold text-[#18181b]">
+              <span className="truncate font-semibold text-foreground">
                 {activeSidebarLink?.translationKey
                   ? t(activeSidebarLink.translationKey)
                   : (activeSidebarLink?.label ?? "Rezerv")}
@@ -282,52 +327,9 @@ export default function Header({
             ) : (
               <NavbarActions
                 isLoading={isLoading}
-                isAuthenticated={isAuthenticated}
-                onLogout={handleLogout}
               />
             )}
           </div>
-
-          {/* MOBILE NAVIGATION DRAWER */}
-          {menuOpen && (
-            <>
-              <button
-                type="button"
-                aria-label="Close navigation menu"
-                onClick={closeMenu}
-                className="fixed inset-x-0 bottom-0 top-16 z-40 bg-transparent lg:hidden"
-              />
-
-              <nav
-                id="mobile-navigation"
-                aria-label="Mobile navigation"
-                className="absolute left-0 right-0 top-full z-50 flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-[#e4e4e7] bg-white p-4 shadow-lg lg:hidden"
-              >
-                {isLoading ? (
-                  <NavbarActions
-                    isLoading
-                    isAuthenticated={false}
-                    onLogout={handleLogout}
-                    mobile
-                  />
-                ) : (
-                  <>
-                    {mobileLinks}
-
-                    {!isAuthenticated && (
-                      <NavbarActions
-                        isLoading={false}
-                        isAuthenticated={false}
-                        onLogout={handleLogout}
-                        mobile
-                        onNavigate={closeMenu}
-                      />
-                    )}
-                  </>
-                )}
-              </nav>
-            </>
-          )}
         </div>
 
         {/* LOGOUT ERROR */}
@@ -335,7 +337,7 @@ export default function Header({
           <div className="absolute right-4 top-full z-[60] mt-2 sm:right-6">
             <ErrorMessage
               message={logoutError}
-              className="text-sm text-red-600"
+              className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-destructive shadow-lg"
             />
           </div>
         )}

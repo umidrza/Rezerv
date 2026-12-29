@@ -157,8 +157,8 @@ export default function NotificationsPage() {
 
   if (notificationsState.error) {
     return (
-      <div className="min-h-screen bg-[#fafafa] px-4 py-8 sm:px-6 lg:px-8">
-        <ErrorMessage message={notificationsState.error} className="mx-auto max-w-5xl rounded-xl bg-white p-4 text-sm text-red-600" />
+      <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
+        <ErrorMessage message={notificationsState.error} className="mx-auto max-w-5xl rounded-xl bg-card p-4 text-sm text-red-600 dark:text-red-300" />
       </div>
     );
   }
@@ -172,14 +172,14 @@ export default function NotificationsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] px-4 py-6 sm:px-6 lg:px-6">
+    <div className="min-h-screen bg-background px-4 py-6 sm:px-6 lg:px-6">
       <div className="mx-auto w-full max-w-[1350px]">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e4e4e7] pb-4">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
           <div>
-            <h1 className="text-[26px] font-bold leading-8 tracking-[-0.4px] text-[#18181b]">
+            <h1 className="text-[26px] font-bold leading-8 tracking-[-0.4px] text-foreground">
               Notifications
             </h1>
-            <p className="mt-1 text-[12px] text-[#71717a]">
+            <p className="mt-1 text-[12px] text-muted-foreground">
               Stay updated on check-ins, bookings, price changes, and account activity.
             </p>
           </div>
@@ -188,7 +188,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => void handleMarkAllRead()}
               disabled={notifications.unreadCount === 0 || processingId !== null}
-              className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#c84b09] px-3 text-[11px] font-semibold text-white hover:bg-[#9f3b07] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-3 text-[11px] font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <CheckCheck size={14} aria-hidden="true" />
               Mark all as read
@@ -197,7 +197,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={openPreferences}
               disabled={preferencesState.loading || Boolean(preferencesState.error)}
-              className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[#e4e4e7] bg-white px-3 text-[11px] font-semibold text-[#27272a] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-[11px] font-semibold text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <SlidersHorizontal size={14} aria-hidden="true" />
               Preferences
@@ -216,7 +216,7 @@ export default function NotificationsPage() {
           </div>
         )}
 
-        <div className="mt-4 flex gap-2 overflow-x-auto border-b border-[#e4e4e7] pb-3" role="tablist" aria-label="Filter notifications">
+        <div className="mt-4 flex gap-2 overflow-x-auto border-b border-border pb-3" role="tablist" aria-label="Filter notifications">
           {tabs.map((tab) => (
             <button
               key={tab.filter}
@@ -226,10 +226,10 @@ export default function NotificationsPage() {
               aria-selected={activeFilter === tab.filter}
               aria-controls="notification-list"
               onClick={() => setActiveFilter(tab.filter)}
-              className={`shrink-0 rounded-[8px] border px-3 py-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] ${
+              className={`shrink-0 rounded-[8px] border px-3 py-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                 activeFilter === tab.filter
-                  ? "border-[#c84b09] bg-[#c84b09] text-white"
-                  : "border-[#e4e4e7] bg-white text-[#52525b] hover:bg-[#fff7ed] hover:text-[#783200]"
+                  ? "border-brand-primary bg-brand-primary dark:text-brand-primary-foreground text-white"
+                  : "border-border bg-card text-muted-foreground hover:bg-brand-subtle hover:text-brand-accent-text"
               }`}
             >
               {tab.label} ({tab.count})
@@ -244,12 +244,12 @@ export default function NotificationsPage() {
           className="mt-4 space-y-2"
         >
           {visibleNotifications.length === 0 ? (
-            <div className="rounded-[12px] border border-[#e4e4e7] bg-white p-8 text-center">
-              <Bell size={22} className="mx-auto text-[#a1a1aa]" aria-hidden="true" />
-              <h2 className="mt-3 text-[15px] font-semibold text-[#18181b]">
+            <div className="rounded-[12px] border border-border bg-card p-8 text-center">
+              <Bell size={22} className="mx-auto text-muted-foreground" aria-hidden="true" />
+              <h2 className="mt-3 text-[15px] font-semibold text-foreground">
                 {activeFilter === "Unread" ? "You're all caught up" : "No notifications yet"}
               </h2>
-              <p className="mt-1 text-[12px] text-[#71717a]">
+              <p className="mt-1 text-[12px] text-muted-foreground">
                 {activeFilter === "Unread"
                   ? "Unread notifications will appear here."
                   : "Updates related to your account and stays will appear here."}
@@ -266,7 +266,7 @@ export default function NotificationsPage() {
             ))
           )}
           {notifications.totalCount > notifications.items.length && (
-            <p className="pt-2 text-center text-[11px] text-[#a1a1aa]">
+            <p className="pt-2 text-center text-[11px] text-muted-foreground">
               Showing the latest {notifications.items.length} of {notifications.totalCount} notifications.
             </p>
           )}
@@ -309,12 +309,12 @@ function NotificationCard({
         : Shield;
   const iconTone =
     notification.category === "Bookings" && notification.badgeText === "Completed"
-      ? "bg-[#eefbf2] text-[#15803d]"
+      ? "bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-200"
       : notification.category === "PriceAlerts"
-        ? "bg-[#fff7ed] text-[#c84b09]"
+        ? "bg-brand-subtle text-brand-primary"
         : notification.category === "Security"
-          ? "bg-[#f4f4f5] text-[#52525b]"
-          : "bg-[#fff7ed] text-[#c84b09]";
+          ? "bg-surface-hover text-muted-foreground"
+          : "bg-brand-subtle text-brand-primary";
   const actionLabel =
     notification.category === "PriceAlerts"
       ? "View Hotel"
@@ -328,10 +328,10 @@ function NotificationCard({
 
   return (
     <article
-      className={`rounded-[12px] border bg-white p-3.5 sm:p-4 ${
+      className={`rounded-[12px] border bg-card p-3.5 sm:p-4 ${
         notification.isRead
-          ? "border-[#e4e4e7]"
-          : "border-[#c84b09]"
+          ? "border-border"
+          : "border-brand-primary"
       }`}
     >
       <div className="flex items-start gap-3">
@@ -341,20 +341,20 @@ function NotificationCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {!notification.isRead && (
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c84b09]" aria-label="Unread" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-primary dark:text-brand-primary-foreground" aria-label="Unread" />
             )}
-            <h2 className="text-[14px] font-semibold leading-5 text-[#27272a]">
+            <h2 className="text-[14px] font-semibold leading-5 text-foreground">
               {notification.title}
             </h2>
             {notification.badgeText && (
               <span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${
                 notification.badgeText === "Completed"
-                  ? "bg-[#f4f4f5] text-[#52525b]"
+                  ? "bg-surface-hover text-muted-foreground"
                   : notification.badgeText === "Saved Hotel"
-                    ? "bg-[#eefbf2] text-[#166534]"
+                    ? "bg-green-50 dark:bg-green-950 text-green-800 dark:text-green-200"
                     : notification.badgeText === "Pending"
-                      ? "bg-[#fff7ed] text-[#9a3412]"
-                      : "bg-[#fff7ed] text-[#783200]"
+                      ? "bg-brand-subtle text-brand-accent-text"
+                      : "bg-brand-subtle text-brand-accent-text"
               }`}>
                 {notification.badgeText}
               </span>
@@ -364,26 +364,26 @@ function NotificationCard({
                 type="button"
                 onClick={onMarkRead}
                 disabled={processing}
-                className="ml-auto rounded-[7px] border border-[#e4e4e7] px-2.5 py-1 text-[9px] font-semibold text-[#27272a] hover:bg-[#fafafa] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                className="ml-auto rounded-[7px] border border-border px-2.5 py-1 text-[9px] font-semibold text-foreground hover:bg-background disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {processing ? "Saving..." : "Mark as read"}
               </button>
             )}
           </div>
-          <p className="mt-1 text-[11px] leading-[1.55] text-[#71717a]">
+          <p className="mt-1 text-[11px] leading-[1.55] text-muted-foreground">
             {notification.message}
             {notification.pricePerNight !== null && (
-              <> Now from <strong className="font-semibold text-[#52525b]">{formatCurrency(notification.pricePerNight)}/night</strong>.</>
+              <> Now from <strong className="font-semibold text-muted-foreground">{formatCurrency(notification.pricePerNight)}/night</strong>.</>
             )}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-[#71717a]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-muted-foreground">
             <time dateTime={notification.createdAt}>
               {formatRelativeTime(notification.createdAt)}
             </time>
             {notification.targetUrl && isInternalTarget(notification.targetUrl) && (
               <Link
                 to={notification.targetUrl}
-                className="font-semibold text-[#783200] hover:text-[#c84b09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                className="font-semibold text-brand-accent-text hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {actionLabel} →
               </Link>
@@ -445,14 +445,14 @@ function NotificationPreferencesDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="notification-preferences-title"
-        className="w-full max-w-lg rounded-[14px] border border-[#e4e4e7] bg-white p-5 shadow-xl"
+        className="w-full max-w-lg rounded-[14px] border border-border bg-card p-5 shadow-xl"
       >
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="notification-preferences-title" className="text-[18px] font-bold text-[#18181b]">
+            <h2 id="notification-preferences-title" className="text-[18px] font-bold text-foreground">
               Notification Preferences
             </h2>
-            <p className="mt-1 text-[11px] text-[#71717a]">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Choose which in-app updates you want to receive.
             </p>
           </div>
@@ -460,17 +460,17 @@ function NotificationPreferencesDialog({
             type="button"
             onClick={onClose}
             aria-label="Close preferences"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-[#52525b] hover:bg-[#f4f4f5] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-ring"
           >
             <X size={16} />
           </button>
         </header>
-        <div className="mt-4 divide-y divide-[#f4f4f5]">
+        <div className="mt-4 divide-y divide-border">
           {preferences.map((preference) => (
             <label key={preference.key} className="flex cursor-pointer items-start justify-between gap-4 py-3">
               <span>
-                <span className="block text-[12px] font-semibold text-[#27272a]">{preference.title}</span>
-                <span className="mt-0.5 block text-[10px] leading-4 text-[#71717a]">{preference.description}</span>
+                <span className="block text-[12px] font-semibold text-foreground">{preference.title}</span>
+                <span className="mt-0.5 block text-[10px] leading-4 text-muted-foreground">{preference.description}</span>
               </span>
               <input
                 type="checkbox"
@@ -478,18 +478,18 @@ function NotificationPreferencesDialog({
                 onChange={(event) =>
                   onChange({ ...draft, [preference.key]: event.target.checked })
                 }
-                className="mt-1 h-4 w-4 accent-[#c84b09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                className="mt-1 h-4 w-4 accent-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               />
             </label>
           ))}
         </div>
-        {error && <ErrorMessage message={error} className="mt-3 text-sm text-red-600" />}
-        {saved && <p className="mt-3 text-[11px] font-medium text-green-700" role="status">Preferences saved.</p>}
+        {error && <ErrorMessage message={error} className="mt-3 text-sm text-red-600 dark:text-red-300" />}
+        {saved && <p className="mt-3 text-[11px] font-medium text-green-700 dark:text-green-200" role="status">Preferences saved.</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-[8px] border border-[#e4e4e7] px-3 text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa]"
+            className="h-9 rounded-[8px] border border-border px-3 text-[11px] font-semibold text-muted-foreground hover:bg-background"
           >
             Cancel
           </button>
@@ -497,7 +497,7 @@ function NotificationPreferencesDialog({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="h-9 rounded-[8px] bg-[#c84b09] px-3 text-[11px] font-semibold text-white hover:bg-[#9f3b07] disabled:opacity-50"
+            className="h-9 rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-3 text-[11px] font-semibold text-white hover:bg-brand-primary-dark disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save preferences"}
           </button>

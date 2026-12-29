@@ -6,7 +6,7 @@ interface ErrorMessageProps {
 }
 
 const defaultClassName =
-    "rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600";
+    "rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive";
 
 export default function ErrorMessage({
     message,

@@ -34,7 +34,7 @@ export default function RoomImageCard({
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      className={`rounded-lg border border-slate-200 p-2 ${isDragged ? "opacity-60" : ""}`}
+      className={`rounded-lg border border-border p-2 ${isDragged ? "opacity-60" : ""}`}
     >
       <img
         src={getAssetUrl(image.imageUrl)}
@@ -43,12 +43,12 @@ export default function RoomImageCard({
         className="aspect-square w-full rounded-md object-cover"
       />
       <div className="mt-2 flex gap-1">
-        <button type="button" aria-label={`Move ${label} earlier`} onClick={onMoveEarlier} className="text-xs text-slate-700">Earlier</button>
-        <button type="button" aria-label={`Move ${label} later`} onClick={onMoveLater} className="text-xs text-slate-700">Later</button>
-        <button type="button" aria-label={image.isPrimary ? "Primary image" : `Set ${label} as primary`} onClick={onSetPrimary} className="flex-1 text-xs text-orange-700">
+        <button type="button" aria-label={`Move ${label} earlier`} onClick={onMoveEarlier} className="text-xs text-foreground">Earlier</button>
+        <button type="button" aria-label={`Move ${label} later`} onClick={onMoveLater} className="text-xs text-foreground">Later</button>
+        <button type="button" aria-label={image.isPrimary ? "Primary image" : `Set ${label} as primary`} onClick={onSetPrimary} className="flex-1 text-xs text-brand-accent-text">
           {image.isPrimary ? "Primary" : "Set primary"}
         </button>
-        <button type="button" aria-label={`Delete ${label}`} onClick={onDelete} className="text-xs text-red-600">Delete</button>
+        <button type="button" aria-label={`Delete ${label}`} onClick={onDelete} className="text-xs text-red-600 dark:text-red-300">Delete</button>
       </div>
     </div>
   );

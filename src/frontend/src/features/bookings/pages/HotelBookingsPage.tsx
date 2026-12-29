@@ -226,14 +226,14 @@ export default function HotelBookingsPage() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-64px)] bg-[#fafafa]">
+        <div className="min-h-[calc(100vh-64px)] bg-background">
             <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
                 <header className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-[22px] font-bold leading-7 tracking-[-0.35px] text-[#18181b] sm:text-[24px]">
+                        <h1 className="text-[22px] font-bold leading-7 tracking-[-0.35px] text-foreground sm:text-[24px]">
                             Hotel Bookings
                         </h1>
-                        <p className="mt-1 text-[11px] text-[#71717a]">
+                        <p className="mt-1 text-[11px] text-muted-foreground">
                             Manage incoming guest stays, room assignments, and check-ins at this hotel.
                         </p>
                     </div>
@@ -242,7 +242,7 @@ export default function HotelBookingsPage() {
                             type="button"
                             onClick={exportReservations}
                             disabled={filteredBookings.length === 0}
-                            className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[#e4e4e7] bg-white px-3 text-[11px] font-semibold text-[#52525b] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-[#fafafa] disabled:opacity-50"
+                            className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-[11px] font-semibold text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-background disabled:opacity-50"
                         >
                             <Download size={13} aria-hidden="true" />
                             Export
@@ -250,7 +250,7 @@ export default function HotelBookingsPage() {
                         {hotelId && (
                             <Link
                                 to={hotelDetailsPath(hotelId)}
-                                className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#c84b09] px-3 text-[11px] font-bold text-white hover:bg-[#9f3b07]"
+                                className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-3 text-[11px] font-bold text-white hover:bg-brand-primary-dark"
                             >
                                 <Plus size={13} aria-hidden="true" />
                                 Walk-in Booking
@@ -295,23 +295,23 @@ export default function HotelBookingsPage() {
                     ].map((stat) => (
                         <article
                             key={stat.label}
-                            className="min-h-[88px] rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                            className="min-h-[88px] rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
                         >
-                            <p className="text-[9px] font-bold uppercase tracking-[0.04em] text-[#71717a]">
+                            <p className="text-[9px] font-bold uppercase tracking-[0.04em] text-muted-foreground">
                                 {stat.label}
                             </p>
-                            <p className="mt-2 text-[20px] font-bold leading-6 tracking-[-0.35px] text-[#18181b]">
+                            <p className="mt-2 text-[20px] font-bold leading-6 tracking-[-0.35px] text-foreground">
                                 {stat.value}
                             </p>
-                            <p className="mt-1 text-[9px] font-semibold text-[#783200]">
+                            <p className="mt-1 text-[9px] font-semibold text-brand-accent-text">
                                 {stat.hint}
                             </p>
                         </article>
                     ))}
                 </section>
 
-                <section className="mt-4 rounded-[12px] border border-[#e4e4e7] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f4f4f5] px-4 py-3">
+                <section className="mt-4 rounded-[12px] border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
                         <div className="flex max-w-full flex-wrap items-center gap-1" aria-label="Filter bookings">
                             {FILTERS.map((filter) => (
                                 <button
@@ -321,8 +321,8 @@ export default function HotelBookingsPage() {
                                     onClick={() => setActiveFilter(filter)}
                                     className={`h-8 rounded-[8px] px-3 text-[10px] font-semibold transition ${
                                         activeFilter === filter
-                                            ? "bg-[#fff7ed] text-[#783200]"
-                                            : "text-[#52525b] hover:bg-[#f4f4f5]"
+                                            ? "bg-brand-subtle text-brand-accent-text"
+                                            : "text-muted-foreground hover:bg-surface-hover"
                                     }`}
                                 >
                                     {filter}
@@ -335,14 +335,14 @@ export default function HotelBookingsPage() {
                                 <Search
                                     size={13}
                                     aria-hidden="true"
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717a]"
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                                 />
                                 <input
                                     type="search"
                                     value={searchTerm}
                                     onChange={(event) => setSearchTerm(event.target.value)}
                                     placeholder="Search guest, room, or RZ ID"
-                                    className="h-8 w-full rounded-[8px] border border-[#e4e4e7] bg-[#fafafa] pl-8 pr-3 text-[10px] text-[#18181b] outline-none placeholder:text-[#71717a] focus:border-[#c84b09]"
+                                    className="h-8 w-full rounded-[8px] border border-border bg-background pl-8 pr-3 text-[10px] text-foreground outline-none placeholder:text-muted-foreground focus:border-brand-primary"
                                 />
                             </label>
                             <label>
@@ -351,7 +351,7 @@ export default function HotelBookingsPage() {
                                     type="date"
                                     value={dateFilter}
                                     onChange={(event) => setDateFilter(event.target.value)}
-                                    className="h-8 rounded-[8px] border border-[#e4e4e7] bg-white px-2 text-[10px] text-[#52525b] outline-none focus:border-[#c84b09]"
+                                    className="h-8 rounded-[8px] border border-border bg-card px-2 text-[10px] text-muted-foreground outline-none focus:border-brand-primary"
                                 />
                             </label>
                         </div>
@@ -374,7 +374,7 @@ export default function HotelBookingsPage() {
                             <table className="w-full min-w-[820px] text-left">
                                 <caption className="sr-only">Hotel reservations</caption>
                                 <thead>
-                                    <tr className="h-9 border-b border-[#f4f4f5] bg-[#fafafa] text-[9px] font-bold uppercase tracking-[0.02em] text-[#71717a]">
+                                    <tr className="h-9 border-b border-border bg-background text-[9px] font-bold uppercase tracking-[0.02em] text-muted-foreground">
                                         <th scope="col" className="px-4">Booking ID</th>
                                         <th scope="col" className="px-3">Guest</th>
                                         <th scope="col" className="px-3">Room unit</th>
@@ -384,7 +384,7 @@ export default function HotelBookingsPage() {
                                         <th scope="col" className="px-4 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#f4f4f5]">
+                                <tbody className="divide-y divide-border">
                                     {filteredBookings.map((booking) => {
                                         const nights = calculateNights(
                                             booking.checkIn,
@@ -392,42 +392,42 @@ export default function HotelBookingsPage() {
                                         );
 
                                         return (
-                                            <tr key={booking.id} className="text-[10px] hover:bg-[#fafafa]">
-                                                <td className="whitespace-nowrap px-4 py-3 font-bold text-[#783200]">
+                                            <tr key={booking.id} className="text-[10px] hover:bg-background">
+                                                <td className="whitespace-nowrap px-4 py-3 font-bold text-brand-accent-text">
                                                     RZ-{booking.id.slice(-6).toUpperCase()}
                                                 </td>
                                                 <td className="px-3 py-3">
-                                                    <p className="font-semibold text-[#18181b]">Guest</p>
-                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                    <p className="font-semibold text-foreground">Guest</p>
+                                                    <p className="mt-0.5 text-[9px] text-muted-foreground">
                                                         {booking.numberOfGuests}{" "}
                                                         {booking.numberOfGuests === 1 ? "adult" : "guests"}
                                                     </p>
-                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                    <p className="mt-0.5 text-[9px] text-muted-foreground">
                                                         {booking.hotelName}
                                                     </p>
                                                 </td>
                                                 <td className="px-3 py-3">
-                                                    <p className="font-semibold text-[#18181b]">
+                                                    <p className="font-semibold text-foreground">
                                                         {booking.roomTypeName}
                                                     </p>
-                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                    <p className="mt-0.5 text-[9px] text-muted-foreground">
                                                         Unit {booking.roomNumber}
                                                     </p>
                                                 </td>
                                                 <td className="whitespace-nowrap px-3 py-3">
-                                                    <p className="font-semibold text-[#52525b]">
+                                                    <p className="font-semibold text-muted-foreground">
                                                         {formatBookingDate(booking.checkIn)} -{" "}
                                                         {formatBookingDate(booking.checkOut)}
                                                     </p>
-                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                    <p className="mt-0.5 text-[9px] text-muted-foreground">
                                                         {nights} {nights === 1 ? "night" : "nights"}
                                                     </p>
                                                 </td>
                                                 <td className="whitespace-nowrap px-3 py-3">
-                                                    <p className="font-bold text-[#18181b]">
+                                                    <p className="font-bold text-foreground">
                                                         {formatCurrency(booking.totalPrice)}
                                                     </p>
-                                                    <p className="mt-0.5 text-[9px] text-[#71717a]">
+                                                    <p className="mt-0.5 text-[9px] text-muted-foreground">
                                                         {booking.paymentStatus === "Paid"
                                                             ? "Paid online"
                                                             : booking.paymentStatus}
@@ -452,7 +452,7 @@ export default function HotelBookingsPage() {
                                                                         )
                                                                     }
                                                                     disabled={processingBookingId !== null}
-                                                                    className="h-7 rounded-[7px] bg-[#c84b09] px-3 text-[9px] font-bold text-white hover:bg-[#9f3b07] disabled:opacity-50"
+                                                                    className="h-7 rounded-[7px] bg-brand-primary dark:text-brand-primary-foreground px-3 text-[9px] font-bold text-white hover:bg-brand-primary-dark disabled:opacity-50"
                                                                 >
                                                                     {processingBookingId === booking.id &&
                                                                     processingAction === "approve"
@@ -468,7 +468,7 @@ export default function HotelBookingsPage() {
                                                                         )
                                                                     }
                                                                     disabled={processingBookingId !== null}
-                                                                    className="h-7 rounded-[7px] border border-[#ef4444] bg-white px-3 text-[9px] font-bold text-[#ef4444] hover:bg-red-50 disabled:opacity-50"
+                                                                    className="h-7 rounded-[7px] border border-destructive bg-card px-3 text-[9px] font-bold text-destructive hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-50"
                                                                 >
                                                                     Reject
                                                                 </button>
@@ -476,7 +476,7 @@ export default function HotelBookingsPage() {
                                                         ) : (
                                                             <Link
                                                                 to={`/bookings/${encodeURIComponent(booking.id)}`}
-                                                                className="inline-flex h-7 items-center rounded-[7px] border border-[#e4e4e7] px-3 text-[9px] font-bold text-[#52525b] hover:bg-[#f4f4f5]"
+                                                                className="inline-flex h-7 items-center rounded-[7px] border border-border px-3 text-[9px] font-bold text-muted-foreground hover:bg-surface-hover"
                                                             >
                                                                 Details
                                                             </Link>

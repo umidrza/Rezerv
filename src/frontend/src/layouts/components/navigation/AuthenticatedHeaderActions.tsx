@@ -63,7 +63,7 @@ export default function AuthenticatedHeaderActions({
     <div className="flex items-center gap-2">
       <Link
         to={searchStaysActionLink.to}
-        className="hidden h-9 items-center gap-2 rounded-[8px] border border-[#e4e4e7] px-3 text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa] md:flex"
+        className="hidden h-9 items-center gap-2 rounded-[8px] border border-border px-3 text-[11px] font-semibold text-muted-foreground hover:bg-surface-hover md:flex"
       >
         <Search size={14} />{" "}
         {searchStaysActionLink.label}
@@ -74,19 +74,19 @@ export default function AuthenticatedHeaderActions({
           notificationsNavigationLink.translationKey ??
             notificationsNavigationLink.label,
         )}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#52525b] hover:bg-[#f4f4f5]"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-hover"
       >
         <Bell size={16} />
         {unreadCountError ? (
           <span
             title="Unread notification count unavailable"
-            className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#dc2626] px-1 text-[9px] font-bold text-white"
+            className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-card bg-[#dc2626] px-1 text-[9px] font-bold text-white"
           >
             !
           </span>
         ) : (
           unreadCount > 0 && (
-            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#c84b09] px-1 text-[9px] font-bold text-white">
+            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-card bg-brand-primary px-1 text-[9px] font-bold text-brand-primary-foreground">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )
@@ -100,7 +100,7 @@ export default function AuthenticatedHeaderActions({
           aria-expanded={accountMenuOpen}
           aria-controls="authenticated-account-menu"
           onClick={() => setAccountMenuOpen((open) => !open)}
-          className="flex h-9 items-center gap-2 rounded-[8px] px-1 text-[11px] font-semibold text-[#18181b] hover:bg-[#f4f4f5]"
+          className="flex h-9 items-center gap-2 rounded-[8px] px-1 text-[11px] font-semibold text-foreground hover:bg-surface-hover"
         >
           <img
             src="/images/login-lobby.png"
@@ -119,7 +119,7 @@ export default function AuthenticatedHeaderActions({
           <nav
             id="authenticated-account-menu"
             aria-label="Account menu"
-            className="absolute right-0 top-full z-50 mt-2 flex min-w-48 flex-col rounded-[10px] border border-[#e4e4e7] bg-white p-1.5 shadow-lg"
+            className="absolute right-0 top-full z-50 mt-2 flex min-w-48 flex-col rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
           >
             {accountMenuLinks.map((link) =>
               "to" in link ? (
@@ -127,7 +127,7 @@ export default function AuthenticatedHeaderActions({
                   key={link.to}
                   to={link.to}
                   onClick={() => setAccountMenuOpen(false)}
-                  className="rounded-md px-3 py-2 text-left text-[12px] font-medium text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                  className="rounded-md px-3 py-2 text-left text-[12px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand-primary"
                 >
                   {link.translationKey ? t(link.translationKey) : link.label}
                 </Link>
@@ -140,7 +140,7 @@ export default function AuthenticatedHeaderActions({
                   setAccountMenuOpen(false);
                   onLogout();
                 }}
-                className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-[12px] font-medium text-[#52525b] hover:bg-[#f4f4f5] hover:text-[#18181b] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-[12px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand-primary"
               >
                 <LogOut size={14} />
                 {t("nav.signOut")}

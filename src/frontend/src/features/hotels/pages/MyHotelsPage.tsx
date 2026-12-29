@@ -200,16 +200,16 @@ export default function MyHotelsPage() {
                 description="Review property performance and manage your hotel profiles."
                 action={
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 text-xs font-semibold text-[#52525b]">
+                        <span className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">
                             All Properties
-                            <span className="rounded-full bg-[#fff7ed] px-2 py-0.5 text-[#783200]">
+                            <span className="rounded-full bg-brand-subtle px-2 py-0.5 text-brand-accent-text">
                                 {hotels.length}
                             </span>
                         </span>
                         {isHotelManager && (
                             <Link
                                 to={routes.newHotel}
-                                className="inline-flex min-h-10 items-center rounded-lg bg-[#c84b09] px-4 text-xs font-semibold text-white hover:bg-[#a63e08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                                className="inline-flex min-h-10 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-xs font-semibold text-white hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             >
                                 Add New Hotel
                             </Link>
@@ -227,7 +227,7 @@ export default function MyHotelsPage() {
             {success && (
                 <SuccessMessage
                     message={success}
-                    className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+                    className="mb-4 rounded-lg bg-green-50 dark:bg-green-950 px-4 py-3 text-sm text-green-700 dark:text-green-200"
                 />
             )}
 
@@ -235,7 +235,7 @@ export default function MyHotelsPage() {
                 <div className="mb-4">
                     <ErrorMessage
                         message={analyticsError}
-                        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                        className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
                     />
                 </div>
             )}
@@ -244,7 +244,7 @@ export default function MyHotelsPage() {
                 <div className="mb-4">
                     <ErrorMessage
                         message={registrationsState.error}
-                        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                        className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
                     />
                 </div>
             )}
@@ -255,11 +255,11 @@ export default function MyHotelsPage() {
                 ) && (
                 <section
                     aria-labelledby="hotel-registrations-title"
-                    className="mb-6 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                    className="mb-6 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
                 >
                     <h2
                         id="hotel-registrations-title"
-                        className="mb-3 text-sm font-semibold text-[#27272a]"
+                        className="mb-3 text-sm font-semibold text-foreground"
                     >
                         Hotel Registrations
                     </h2>
@@ -271,13 +271,13 @@ export default function MyHotelsPage() {
                             .map((registration) => (
                                 <li
                                     key={registration.id}
-                                    className="flex flex-col gap-3 rounded-lg border border-[#f4f4f5] p-3 sm:flex-row sm:items-center sm:justify-between"
+                                    className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <div className="min-w-0">
-                                        <p className="truncate text-sm font-semibold text-[#27272a]">
+                                        <p className="truncate text-sm font-semibold text-foreground">
                                             {registration.data.name || "Untitled hotel"}
                                         </p>
-                                        <p className="mt-1 text-xs text-[#71717a]">
+                                        <p className="mt-1 text-xs text-muted-foreground">
                                             {registration.status === "PendingReview"
                                                 ? "Awaiting administrator review"
                                                 : registration.status === "Rejected"
@@ -289,7 +289,7 @@ export default function MyHotelsPage() {
                                         registration.status === "Rejected") && (
                                         <Link
                                             to={`${routes.newHotel}?draftId=${encodeURIComponent(registration.id)}`}
-                                            className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-[#e4e4e7] px-3 text-xs font-semibold text-[#783200] hover:bg-[#fff7ed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                                            className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-border px-3 text-xs font-semibold text-brand-accent-text hover:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                         >
                                             Continue Registration
                                         </Link>
@@ -305,14 +305,14 @@ export default function MyHotelsPage() {
                     message={isHotelManager && registrationsState.data.length > 0
                         ? "No approved hotel profiles yet."
                         : "You don't manage any hotels yet."}
-                    className="rounded-xl border border-[#e4e4e7] bg-white p-10 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-                    messageClassName="text-[#52525b]"
+                    className="rounded-xl border border-border bg-card p-10 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                    messageClassName="text-muted-foreground"
                 />
             ) : (
                 <>
                     <section
                         aria-label="Filter hotels"
-                        className="mb-4 grid gap-2 rounded-xl border border-[#e4e4e7] bg-white p-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.4fr)_minmax(160px,0.8fr)_minmax(150px,0.7fr)_minmax(170px,0.8fr)]"
+                        className="mb-4 grid gap-2 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.4fr)_minmax(160px,0.8fr)_minmax(150px,0.7fr)_minmax(170px,0.8fr)]"
                     >
                         <label className="sr-only" htmlFor="hotel-search">
                             Search hotels
@@ -323,7 +323,7 @@ export default function MyHotelsPage() {
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Search by hotel name..."
-                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#18181b] placeholder:text-[#a1a1aa] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                            className="h-10 min-w-0 rounded-lg border border-border bg-card px-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-ring"
                         />
                         <label className="sr-only" htmlFor="hotel-location">
                             Filter by location
@@ -332,7 +332,7 @@ export default function MyHotelsPage() {
                             id="hotel-location"
                             value={location}
                             onChange={(event) => setLocation(event.target.value)}
-                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#3f3f46] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                            className="h-10 min-w-0 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-ring"
                         >
                             <option value="">All Locations</option>
                             {locations.map((item) => (
@@ -351,7 +351,7 @@ export default function MyHotelsPage() {
                                     setStatusFilter(value);
                                 }
                             }}
-                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#3f3f46] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                            className="h-10 min-w-0 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-ring"
                         >
                             <option value="all">All Statuses</option>
                             <option value="active">Active</option>
@@ -369,7 +369,7 @@ export default function MyHotelsPage() {
                                     setSortBy(value);
                                 }
                             }}
-                            className="h-10 min-w-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-xs text-[#3f3f46] focus:border-[#c84b09] focus:outline-none focus:ring-2 focus:ring-[#c84b09]/20"
+                            className="h-10 min-w-0 rounded-lg border border-border bg-card px-3 text-xs text-foreground focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-ring"
                         >
                             <option value="name">Sort: Name (A–Z)</option>
                             <option value="name-desc">Sort: Name (Z–A)</option>
@@ -377,23 +377,23 @@ export default function MyHotelsPage() {
                         </select>
                     </section>
 
-                    <p className="mb-3 text-xs text-[#71717a]" role="status" aria-live="polite">
+                    <p className="mb-3 text-xs text-muted-foreground" role="status" aria-live="polite">
                         Showing {visibleHotels.length} of {hotels.length} properties
                     </p>
 
                     {visibleHotels.length === 0 ? (
-                        <div className="rounded-xl border border-[#e4e4e7] bg-white p-8 text-center">
+                        <div className="rounded-xl border border-border bg-card p-8 text-center">
                             <EmptyState
                                 title="No properties match those filters"
                                 message="Try a different search or clear the selected filters."
                                 className="p-2"
-                                messageClassName="mt-1 text-sm text-[#71717a]"
+                                messageClassName="mt-1 text-sm text-muted-foreground"
                             />
                             {hasFilters && (
                                 <button
                                     type="button"
                                     onClick={clearFilters}
-                                    className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-[#783200] hover:bg-[#fff7ed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                                    className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-brand-accent-text hover:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                 >
                                     Clear filters
                                 </button>
@@ -422,14 +422,14 @@ export default function MyHotelsPage() {
                 <div ref={imagesSectionRef}
                     className="mt-10 scroll-mt-8">
                     <div className="mb-4 flex items-center justify-between">
-                        <h2 className="text-2xl font-bold text-slate-900">
+                        <h2 className="text-2xl font-bold text-foreground">
                             Images — {imageHotel.name}
                         </h2>
 
                         <button
                             type="button"
                             onClick={() => setImageHotel(null)}
-                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                            className="rounded-lg border border-input px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
                         >
                             Close
                         </button>

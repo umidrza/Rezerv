@@ -68,18 +68,18 @@ export default function HotelImagesManager({
     }
 
     return (
-        <section className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+        <section className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-xl font-semibold text-slate-900">
+                    <h2 className="text-xl font-semibold text-foreground">
                         Hotel Images
                     </h2>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Manage your hotel's image gallery.
                     </p>
                 </div>
 
-                <label className="cursor-pointer rounded-lg bg-orange-700 px-5 py-3 font-semibold text-white transition hover:bg-orange-800 focus-within:ring-2 focus-within:ring-orange-300 focus-within:ring-offset-2">
+                <label className="cursor-pointer rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-5 py-3 font-semibold text-white transition hover:bg-brand-primary-dark focus-within:ring-2 focus-within:ring-orange-300 focus-within:ring-offset-2">
                     {saving ? "Processing..." : "Upload Image"}
 
                     <input
@@ -95,27 +95,27 @@ export default function HotelImagesManager({
             {error && (
                 <ErrorMessage
                     message={error}
-                    className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
+                    className="mb-4 rounded-lg bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
                 />
             )}
 
             {success && (
                 <SuccessMessage
                     message={success}
-                    className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+                    className="mb-4 rounded-lg bg-green-50 dark:bg-green-950 px-4 py-3 text-sm text-green-700 dark:text-green-200"
                 />
             )}
 
             {uploadLimitError && (
                 <ErrorMessage
                     message={uploadLimitError}
-                    className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
+                    className="mb-4 rounded-lg bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
                 />
             )}
 
             {images.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-slate-300 p-10 text-center">
-                    <p className="text-slate-500">
+                <div className="rounded-lg border border-dashed border-input p-10 text-center">
+                    <p className="text-muted-foreground">
                         No images uploaded yet.
                     </p>
                 </div>
@@ -128,7 +128,7 @@ export default function HotelImagesManager({
                         return (
                             <div
                                 key={image.id}
-                                className="overflow-hidden rounded-xl border border-slate-200"
+                                className="overflow-hidden rounded-xl border border-border"
                             >
                                 <img
                                     src={getAssetUrl(image.imageUrl)}
@@ -138,7 +138,7 @@ export default function HotelImagesManager({
 
                                 <div className="space-y-3 p-4">
                                     {isPrimary && (
-                                        <span className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                                        <span className="inline-block rounded-full bg-green-100 dark:bg-green-950 px-3 py-1 text-xs font-semibold text-green-700 dark:text-green-200">
                                             Primary Image
                                         </span>
                                     )}
@@ -150,7 +150,7 @@ export default function HotelImagesManager({
                                             onClick={() =>
                                                 selectPrimaryImage(image.id)
                                             }
-                                            className="w-full rounded-lg border border-orange-500 px-3 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-50 disabled:opacity-50"
+                                            className="w-full rounded-lg border border-brand-primary px-3 py-2 text-sm font-semibold text-brand-accent-text hover:bg-brand-subtle disabled:opacity-50"
                                         >
                                             Set as Primary
                                         </button>
@@ -160,7 +160,7 @@ export default function HotelImagesManager({
                                         type="button"
                                         disabled={saving}
                                         onClick={() => setDeleteImageId(image.id)}
-                                        className="w-full rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50"
+                                        className="w-full rounded-lg bg-red-50 dark:bg-red-950 px-3 py-2 text-sm font-semibold text-red-600 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950 disabled:opacity-50"
                                     >
                                         Delete Image
                                     </button>

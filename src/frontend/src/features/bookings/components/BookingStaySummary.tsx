@@ -12,17 +12,17 @@ export default function BookingStaySummary({
   numberOfGuests,
 }: BookingStaySummaryProps) {
   return (
-    <div className="mt-5 grid gap-4 rounded-lg bg-slate-50 p-4 sm:grid-cols-3">
+    <div className="mt-5 grid gap-4 rounded-lg bg-muted p-4 sm:grid-cols-3">
       <div>
-        <p className="text-sm text-slate-500">Check-in</p>
+        <p className="text-sm text-muted-foreground">Check-in</p>
         <p className="font-medium">{formatBookingDate(checkIn)}</p>
       </div>
       <div>
-        <p className="text-sm text-slate-500">Check-out</p>
+        <p className="text-sm text-muted-foreground">Check-out</p>
         <p className="font-medium">{formatBookingDate(checkOut)}</p>
       </div>
       <div>
-        <p className="text-sm text-slate-500">Guests</p>
+        <p className="text-sm text-muted-foreground">Guests</p>
         <p className="font-medium">{numberOfGuests}</p>
       </div>
     </div>

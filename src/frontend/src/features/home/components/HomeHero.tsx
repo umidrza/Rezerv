@@ -23,8 +23,8 @@ export default function HomeHero({ searchForm }: HomeHeroProps) {
       <img src="/images/hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#18181b]/85 via-[#18181b]/55 to-[#18181b]/20" />
       <div className="relative mx-auto max-w-[1280px] px-6 pt-12 sm:pt-24">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[12px] font-semibold text-[#18181b]">
-          <span className="h-2 w-2 rounded-full bg-[#c84b09]" />
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1 text-[12px] font-semibold text-foreground">
+          <span className="h-2 w-2 rounded-full bg-brand-primary dark:text-brand-primary-foreground" />
           4,800+ Verified Hotels &amp; Boutique Resorts
         </div>
         <h1 className="mt-4 max-w-2xl text-4xl font-extrabold tracking-[-0.75px] sm:text-5xl">Find Your Perfect Stay</h1>

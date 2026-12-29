@@ -39,10 +39,10 @@ export default function BookingConfirmationModal({
             aria-labelledby="booking-confirmation-title"
             onEscapeKeyDown={onClose}
         >
-            <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl sm:p-6">
+            <div className="w-full max-w-md rounded-xl bg-card p-5 shadow-xl sm:p-6">
                 <h2
                     id="booking-confirmation-title"
-                    className="text-xl font-bold text-slate-900"
+                    className="text-xl font-bold text-foreground"
                 >
                     Review your booking
                 </h2>
@@ -78,18 +78,18 @@ export default function BookingConfirmationModal({
                                 label="Price per night"
                                 value={formatCurrency(booking.pricePerNight, currency)}
                             />
-                            <div className="flex justify-between gap-4 border-t border-slate-100 pt-3">
-                                <span className="font-semibold text-slate-900">
+                            <div className="flex justify-between gap-4 border-t border-border pt-3">
+                                <span className="font-semibold text-foreground">
                                     Total price
                                 </span>
-                                <span className="text-lg font-bold text-orange-700">
+                                <span className="text-lg font-bold text-brand-accent-text">
                                     {formatCurrency(booking.totalPrice, currency)}
                                 </span>
                             </div>
                             <SummaryRow label="Currency" value={currency} />
                         </>
                     ) : (
-                        <p className="text-slate-500" role="status">
+                        <p className="text-muted-foreground" role="status">
                             {loading
                                 ? "Loading price information..."
                                 : "Price information is unavailable. Please try again."}
@@ -99,7 +99,7 @@ export default function BookingConfirmationModal({
 
                 {error && <ErrorMessage message={error} className="mt-4" />}
 
-                <p className="mt-5 text-sm text-slate-500">
+                <p className="mt-5 text-sm text-muted-foreground">
                     This booking request is submitted and awaits hotel manager
                     approval. Completing payment does not approve it. If you
                     leave checkout unpaid, the request expires after 30 minutes.
@@ -110,7 +110,7 @@ export default function BookingConfirmationModal({
                         type="button"
                         onClick={onClose}
                         disabled={loading}
-                        className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto sm:py-2"
+                        className="w-full rounded-lg border border-input px-4 py-3 text-foreground hover:bg-muted disabled:opacity-50 sm:w-auto sm:py-2"
                     >
                         {loading ? "Please wait..." : "Cancel request"}
                     </button>
@@ -119,7 +119,7 @@ export default function BookingConfirmationModal({
                         type="button"
                         onClick={onConfirm}
                         disabled={loading || !hasPrice}
-                        className="w-full rounded-lg bg-orange-700 px-4 py-3 font-semibold text-white hover:bg-orange-800 disabled:opacity-50 sm:w-auto sm:py-2"
+                        className="w-full rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 py-3 font-semibold text-white hover:bg-brand-primary-dark disabled:opacity-50 sm:w-auto sm:py-2"
                     >
                         {loading ? "Please wait..." : "Continue to payment"}
                     </button>
@@ -132,7 +132,7 @@ export default function BookingConfirmationModal({
 function SummaryRow({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex justify-between gap-4">
-            <span className="text-slate-500">{label}</span>
+            <span className="text-muted-foreground">{label}</span>
             <span className="text-right font-medium">{value}</span>
         </div>
     );

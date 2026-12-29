@@ -224,8 +224,12 @@ export const authenticatedNavigationLinks: AuthenticatedNavigationLink[] = [
 ];
 
 export const authActionLinks = {
-  login: { label: "Login", to: routes.login },
-  register: { label: "Register", to: routes.register },
+  login: { label: "Login", to: routes.login, translationKey: "nav.login" },
+  register: {
+    label: "Register",
+    to: routes.register,
+    translationKey: "nav.register",
+  },
 } as const;
 
 export const footerNavigationLinks: {

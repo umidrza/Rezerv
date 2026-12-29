@@ -14,7 +14,7 @@ export default function FilterChip({
       type="button"
       onClick={onRemove}
       disabled={disabled}
-      className="inline-flex min-h-9 items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 text-sm font-medium text-orange-800 disabled:opacity-50"
+      className="inline-flex min-h-9 items-center gap-2 rounded-full border border-brand-primary/30 bg-brand-subtle px-3 text-sm font-medium text-brand-accent-text hover:bg-accent disabled:opacity-50"
       aria-label={`Remove ${label} filter`}
     >
       {label}

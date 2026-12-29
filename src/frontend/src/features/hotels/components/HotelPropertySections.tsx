@@ -23,11 +23,11 @@ export default function HotelPropertySections({ hotel }: HotelPropertySectionsPr
   return (
     <>
       <section>
-        <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-[#18181b]">Property Overview</h2>
-        <p className="mt-3 max-w-4xl text-[16px] leading-6 text-[#52525b]">
+        <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-foreground">Property Overview</h2>
+        <p className="mt-3 max-w-4xl text-[16px] leading-6 text-muted-foreground">
           {hotel.description || "A refined coastal retreat combining thoughtful hospitality, comfortable rooms, and access to memorable local experiences."}
         </p>
-        <div className="mt-4 grid grid-cols-3 rounded-[16px] border border-[#e4e4e7] bg-white p-4">
+        <div className="mt-4 grid grid-cols-3 rounded-[16px] border border-border bg-card p-4">
           <InfoItem label="Check-in" value={checkIn} />
           <InfoItem label="Check-out" value={checkOut} />
           <InfoItem
@@ -37,42 +37,42 @@ export default function HotelPropertySections({ hotel }: HotelPropertySectionsPr
           />
         </div>
         {hotel.houseRules && (
-          <p className="mt-3 text-sm leading-6 text-[#52525b]">
-            <span className="font-semibold text-[#18181b]">House rules: </span>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            <span className="font-semibold text-foreground">House rules: </span>
             {hotel.houseRules}
           </p>
         )}
       </section>
 
       <section>
-        <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-[#18181b]">Facilities & Amenities</h2>
+        <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-foreground">Facilities & Amenities</h2>
         {hotel.facilities.length > 0 ? (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {hotel.facilities.map((facility) => {
               const Icon = facilityIcons[facility.toLowerCase()] ?? Wifi;
               return (
-                <div key={facility} className="flex min-h-11 items-center gap-2 rounded-[10px] border border-[#e4e4e7] bg-white px-3 text-[13px] font-medium text-[#18181b]">
+                <div key={facility} className="flex min-h-11 items-center gap-2 rounded-[10px] border border-border bg-card px-3 text-[13px] font-medium text-foreground">
                   <Icon size={18} aria-hidden="true" /> {facility}
                 </div>
               );
             })}
           </div>
         ) : (
-          <p className="mt-3 text-sm text-[#71717a]">No facilities listed.</p>
+          <p className="mt-3 text-sm text-muted-foreground">No facilities listed.</p>
         )}
       </section>
 
       {(hotel.contactEmail || hotel.contactPhone) && (
         <section>
-          <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-[#18181b]">Contact Information</h2>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#52525b]">
+          <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-foreground">Contact Information</h2>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             {hotel.contactEmail && (
-              <a className="hover:text-[#783200]" href={`mailto:${hotel.contactEmail}`}>
+              <a className="hover:text-brand-accent-text" href={`mailto:${hotel.contactEmail}`}>
                 {hotel.contactEmail}
               </a>
             )}
             {hotel.contactPhone && (
-              <a className="hover:text-[#783200]" href={`tel:${hotel.contactPhone}`}>
+              <a className="hover:text-brand-accent-text" href={`tel:${hotel.contactPhone}`}>
                 {hotel.contactPhone}
               </a>
             )}
@@ -108,9 +108,9 @@ function formatTime(value: string, prefix: string): string {
 
 function InfoItem({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="border-r border-[#f4f4f5] px-3 last:border-r-0">
-      <p className="text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">{label}</p>
-      <p className={`mt-1 text-[14px] font-semibold ${accent ? "text-[#783200]" : "text-[#18181b]"}`}>{value}</p>
+    <div className="border-r border-border px-3 last:border-r-0">
+      <p className="text-[12px] font-semibold tracking-[0.2px] text-muted-foreground">{label}</p>
+      <p className={`mt-1 text-[14px] font-semibold ${accent ? "text-brand-accent-text" : "text-foreground"}`}>{value}</p>
     </div>
   );
 }

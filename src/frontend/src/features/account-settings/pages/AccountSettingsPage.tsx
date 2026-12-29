@@ -287,12 +287,12 @@ export default function AccountSettingsPage() {
       <div className="mx-auto max-w-[1350px] px-4 py-8 sm:px-6">
         <ErrorMessage
           message={loadingError || t("settings.operationFailed")}
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 p-4 text-sm text-red-700 dark:text-red-200"
         />
         <button
           type="button"
           onClick={() => void loadSettings()}
-          className="mt-4 rounded-lg bg-[#c84b09] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+          className="mt-4 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("settings.save")}
         </button>
@@ -303,10 +303,10 @@ export default function AccountSettingsPage() {
   return (
     <div className="mx-auto w-full max-w-[1350px] px-4 py-8 sm:px-6 lg:py-10">
       <header className="mb-7">
-        <h1 className="text-[24px] font-bold leading-tight tracking-[-0.4px] text-[#18181b]">
+        <h1 className="text-[24px] font-bold leading-tight tracking-[-0.4px] text-foreground">
           {t("settings.title")}
         </h1>
-        <p className="mt-1 text-[12px] leading-5 text-[#71717a]">
+        <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
           {t("settings.description")}
         </p>
       </header>
@@ -316,12 +316,12 @@ export default function AccountSettingsPage() {
           {actionError ? (
             <ErrorMessage
               message={actionError}
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] text-red-700"
+              className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 p-3 text-[12px] text-red-700 dark:text-red-200"
             />
           ) : (
             <p
               role="status"
-              className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[12px] text-emerald-800"
+              className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 p-3 text-[12px] text-emerald-800 dark:text-emerald-200"
             >
               {successMessage}
             </p>
@@ -339,8 +339,8 @@ export default function AccountSettingsPage() {
               <span
                 className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
                   settings.twoFactorEnabled
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-[#f4f4f5] text-[#71717a]"
+                    ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-200"
+                    : "bg-surface-hover text-muted-foreground"
                 }`}
               >
                 {settings.twoFactorEnabled
@@ -386,16 +386,16 @@ export default function AccountSettingsPage() {
                 </PrimaryButton>
               </div>
             </form>
-            <div className="my-5 border-t border-[#f4f4f5]" />
+            <div className="my-5 border-t border-border" />
 
             <section aria-labelledby="two-factor-title">
               <div className="mb-3 flex items-start gap-2">
-                <ShieldCheck size={16} className="mt-0.5 text-[#c84b09]" aria-hidden="true" />
+                <ShieldCheck size={16} className="mt-0.5 text-brand-primary" aria-hidden="true" />
                 <div>
-                  <h3 id="two-factor-title" className="text-[12px] font-bold text-[#27272a]">
+                  <h3 id="two-factor-title" className="text-[12px] font-bold text-foreground">
                     {t("settings.twoFactorTitle")}
                   </h3>
-                  <p className="mt-0.5 text-[10px] leading-4 text-[#71717a]">
+                  <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
                     {t("settings.twoFactorDescription")}
                   </p>
                 </div>
@@ -407,24 +407,24 @@ export default function AccountSettingsPage() {
                 value={settings.email}
                 verified={settings.emailConfirmed}
               />
-              <div className="rounded-lg border border-[#f4f4f5] p-3">
-                <div className="flex items-center gap-2 text-[12px] font-semibold text-[#27272a]">
+              <div className="rounded-lg border border-border p-3">
+                <div className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
                   <Smartphone size={15} aria-hidden="true" />
                   {t("settings.verifiedPhone")}
                 </div>
-                <p className="mt-1 text-[11px] text-[#71717a]">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   {settings.phoneNumber || "—"}
                 </p>
                 {!settings.phoneNumber && (
                   <Link
                     to={routes.profile}
-                    className="mt-2 inline-flex text-[10px] font-semibold text-[#783200] hover:underline focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                    className="mt-2 inline-flex text-[10px] font-semibold text-brand-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t("settings.addPhoneInProfile")}
                   </Link>
                 )}
                 {settings.phoneNumberConfirmed ? (
-                  <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                  <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-200">
                     <Check size={13} aria-hidden="true" />
                     {t("settings.verifiedPhone")}
                   </span>
@@ -433,7 +433,7 @@ export default function AccountSettingsPage() {
                     onSubmit={(event) => void handleConfirmPhone(event)}
                     className="mt-3 flex flex-wrap items-end gap-2"
                   >
-                    <label className="min-w-[180px] flex-1 text-[11px] font-semibold text-[#3f3f46]">
+                    <label className="min-w-[180px] flex-1 text-[11px] font-semibold text-foreground">
                       {t("settings.phoneCode")}
                       <input
                         value={phoneCode}
@@ -441,7 +441,7 @@ export default function AccountSettingsPage() {
                         autoComplete="one-time-code"
                         inputMode="numeric"
                         required
-                        className="mt-1 h-9 w-full rounded-lg border border-[#e4e4e7] px-3 text-[12px] font-normal outline-none focus:border-[#c84b09] focus:ring-2 focus:ring-[#c84b09]/20"
+                        className="mt-1 h-9 w-full rounded-lg border border-border px-3 text-[12px] font-normal outline-none focus:border-brand-primary focus:ring-2 focus:ring-ring"
                       />
                     </label>
                     <PrimaryButton
@@ -456,7 +456,7 @@ export default function AccountSettingsPage() {
                     type="button"
                     onClick={() => void handleSendPhoneCode()}
                     disabled={Boolean(busyAction) || !settings.phoneNumber}
-                    className="mt-2 rounded-lg border border-[#e4e4e7] px-3 py-2 text-[11px] font-semibold text-[#3f3f46] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                    className="mt-2 rounded-lg border border-border px-3 py-2 text-[11px] font-semibold text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t("settings.verifyPhone")}
                   </button>
@@ -465,7 +465,7 @@ export default function AccountSettingsPage() {
               </div>
               {!settings.twoFactorEnabled &&
                 (!settings.emailConfirmed || !settings.phoneNumberConfirmed) && (
-                  <p className="mt-3 rounded-lg bg-amber-50 p-3 text-[11px] leading-5 text-amber-800">
+                  <p className="mt-3 rounded-lg bg-amber-50 dark:bg-amber-950 p-3 text-[11px] leading-5 text-amber-800 dark:text-amber-200">
                     {t("settings.requiredChannels")}
                   </p>
                 )}
@@ -478,10 +478,10 @@ export default function AccountSettingsPage() {
                   (!settings.twoFactorEnabled &&
                     (!settings.emailConfirmed || !settings.phoneNumberConfirmed))
                 }
-                className={`mt-3 rounded-lg px-4 py-2.5 text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`mt-3 rounded-lg px-4 py-2.5 text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 ${
                   settings.twoFactorEnabled
-                    ? "border border-[#e4e4e7] bg-white text-[#3f3f46] hover:bg-[#fafafa]"
-                    : "bg-[#c84b09] text-white hover:bg-[#9f3b07]"
+                    ? "border border-border bg-card text-foreground hover:bg-background"
+                    : "bg-brand-primary dark:text-brand-primary-foreground text-white hover:bg-brand-primary-dark"
                 }`}
               >
                 {settings.twoFactorEnabled
@@ -490,21 +490,21 @@ export default function AccountSettingsPage() {
               </button>
             </section>
 
-            <div className="my-5 border-t border-[#f4f4f5]" />
+            <div className="my-5 border-t border-border" />
             <section aria-labelledby="active-sessions-title">
               <div className="mb-3 flex items-start gap-2">
-                <Laptop size={16} className="mt-0.5 text-[#c84b09]" aria-hidden="true" />
+                <Laptop size={16} className="mt-0.5 text-brand-primary" aria-hidden="true" />
                 <div>
-                  <h3 id="active-sessions-title" className="text-[12px] font-bold text-[#27272a]">
+                  <h3 id="active-sessions-title" className="text-[12px] font-bold text-foreground">
                     {t("settings.sessions")}
                   </h3>
-                  <p className="mt-0.5 text-[10px] leading-4 text-[#71717a]">
+                  <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
                     {t("settings.sessionsDescription")}
                   </p>
                 </div>
               </div>
             {sessions.length === 0 ? (
-              <p className="py-2 text-[11px] text-[#71717a]">
+              <p className="py-2 text-[11px] text-muted-foreground">
                 {t("settings.noSessions")}
               </p>
             ) : (
@@ -512,9 +512,9 @@ export default function AccountSettingsPage() {
                 {sessions.map((session) => (
                   <li
                     key={session.id}
-                    className="flex flex-col gap-3 rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-3 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-3 rounded-lg border border-border bg-background p-3 sm:flex-row sm:items-center"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#fff7ed] text-[#c84b09]">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-primary">
                       {session.userAgent.toLowerCase().includes("mobile") ? (
                         <Smartphone size={16} aria-hidden="true" />
                       ) : (
@@ -522,15 +522,15 @@ export default function AccountSettingsPage() {
                       )}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-[#27272a]">
+                      <p className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-foreground">
                         {describeDevice(session.userAgent)}
                         {session.isCurrent && (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
+                          <span className="rounded-full bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-200">
                             {t("settings.currentSession")}
                           </span>
                         )}
                       </p>
-                      <p className="mt-1 flex items-center gap-1 text-[10px] text-[#71717a]">
+                      <p className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
                         <Clock3 size={12} aria-hidden="true" />
                         {t("settings.sessionCreated")}:{" "}
                         {formatDate(session.createdAt, i18n.language)}
@@ -545,7 +545,7 @@ export default function AccountSettingsPage() {
                           ? t("settings.revokeSession")
                           : `${t("settings.revoke")} ${describeDevice(session.userAgent)}`
                       }
-                      className="rounded-lg border border-[#e4e4e7] px-3 py-2 text-[10px] font-semibold text-[#52525b] hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                      className="rounded-lg border border-border px-3 py-2 text-[10px] font-semibold text-muted-foreground hover:border-red-200 dark:hover:border-red-800 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 dark:hover:text-red-200 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       {t("settings.revoke")}
                     </button>
@@ -565,7 +565,7 @@ export default function AccountSettingsPage() {
             description={t("settings.languageDescription")}
           >
             <form onSubmit={(event) => void handleSavePreferences(event)} className="space-y-4">
-              <label className="block text-[11px] font-semibold text-[#3f3f46]">
+              <label className="block text-[11px] font-semibold text-foreground">
                 {t("settings.languageTitle")}
                 <select
                   value={language}
@@ -575,7 +575,7 @@ export default function AccountSettingsPage() {
                     );
                     if (option) setLanguage(option.value);
                   }}
-                  className="mt-1 h-10 w-full rounded-lg border border-[#e4e4e7] bg-white px-3 text-[12px] font-normal text-[#27272a] outline-none focus:border-[#c84b09] focus:ring-2 focus:ring-[#c84b09]/20"
+                  className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-[12px] font-normal text-foreground outline-none focus:border-brand-primary focus:ring-2 focus:ring-ring"
                 >
                   {languageOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -585,13 +585,13 @@ export default function AccountSettingsPage() {
                 </select>
               </label>
               <div>
-                <p className="text-[11px] font-semibold text-[#3f3f46]">
+                <p className="text-[11px] font-semibold text-foreground">
                   {t("settings.currencyTitle")}
                 </p>
-                <p className="mt-1 rounded-lg border border-[#e4e4e7] bg-[#fafafa] px-3 py-2.5 text-[12px] text-[#52525b]">
+                <p className="mt-1 rounded-lg border border-border bg-background px-3 py-2.5 text-[12px] text-muted-foreground">
                   USD — US Dollar
                 </p>
-                <p className="mt-1 text-[10px] leading-4 text-[#71717a]">
+                <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
                   {t("settings.currencyDescription")}
                 </p>
               </div>
@@ -612,7 +612,7 @@ export default function AccountSettingsPage() {
             title={t("settings.notificationTitle")}
             description={t("settings.notificationDescription")}
           >
-            <div className="divide-y divide-[#f4f4f5]">
+            <div className="divide-y divide-border">
               <PreferenceToggle
                 label={t("settings.bookingNotifications")}
                 description={t("settings.bookingDescription")}
@@ -643,16 +643,16 @@ export default function AccountSettingsPage() {
             </div>
           </SettingsCard>
 
-          <section className="rounded-[14px] border border-red-200 bg-white p-5 shadow-sm xl:col-span-2 xl:order-3">
+          <section className="rounded-[14px] border border-red-200 dark:border-red-800 bg-card p-5 shadow-sm xl:col-span-2 xl:order-3">
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-700">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-200">
                 <AlertTriangle size={17} aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-[14px] font-bold text-red-800">
+                <h2 className="text-[14px] font-bold text-red-800 dark:text-red-200">
                   {t("settings.dangerZone")}
                 </h2>
-                <p className="mt-1 text-[11px] leading-5 text-[#71717a]">
+                <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
                   {t("settings.dangerDescription")}
                 </p>
               </div>
@@ -661,14 +661,14 @@ export default function AccountSettingsPage() {
               <button
                 type="button"
                 onClick={() => setDeactivationOpen(true)}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-[11px] font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-800 px-3 py-2 text-[11px] font-semibold text-red-700 dark:text-red-200 hover:bg-red-50 dark:hover:bg-red-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:focus-visible:outline-red-300"
               >
                 <Trash2 size={14} aria-hidden="true" />
                 {t("settings.deactivate")}
               </button>
             ) : (
               <form onSubmit={(event) => void handleDeactivate(event)} className="mt-4 space-y-3">
-                <label className="block text-[11px] font-semibold text-[#3f3f46]">
+                <label className="block text-[11px] font-semibold text-foreground">
                   {t("settings.deactivatePassword")}
                   <input
                     type="password"
@@ -676,14 +676,14 @@ export default function AccountSettingsPage() {
                     onChange={(event) => setDeactivationPassword(event.target.value)}
                     autoComplete="current-password"
                     required
-                    className="mt-1 h-10 w-full rounded-lg border border-[#e4e4e7] px-3 text-[12px] outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                    className="mt-1 h-10 w-full rounded-lg border border-border px-3 text-[12px] outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 dark:focus:ring-red-300/40"
                   />
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="submit"
                     disabled={Boolean(busyAction)}
-                    className="rounded-lg bg-red-700 px-3 py-2 text-[11px] font-semibold text-white hover:bg-red-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                    className="rounded-lg bg-red-700 px-3 py-2 text-[11px] font-semibold text-white hover:bg-red-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:focus-visible:outline-red-300"
                   >
                     {t("settings.confirmDeactivation")}
                   </button>
@@ -693,7 +693,7 @@ export default function AccountSettingsPage() {
                       setDeactivationOpen(false);
                       setDeactivationPassword("");
                     }}
-                    className="rounded-lg border border-[#e4e4e7] px-3 py-2 text-[11px] font-semibold text-[#52525b] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                    className="rounded-lg border border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {t("settings.cancel")}
                   </button>

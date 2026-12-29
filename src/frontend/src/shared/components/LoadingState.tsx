@@ -10,7 +10,7 @@ export default function LoadingState({
     <div
       role="status"
       aria-live="polite"
-      className="py-12 text-center text-slate-500"
+      className="py-12 text-center text-muted-foreground"
     >
       {message}
     </div>

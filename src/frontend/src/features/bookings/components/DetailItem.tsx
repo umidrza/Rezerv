@@ -10,8 +10,8 @@ export default function DetailItem({
 }: DetailItemProps) {
     return (
         <div>
-            <p className="text-sm text-slate-500">{label}</p>
-            <p className="mt-1 font-medium text-slate-800">{value}</p>
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="mt-1 font-medium text-foreground">{value}</p>
         </div>
     );
 }

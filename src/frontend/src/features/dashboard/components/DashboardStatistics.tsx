@@ -10,23 +10,23 @@ export interface DashboardStatistic {
 
 export default function DashboardStatistics({ statistics }: { statistics: DashboardStatistic[] }) {
   const toneClasses = {
-    orange: "bg-[#fff7ed] text-[#c84b09]",
-    green: "bg-[#eefbf2] text-[#15803d]",
-    neutral: "bg-[#f4f4f5] text-[#52525b]",
-    red: "bg-[#fef2f2] text-[#dc2626]",
+    orange: "bg-brand-subtle text-brand-primary",
+    green: "bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-200",
+    neutral: "bg-surface-hover text-muted-foreground",
+    red: "bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-300",
   } as const;
 
   const hintClasses = {
-    orange: "bg-[#fff7ed] text-[#783200]",
-    green: "bg-[#eefbf2] text-[#166534]",
-    neutral: "bg-[#f4f4f5] text-[#52525b]",
-    red: "bg-[#fef2f2] text-[#b91c1c]",
+    orange: "bg-brand-subtle text-brand-accent-text",
+    green: "bg-green-50 dark:bg-green-950 text-green-800 dark:text-green-200",
+    neutral: "bg-surface-hover text-muted-foreground",
+    red: "bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-200",
   } as const;
 
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {statistics.map((stat) => (
-        <div key={stat.label} className="min-h-[96px] rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-md">
+        <div key={stat.label} className="min-h-[96px] rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between gap-2">
             <span className={`flex h-8 w-8 items-center justify-center rounded-[8px] ${toneClasses[stat.tone ?? "orange"]}`}>
               <stat.icon size={15} aria-hidden="true" />
@@ -37,8 +37,8 @@ export default function DashboardStatistics({ statistics }: { statistics: Dashbo
               </span>
             )}
           </div>
-          <p className="mt-2 text-[24px] font-bold leading-7 tracking-[-0.4px] text-[#18181b]">{stat.value.toLocaleString()}</p>
-          <p className="text-[10px] font-medium text-[#52525b]">{stat.label}</p>
+          <p className="mt-2 text-[24px] font-bold leading-7 tracking-[-0.4px] text-foreground">{stat.value.toLocaleString()}</p>
+          <p className="text-[10px] font-medium text-muted-foreground">{stat.label}</p>
         </div>
       ))}
     </div>

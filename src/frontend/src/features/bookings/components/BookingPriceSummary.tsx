@@ -16,19 +16,19 @@ export default function BookingPriceSummary({
     <div className="space-y-4">
       {pricePerNight !== undefined && (
         <div className="flex justify-between gap-4">
-          <span className="text-slate-500">Price per night</span>
+          <span className="text-muted-foreground">Price per night</span>
           <span className="font-medium">
             {formatCurrency(pricePerNight, currency)}
           </span>
         </div>
       )}
 
-      <div className="flex justify-between gap-4 border-t border-slate-100 pt-4">
-        <span className="font-semibold text-slate-900">
+      <div className="flex justify-between gap-4 border-t border-border pt-4">
+        <span className="font-semibold text-foreground">
           Total price
         </span>
 
-        <span className="text-xl font-bold text-orange-700">
+        <span className="text-xl font-bold text-brand-accent-text">
           {formatCurrency(totalPrice, currency)}
         </span>
       </div>

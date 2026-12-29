@@ -152,8 +152,8 @@ const popularSearches = [
 ];
 
 const fieldClassName =
-  "field-control h-8 rounded-lg px-2.5 text-[9px] leading-4 focus-visible:outline-2 focus-visible:outline-[#c84b09]";
-const labelClassName = "mb-1 block text-[9px] leading-3 font-medium text-[#27272a]";
+  "field-control h-8 rounded-lg px-2.5 text-[9px] leading-4 focus-visible:outline-2 focus-visible:outline-ring";
+const labelClassName = "mb-1 block text-[9px] leading-3 font-medium text-foreground";
 
 function scrollToSection(id: string) {
   document.getElementById(id)?.scrollIntoView?.({
@@ -283,17 +283,17 @@ export default function HelpSupportPage() {
   }
 
   return (
-    <div className="bg-white">
+    <div className="bg-card">
       <section className="mx-auto max-w-[1280px] px-4 pb-7 pt-7 sm:px-6 sm:pb-8 sm:pt-8 lg:px-8">
         <div className="max-w-[460px]">
-          <div className="inline-flex items-center gap-1 rounded-full bg-[#fff7ed] px-2.5 py-1 text-[9px] font-semibold text-[#783200]">
+          <div className="inline-flex items-center gap-1 rounded-full bg-brand-subtle px-2.5 py-1 text-[9px] font-semibold text-brand-accent-text">
             <Headphones size={12} aria-hidden="true" />
             24/7 Traveler Support
           </div>
-          <h1 className="mt-3 max-w-[400px] text-[30px] font-bold leading-[1.1] tracking-[-0.8px] text-[#18181b] sm:text-[32px]">
+          <h1 className="mt-3 max-w-[400px] text-[30px] font-bold leading-[1.1] tracking-[-0.8px] text-foreground sm:text-[32px]">
             How can we help with your stay?
           </h1>
-          <p className="mt-2 max-w-[420px] text-[11px] leading-[16px] text-[#71717a] sm:text-[12px]">
+          <p className="mt-2 max-w-[420px] text-[11px] leading-[16px] text-muted-foreground sm:text-[12px]">
             Search guides, manage an upcoming reservation, or connect with our
             support team.
           </p>
@@ -302,7 +302,7 @@ export default function HelpSupportPage() {
             <Search
               size={14}
               aria-hidden="true"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a1a1aa]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
             <label htmlFor="support-search" className="sr-only">
               Search help articles, booking details, or policies
@@ -316,12 +316,12 @@ export default function HelpSupportPage() {
                 setActiveCategory("all");
               }}
               placeholder="Search help articles, booking codes, or policies..."
-              className="field-control h-10 w-full rounded-[10px] pl-9 pr-3 text-[10px] leading-4 shadow-sm focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+              className="field-control h-10 w-full rounded-[10px] pl-9 pr-3 text-[10px] leading-4 shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
             />
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="text-[9px] font-medium text-[#71717a]">
+            <span className="text-[9px] font-medium text-muted-foreground">
               Popular:
             </span>
             {popularSearches.map((item) => (
@@ -332,7 +332,7 @@ export default function HelpSupportPage() {
                   setSearch(item);
                   setActiveCategory("all");
                 }}
-                className="rounded-full border border-[#e4e4e7] bg-white px-2.5 py-1 text-[10px] font-medium text-[#52525b] transition-colors hover:border-[#fdba74] hover:bg-[#fff7ed] hover:text-[#9a3412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:border-brand-primary-dark hover:bg-brand-subtle hover:text-brand-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {item}
               </button>
@@ -341,25 +341,25 @@ export default function HelpSupportPage() {
         </div>
       </section>
 
-      <div className="bg-[#FAFAFA] text-[#18181B]">
+      <div className="bg-background text-foreground">
         <section
           aria-label="Upcoming reservation"
           className="mx-auto max-w-[1280px] px-4 pb-5 pt-7 sm:px-6 lg:px-8"
         >
-          <div className="rounded-[14px] border border-[#e4e4e7] bg-white p-3 text-[#18181b] sm:p-4">
+          <div className="rounded-[14px] border border-border bg-card p-3 text-foreground sm:p-4">
             {!isAuthenticated ? (
               <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
                   <p className="text-[13px] font-semibold">
                     Sign in to view your reservations
                   </p>
-                  <p className="mt-1 text-[11px] text-[#71717a]">
+                  <p className="mt-1 text-[11px] text-muted-foreground">
                     Your booking details are only available to you.
                   </p>
                 </div>
                 <Link
                   to={routes.login}
-                  className="inline-flex h-9 items-center rounded-lg bg-[#c84b09] px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                  className="inline-flex h-9 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   Sign In
                 </Link>
@@ -369,13 +369,13 @@ export default function HelpSupportPage() {
                 <p className="text-[13px] font-semibold">
                   Need help with a booking?
                 </p>
-                <p className="mt-1 text-[11px] text-[#71717a]">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   Send the support team a request below and include your
                   reservation reference if you have one.
                 </p>
               </div>
             ) : bookingsQuery.loading ? (
-              <p role="status" className="text-[12px] text-[#52525b]">
+              <p role="status" className="text-[12px] text-muted-foreground">
                 Loading your upcoming stays...
               </p>
             ) : bookingsQuery.error ? (
@@ -383,7 +383,7 @@ export default function HelpSupportPage() {
                 <ErrorMessage message={bookingsQuery.error} />
                 <Link
                   to={routes.myBookings}
-                  className="mt-2 inline-flex text-[11px] font-semibold text-[#c84b09] hover:underline"
+                  className="mt-2 inline-flex text-[11px] font-semibold text-brand-primary hover:underline"
                 >
                   Open My Bookings
                 </Link>
@@ -391,22 +391,22 @@ export default function HelpSupportPage() {
             ) : upcomingBooking ? (
               <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff7ed] text-[#c84b09]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-primary">
                     <Building2 size={16} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
+                      <span className="rounded-full bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-200">
                         Upcoming Stay
                       </span>
-                      <span className="text-[9px] text-[#71717a]">
+                      <span className="text-[9px] text-muted-foreground">
                         Ref: {upcomingBooking.id.slice(0, 8).toUpperCase()}
                       </span>
                     </div>
                     <h3 className="mt-1 truncate text-[12px] font-bold leading-4">
                       {upcomingBooking.hotelName} — {upcomingBooking.roomTypeName}
                     </h3>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[9px] text-[#52525b]">
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[9px] text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays size={11} aria-hidden="true" />
                         {formatBookingDate(upcomingBooking.checkIn)} –{" "}
@@ -430,7 +430,7 @@ export default function HelpSupportPage() {
                     onClick={() =>
                       prepareRequest("Reservation Date Change", upcomingBooking.id)
                     }
-                    className="inline-flex h-8 items-center rounded-lg border border-[#e4e4e7] px-2.5 text-[9px] font-semibold text-[#3f3f46] transition-colors hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                    className="inline-flex h-8 items-center rounded-lg border border-border px-2.5 text-[9px] font-semibold text-foreground transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     Change Dates
                   </button>
@@ -439,13 +439,13 @@ export default function HelpSupportPage() {
                     onClick={() =>
                       prepareRequest("Early Check-in Request", upcomingBooking.id)
                     }
-                    className="inline-flex h-8 items-center rounded-lg border border-[#e4e4e7] px-2.5 text-[9px] font-semibold text-[#3f3f46] transition-colors hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                    className="inline-flex h-8 items-center rounded-lg border border-border px-2.5 text-[9px] font-semibold text-foreground transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     Request Early Check-in
                   </button>
                   <Link
                     to={bookingDetailsPath(upcomingBooking.id)}
-                    className="inline-flex h-8 items-center rounded-lg bg-[#c84b09] px-2.5 text-[9px] font-semibold text-white transition-colors hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                    className="inline-flex h-8 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-2.5 text-[9px] font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     Manage Booking
                   </Link>
@@ -457,14 +457,14 @@ export default function HelpSupportPage() {
                   <p className="text-[13px] font-semibold">
                     No upcoming stay found
                   </p>
-                  <p className="mt-1 text-[11px] text-[#71717a]">
+                  <p className="mt-1 text-[11px] text-muted-foreground">
                     You can still browse all your reservations or find a place
                     to stay.
                   </p>
                 </div>
                 <Link
                   to={routes.hotels}
-                  className="inline-flex h-9 items-center rounded-lg bg-[#c84b09] px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                  className="inline-flex h-9 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-3.5 text-[11px] font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   Explore Hotels
                 </Link>
@@ -485,7 +485,7 @@ export default function HelpSupportPage() {
               >
                 Browse by Topic
               </h2>
-              <p className="mt-1 text-[11px] leading-4 text-[#a1a1aa]">
+              <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
                 Explore guidance for the most common questions.
               </p>
             </div>
@@ -503,18 +503,18 @@ export default function HelpSupportPage() {
                     key={topic.id}
                     type="button"
                     onClick={() => chooseTopic(topic)}
-                    className="group flex min-h-[112px] flex-col rounded-[12px] border border-[#e4e4e7] bg-white p-3 text-left transition duration-150 hover:-translate-y-0.5 hover:border-[#fdba74] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fdba74]"
+                    className="group flex min-h-[112px] flex-col rounded-[12px] border border-border bg-card p-3 text-left transition duration-150 hover:-translate-y-0.5 hover:border-brand-primary-dark hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#fff7ed] text-[#c84b09]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-subtle text-brand-primary">
                       <Icon size={14} aria-hidden="true" />
                     </span>
-                    <span className="mt-2 text-[11px] font-bold leading-4 text-[#18181b]">
+                    <span className="mt-2 text-[11px] font-bold leading-4 text-foreground">
                       {topic.title}
                     </span>
-                    <span className="mt-0.5 text-[9px] leading-[13px] text-[#71717a]">
+                    <span className="mt-0.5 text-[9px] leading-[13px] text-muted-foreground">
                       {topic.description}
                     </span>
-                    <span className="mt-auto inline-flex items-center gap-1 pt-2 text-[9px] font-semibold text-[#c84b09]">
+                    <span className="mt-auto inline-flex items-center gap-1 pt-2 text-[9px] font-semibold text-brand-primary">
                       {topic.id === "account"
                         ? isAuthenticated
                           ? "Open settings"
@@ -555,7 +555,7 @@ export default function HelpSupportPage() {
               >
                 Common Questions & Guides
               </h2>
-              <p className="mt-0.5 text-[10px] leading-4 text-[#a1a1aa]">
+              <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
                 {activeCategory === "all"
                   ? "Clear answers for the most frequent traveler requests."
                   : `Guidance for ${helpTopics.find((topic) => topic.id === activeCategory)?.title ?? "this topic"}.`}
@@ -563,7 +563,7 @@ export default function HelpSupportPage() {
             </div>
             <Link
               to={routes.faq}
-              className="inline-flex items-center gap-1 text-[9px] font-semibold text-[#fdba74] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fdba74]"
+              className="inline-flex items-center gap-1 text-[9px] font-semibold text-brand-accent-text hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Browse all FAQs <ArrowRight size={12} aria-hidden="true" />
             </Link>
@@ -574,7 +574,7 @@ export default function HelpSupportPage() {
                   setActiveCategory("all");
                   setSearch("");
                 }}
-                className="text-[10px] font-semibold text-[#fdba74] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fdba74]"
+                className="text-[10px] font-semibold text-brand-accent-text hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 Clear filters
               </button>
@@ -588,7 +588,7 @@ export default function HelpSupportPage() {
                 return (
                   <div
                     key={item.id}
-                    className="overflow-hidden rounded-[11px] border border-[#e4e4e7] bg-white text-[#18181b]"
+                    className="overflow-hidden rounded-[11px] border border-border bg-card text-foreground"
                   >
                     <h3>
                       <button
@@ -600,20 +600,20 @@ export default function HelpSupportPage() {
                             current === item.id ? "" : item.id,
                           )
                         }
-                        className="flex min-h-[38px] w-full items-center justify-between gap-3 px-2.5 py-2 text-left text-[10px] font-semibold leading-[14px] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#c84b09]"
+                        className="flex min-h-[38px] w-full items-center justify-between gap-3 px-2.5 py-2 text-left text-[10px] font-semibold leading-[14px] hover:bg-background focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-ring"
                       >
                         {item.question}
                         <ChevronDown
                           size={15}
                           aria-hidden="true"
-                          className={`shrink-0 text-[#71717a] transition-transform ${isOpen ? "rotate-180" : ""}`}
+                          className={`shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`}
                         />
                       </button>
                     </h3>
                     <div
                       id={`answer-${item.id}`}
                       hidden={!isOpen}
-                      className="border-t border-[#f4f4f5] px-2.5 py-2 text-[9px] leading-[14px] text-[#52525b]"
+                      className="border-t border-border px-2.5 py-2 text-[9px] leading-[14px] text-muted-foreground"
                     >
                       {item.answer}
                     </div>
@@ -641,35 +641,35 @@ export default function HelpSupportPage() {
               >
                 Reach Us Directly
               </h2>
-              <p className="mt-1 text-[9px] leading-[14px] text-[#a1a1aa]">
+              <p className="mt-1 text-[9px] leading-[14px] text-muted-foreground">
                 Need urgent assistance with an active stay? Our support team is
                 available through these channels.
               </p>
               <div className="mt-3 space-y-2">
-                <article className="rounded-[11px] border border-[#e4e4e7] bg-white p-2.5 text-[#18181b]">
+                <article className="rounded-[11px] border border-border bg-card p-2.5 text-foreground">
                   <div className="flex items-start gap-2">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fff7ed] text-[#c84b09]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-primary">
                       <MessageSquare size={13} aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-[10px] font-semibold leading-[14px]">
                         Send a Support Request
                       </h3>
-                      <p className="mt-0.5 text-[9px] leading-[13px] text-[#71717a]">
+                      <p className="mt-0.5 text-[9px] leading-[13px] text-muted-foreground">
                         Share your booking reference and details with our team.
                       </p>
                       <a
                         href="#support-request"
-                        className="mt-1 inline-flex text-[9px] font-semibold text-[#c84b09] hover:underline focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                        className="mt-1 inline-flex text-[9px] font-semibold text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                       >
                         Open request form
                       </a>
                     </div>
                   </div>
                 </article>
-                <article className="rounded-[11px] border border-[#e4e4e7] bg-white p-2.5 text-[#18181b]">
+                <article className="rounded-[11px] border border-border bg-card p-2.5 text-foreground">
                   <div className="flex items-start gap-2">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fff7ed] text-[#c84b09]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-primary">
                       <Phone size={13} aria-hidden="true" />
                     </span>
                     <div>
@@ -678,19 +678,19 @@ export default function HelpSupportPage() {
                       </h3>
                       <a
                         href="tel:+18005550194"
-                        className="mt-0.5 block text-[9px] text-[#27272a] hover:text-[#c84b09] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                        className="mt-0.5 block text-[9px] text-foreground hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring"
                       >
                         +1 (800) 555-0194
                       </a>
-                      <p className="mt-0.5 text-[9px] leading-[13px] text-[#71717a]">
+                      <p className="mt-0.5 text-[9px] leading-[13px] text-muted-foreground">
                         Keep your booking reference handy.
                       </p>
                     </div>
                   </div>
                 </article>
-                <article className="rounded-[11px] border border-[#e4e4e7] bg-white p-2.5 text-[#18181b]">
+                <article className="rounded-[11px] border border-border bg-card p-2.5 text-foreground">
                   <div className="flex items-start gap-2">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fff7ed] text-[#c84b09]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-primary">
                       <Mail size={13} aria-hidden="true" />
                     </span>
                     <div>
@@ -699,11 +699,11 @@ export default function HelpSupportPage() {
                       </h3>
                       <a
                         href="mailto:support@rezerv.travel"
-                        className="mt-0.5 block text-[9px] text-[#27272a] hover:text-[#c84b09] focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                        className="mt-0.5 block text-[9px] text-foreground hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring"
                       >
                         support@rezerv.travel
                       </a>
-                      <p className="mt-0.5 text-[9px] leading-[13px] text-[#71717a]">
+                      <p className="mt-0.5 text-[9px] leading-[13px] text-muted-foreground">
                         For booking, payment, and account questions.
                       </p>
                     </div>
@@ -715,7 +715,7 @@ export default function HelpSupportPage() {
             <section
               id="support-request"
               aria-labelledby="support-request-title"
-              className="scroll-mt-20 rounded-[14px] border border-[#e4e4e7] bg-white p-3 text-[#18181b] sm:p-4"
+              className="scroll-mt-20 rounded-[14px] border border-border bg-card p-3 text-foreground sm:p-4"
             >
               <div className="flex items-start gap-2.5">
                 <div>
@@ -725,7 +725,7 @@ export default function HelpSupportPage() {
                   >
                     Submit a Support Request
                   </h3>
-                  <p className="mt-0.5 text-[9px] leading-[14px] text-[#71717a]">
+                  <p className="mt-0.5 text-[9px] leading-[14px] text-muted-foreground">
                     Your email app will open with the request details so you
                     can review and send them.
                   </p>
@@ -813,9 +813,9 @@ export default function HelpSupportPage() {
                 </div>
 
                 {user?.email && (
-                  <p className="text-[9px] text-[#71717a]">
+                  <p className="text-[9px] text-muted-foreground">
                     Request details will include your account email:{" "}
-                    <span className="font-medium text-[#52525b]">
+                    <span className="font-medium text-muted-foreground">
                       {user.email}
                     </span>
                   </p>
@@ -832,23 +832,23 @@ export default function HelpSupportPage() {
                     rows={3}
                     required
                     placeholder="Tell us a little more about how we can help..."
-                    className="field-control min-h-[68px] w-full resize-y rounded-lg px-2.5 py-2 text-[10px] leading-4 focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                    className="field-control min-h-[68px] w-full resize-y rounded-lg px-2.5 py-2 text-[10px] leading-4 focus-visible:outline-2 focus-visible:outline-ring"
                   />
                 </FormField>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#c84b09] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-[11px] font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <MessageSquare size={13} aria-hidden="true" />
                     Send Support Request
                   </button>
                   {sendStatus && (
-                    <p role="status" className="text-[10px] text-[#52525b]">
+                    <p role="status" className="text-[10px] text-muted-foreground">
                       <CheckCircle2
                         size={12}
-                        className="mr-1 inline text-emerald-600"
+                        className="mr-1 inline text-emerald-700 dark:text-emerald-300"
                         aria-hidden="true"
                       />
                       {sendStatus}

@@ -57,14 +57,14 @@ export default function DatePicker({
                     )}
                     aria-labelledby={ariaLabelledBy}
                     aria-haspopup="dialog"
-                    className={`field-control inline-flex items-center justify-between gap-2 text-left text-sm font-normal leading-normal hover:bg-white hover:text-slate-800 ${className ?? ""}`}
+                    className={`field-control inline-flex items-center justify-between gap-2 text-left text-sm font-normal leading-normal hover:bg-surface-hover hover:text-foreground ${className ?? ""}`}
                 >
                     <span className="truncate">
                         {selectedDate
                             ? format(selectedDate, "dd MMM yyyy")
                             : placeholder}
                     </span>
-                    <CalendarIcon className="h-4 w-4 shrink-0 text-slate-500" />
+                    <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
                 </button>
             </PopoverTrigger>
 

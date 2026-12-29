@@ -59,7 +59,7 @@ export default function ResetPasswordPage() {
             variant="compact"
             title="Choose a new password"
             description="Enter and confirm a secure replacement password."
-            footer={<Link to={routes.login} className="font-semibold text-orange-700">Sign in</Link>}
+            footer={<Link to={routes.login} className="font-semibold text-brand-accent-text">Sign in</Link>}
         >
             <form onSubmit={handleSubmit} className="space-y-5">
                 <FormField label="Email address" htmlFor="reset-email">
@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
                     type="submit"
                     disabled={loading || !tokenParam}
                     size="lg"
-                    className="h-12 w-full rounded-lg bg-orange-700 font-semibold text-white hover:bg-orange-800"
+                    className="h-12 w-full rounded-lg bg-brand-primary dark:text-brand-primary-foreground font-semibold text-white hover:bg-brand-primary-dark"
                 >
                     {loading ? "Resetting..." : "Reset password"}
                 </Button>

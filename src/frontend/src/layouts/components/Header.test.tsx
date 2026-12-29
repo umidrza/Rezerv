@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router";
 import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Header from "./Header";
 import { useAuth } from "../../features/auth";
 import API_BASE_URL from "../../shared/api/client";
+import i18n from "../../shared/i18n";
 import { server } from "../../test/mocks/server";
 
 vi.mock("../../features/auth", () => ({ useAuth: vi.fn() }));
@@ -186,7 +188,9 @@ describe("Header", () => {
         expect(notificationsLink).toBeDefined();
         if (!notificationsLink) return;
         expect(notificationsLink).toHaveAttribute("aria-current", "page");
-        expect(notificationsLink.className).toContain("bg-[#fff7ed] text-[#c84b09]");
+        expect(notificationsLink.className).toContain(
+            "bg-brand-subtle text-brand-primary",
+        );
         expect(await within(notificationsLink).findByText("2")).toBeInTheDocument();
         expect(screen.getByRole("banner").className).not.toContain("lg:hidden");
     });
@@ -202,7 +206,7 @@ describe("Header", () => {
         const contactLink = screen.getByRole("link", { name: "Contact" });
         expect(contactLink).toHaveAttribute("href", "/contact");
         expect(contactLink).toHaveAttribute("aria-current", "page");
-        expect(contactLink.className).toContain("after:bg-[#c84b09]");
+        expect(contactLink.className).toContain("after:bg-brand-primary");
         expect(screen.getByRole("link", { name: "FAQ" }))
             .toHaveAttribute("href", "/faq");
     });
@@ -225,6 +229,141 @@ describe("Header", () => {
         expect(leftGroup?.children[1]).toBe(
             screen.getByRole("link", { name: "Rezerv home" }),
         );
+    });
+
+    it("keeps Login and Register actions available in desktop and mobile navigation", async () => {
+        mockAuth({});
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter>
+                <Header />
+            </MemoryRouter>
+        );
+
+        expect(screen.getByRole("link", { name: "Login" })).toHaveAttribute(
+            "href",
+            "/login",
+        );
+        expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute(
+            "href",
+            "/register",
+        );
+
+        await user.click(screen.getByRole("button", { name: "Open navigation" }));
+        const mobileNavigation = screen.getByRole("navigation", {
+            name: "Mobile navigation",
+        });
+        expect(within(mobileNavigation).getByRole("link", { name: "Login" })).toHaveAttribute(
+            "href",
+            "/login",
+        );
+        expect(within(mobileNavigation).getByRole("link", { name: "Register" })).toHaveAttribute(
+            "href",
+            "/register",
+        );
+    });
+
+    it("uses localized copy while authentication is loading", async () => {
+        mockAuth({ isLoading: true });
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter>
+                <Header />
+            </MemoryRouter>
+        );
+
+        expect(screen.getByText("Loading...")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Open navigation" }));
+        expect(
+            within(
+                screen.getByRole("navigation", { name: "Mobile navigation" }),
+            ).getByText("Checking session..."),
+        ).toBeInTheDocument();
+    });
+
+    it.each([
+        ["az", "Giriş", "Qeydiyyat", "Yüklənir...", "Sessiya yoxlanılır..."],
+        ["tr", "Giriş Yap", "Kayıt Ol", "Yükleniyor...", "Oturum kontrol ediliyor..."],
+        ["ru", "Войти", "Зарегистрироваться", "Загрузка...", "Проверка сеанса..."],
+    ])(
+        "translates auth and loading copy for %s",
+        async (
+            language,
+            loginLabel,
+            registerLabel,
+            loadingLabel,
+            checkingSessionLabel,
+        ) => {
+            const previousLanguage = i18n.language;
+            await i18n.changeLanguage(language);
+
+            try {
+                mockAuth({});
+                const user = userEvent.setup();
+                const { unmount } = render(
+                    <MemoryRouter>
+                        <Header />
+                    </MemoryRouter>
+                );
+
+                expect(screen.getByRole("link", { name: loginLabel })).toHaveAttribute(
+                    "href",
+                    "/login",
+                );
+                expect(
+                    screen.getByRole("link", { name: registerLabel }),
+                ).toHaveAttribute("href", "/register");
+
+                unmount();
+                mockAuth({ isLoading: true });
+                render(
+                    <MemoryRouter>
+                        <Header />
+                    </MemoryRouter>
+                );
+                expect(screen.getByText(loadingLabel)).toBeInTheDocument();
+
+                await user.click(
+                    screen.getByRole("button", { name: "Open navigation" }),
+                );
+                expect(
+                    within(
+                        screen.getByRole("navigation", {
+                            name: "Mobile navigation",
+                        }),
+                    ).getByText(checkingSessionLabel),
+                ).toBeInTheDocument();
+            } finally {
+                await i18n.changeLanguage(previousLanguage);
+            }
+        },
+    );
+
+    it("places mobile navigation next in keyboard order and restores focus on Escape", async () => {
+        mockAuth({});
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const toggle = screen.getByRole("button", { name: "Open navigation" });
+        await user.click(toggle);
+        const firstLink = screen.getByRole("navigation", {
+            name: "Mobile navigation",
+        }).querySelector("a");
+
+        expect(firstLink).not.toBeNull();
+        await user.tab();
+        expect(firstLink).toHaveFocus();
+
+        await user.keyboard("{Escape}");
+        expect(toggle).toHaveFocus();
+        expect(
+            screen.queryByRole("navigation", { name: "Mobile navigation" }),
+        ).not.toBeInTheDocument();
     });
 
     it("closes the mobile menu after route changes outside its links", () => {
@@ -259,7 +398,7 @@ describe("Header", () => {
         const aboutLink = screen.getByRole("link", { name: "About" });
         expect(aboutLink).toHaveAttribute("href", "/about");
         expect(aboutLink).toHaveAttribute("aria-current", "page");
-        expect(aboutLink.className).toContain("after:bg-[#c84b09]");
+        expect(aboutLink.className).toContain("after:bg-brand-primary");
     });
 
     it("links to Help & Support from the public header", () => {
@@ -286,7 +425,7 @@ describe("Header", () => {
         const faqLink = screen.getByRole("link", { name: "FAQ" });
         expect(faqLink).toHaveAttribute("href", "/faq");
         expect(faqLink).toHaveAttribute("aria-current", "page");
-        expect(faqLink.className).toContain("after:bg-[#c84b09]");
+        expect(faqLink.className).toContain("after:bg-brand-primary");
     });
 
     it.each([
@@ -319,7 +458,7 @@ describe("Header", () => {
 
         const activeLink = within(sidebar).getByRole("link", { name: label });
         expect(activeLink).toHaveAttribute("aria-current", "page");
-        expect(activeLink.className).toContain("bg-[#fff7ed] text-[#c84b09]");
+        expect(activeLink.className).toContain("bg-brand-subtle text-brand-primary");
     });
 
     it("reports logout failures and stays on the current page", async () => {

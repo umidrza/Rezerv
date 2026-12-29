@@ -75,15 +75,15 @@ function RoomForm({
   }
 
   const inputClass = "field-control";
-  const labelClass = "mb-2 block text-sm font-medium text-slate-700";
+  const labelClass = "mb-2 block text-sm font-medium text-foreground";
 
   return (
     <ModalShell
       aria-labelledby="room-form-title"
       onEscapeKeyDown={onClose}
     >
-      <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl sm:p-6">
-        <h2 id="room-form-title" className="text-xl font-semibold text-slate-900">
+      <div className="w-full max-w-md rounded-xl bg-card p-5 shadow-xl sm:p-6">
+        <h2 id="room-form-title" className="text-xl font-semibold text-foreground">
           {isEditing ? "Edit Room" : "Add Room"}
         </h2>
 
@@ -113,7 +113,7 @@ function RoomForm({
           </FormField>
 
           {error && (
-            <ErrorMessage message={error} className="text-sm text-red-600" />
+            <ErrorMessage message={error} className="text-sm text-red-600 dark:text-red-300" />
           )}
 
           <ModalFormActions

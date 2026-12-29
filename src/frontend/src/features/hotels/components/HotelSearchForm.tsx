@@ -58,9 +58,9 @@ export default function HotelSearchForm({
   return (
     <form
       onSubmit={onSearch}
-      className="w-full min-w-0 rounded-[16px] border border-[#e4e4e7] bg-white p-4 sm:p-[24px]"
+      className="w-full min-w-0 rounded-[16px] border border-border bg-card p-4 sm:p-[24px]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f4f4f5] pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
         <div
           className="flex flex-wrap gap-1"
           role="tablist"
@@ -93,13 +93,13 @@ export default function HotelSearchForm({
                   setMinimumAverageRating("4");
                 }
               }}
-              className={`rounded-full px-3 py-1 text-[13px] font-medium ${stayType === type ? "bg-[#fff7ed] text-[#783200]" : "border border-[#e4e4e7] text-[#52525b]"}`}
+              className={`rounded-full px-3 py-1 text-[13px] font-medium ${stayType === type ? "bg-brand-subtle text-brand-accent-text" : "border border-border text-muted-foreground"}`}
             >
               {type}
             </button>
           ))}
         </div>
-        <span className="text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">
+        <span className="text-[12px] font-semibold tracking-[0.2px] text-muted-foreground">
           No hidden booking fees
         </span>
       </div>
@@ -109,7 +109,7 @@ export default function HotelSearchForm({
           className="relative min-w-0 xl:col-span-4"
           htmlFor="hotel-search-city"
           label={
-            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-muted-foreground">
               Destination or Hotel
             </span>
           }
@@ -119,11 +119,11 @@ export default function HotelSearchForm({
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="Amalfi Coast, Italy"
-            className={`${inputClassName} border-[#e4e4e7] bg-[#fafafa] pl-10`}
+            className={`${inputClassName} border-border bg-background pl-10`}
           />
           <MapPin
             size={18}
-            className="pointer-events-none absolute bottom-[15px] left-3 text-[#71717a]"
+            className="pointer-events-none absolute bottom-[15px] left-3 text-muted-foreground"
             aria-hidden="true"
           />
         </FormField>
@@ -131,7 +131,7 @@ export default function HotelSearchForm({
         <FormField
           className="min-w-0 xl:col-span-2"
           label={
-            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-muted-foreground">
               Check-in
             </span>
           }
@@ -149,7 +149,7 @@ export default function HotelSearchForm({
         <FormField
           className="min-w-0 xl:col-span-2"
           label={
-            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-muted-foreground">
               Check-out
             </span>
           }
@@ -169,7 +169,7 @@ export default function HotelSearchForm({
           className="min-w-0 xl:col-span-2"
           htmlFor="hotel-search-guests"
           label={
-            <span className="text-[12px] font-semibold tracking-[0.2px] text-[#52525b]">
+            <span className="text-[12px] font-semibold tracking-[0.2px] text-muted-foreground">
               Guests &amp; Rooms
             </span>
           }
@@ -181,7 +181,7 @@ export default function HotelSearchForm({
             value={guests}
             onChange={(e) => setGuests(e.target.value)}
             placeholder="2 Guests · 1 Room"
-            className={`${inputClassName} border-[#e4e4e7] bg-[#fafafa]`}
+            className={`${inputClassName} border-border bg-background`}
           />
         </FormField>
 
@@ -189,7 +189,7 @@ export default function HotelSearchForm({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#c84b09] px-4 text-[14px] font-semibold text-white transition hover:bg-[#9f3b07] disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-brand-primary dark:text-brand-primary-foreground px-4 text-[14px] font-semibold text-white transition hover:bg-brand-primary-dark disabled:cursor-wait disabled:opacity-60"
           >
             <Search size={17} /> {loading ? "Searching..." : "Search Hotels"}
           </button>
@@ -197,7 +197,7 @@ export default function HotelSearchForm({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-1">
-        <span className="mr-1 text-[12px] font-semibold tracking-[0.2px] text-[#71717a]">
+        <span className="mr-1 text-[12px] font-semibold tracking-[0.2px] text-muted-foreground">
           Trending:
         </span>
         {[
@@ -210,7 +210,7 @@ export default function HotelSearchForm({
             key={destination}
             type="button"
             onClick={() => setCity(destination)}
-            className="rounded-full border border-[#e4e4e7] bg-[#fafafa] px-2 py-1 text-[12px] font-semibold tracking-[0.2px] text-[#52525b]"
+            className="rounded-full border border-border bg-background px-2 py-1 text-[12px] font-semibold tracking-[0.2px] text-muted-foreground"
           >
             {destination}
           </button>

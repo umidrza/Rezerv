@@ -38,12 +38,12 @@ const amenityOptions = [
   "Coffee maker",
 ];
 const cardClass =
-  "rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6";
-const labelClass = "mb-2 block text-xs font-medium text-[#3f3f46]";
+  "rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6";
+const labelClass = "mb-2 block text-xs font-medium text-foreground";
 const primaryButtonClass =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#c84b09] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#a83e06] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const secondaryButtonClass =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-4 py-2.5 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 interface WizardForm {
   hotelId: string;
@@ -239,7 +239,7 @@ export default function RoomTypeWizardPage() {
         action={
           <Link
             to={`${routes.roomTypes}${hotelId ? `?hotelId=${encodeURIComponent(hotelId)}` : ""}`}
-            className="text-xs font-semibold text-[#783200] hover:text-[#c84b09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+            className="text-xs font-semibold text-brand-accent-text hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Back to Room Types
           </Link>
@@ -248,12 +248,12 @@ export default function RoomTypeWizardPage() {
 
       {hotelsError && <div className="mb-4"><ErrorMessage message={hotelsError} /></div>}
       {!hotels.length ? (
-        <div className={`${cardClass} text-sm text-[#52525b]`}>
+        <div className={`${cardClass} text-sm text-muted-foreground`}>
           Add or get assigned to a hotel before creating a room type.
         </div>
       ) : (
         <section className={cardClass} aria-label="Room type setup">
-          <ol className="mb-6 grid grid-cols-2 gap-2 border-b border-[#e4e4e7] pb-5 sm:grid-cols-3 lg:grid-cols-6">
+          <ol className="mb-6 grid grid-cols-2 gap-2 border-b border-border pb-5 sm:grid-cols-3 lg:grid-cols-6">
             {steps.map((label, index) => {
               const isComplete = index < step;
               const isCurrent = index === step;
@@ -264,18 +264,18 @@ export default function RoomTypeWizardPage() {
                     onClick={() => index < step && setStep(index)}
                     disabled={index > step}
                     aria-current={isCurrent ? "step" : undefined}
-                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] disabled:cursor-not-allowed disabled:opacity-50 ${
+                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 ${
                       isCurrent
-                        ? "bg-[#fff7ed] text-[#9a3412]"
+                        ? "bg-brand-subtle text-brand-accent-text"
                         : isComplete
-                          ? "text-[#52525b] hover:bg-[#fafafa]"
-                          : "text-[#a1a1aa]"
+                          ? "text-muted-foreground hover:bg-background"
+                          : "text-muted-foreground"
                     }`}
                   >
                     <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] ${
-                      isCurrent ? "bg-[#c84b09] text-white"
-                        : isComplete ? "bg-[#f4f4f5] text-[#3f3f46]"
-                          : "border border-[#e4e4e7]"
+                      isCurrent ? "bg-brand-primary dark:text-brand-primary-foreground text-white"
+                        : isComplete ? "bg-surface-hover text-foreground"
+                          : "border border-border"
                     }`}>
                       {isComplete ? <Check size={12} aria-hidden="true" /> : index + 1}
                     </span>
@@ -289,8 +289,8 @@ export default function RoomTypeWizardPage() {
           <div className="min-h-[360px]">
             {step === 0 && (
               <div>
-                <h2 className="text-lg font-semibold text-[#18181b]">Basic Information</h2>
-                <p className="mt-1 text-xs leading-5 text-[#71717a]">Set the room profile and generate its physical room inventory.</p>
+                <h2 className="text-lg font-semibold text-foreground">Basic Information</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">Set the room profile and generate its physical room inventory.</p>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <FormField label="Hotel" htmlFor="wizard-hotel" labelClassName={labelClass}>
                     <select
@@ -320,7 +320,7 @@ export default function RoomTypeWizardPage() {
                   </FormField>
                   <FormField label="Room Number Prefix" htmlFor="wizard-prefix" labelClassName={labelClass}>
                     <FormInput id="wizard-prefix" value={form.roomNumberPrefix} maxLength={20} onChange={(event) => updateForm("roomNumberPrefix", event.target.value)} placeholder="e.g. DK" required />
-                    <p className="mt-1 text-[11px] text-[#71717a]">Generated as {form.roomNumberPrefix.trim() || "PREFIX"}-01, -02…</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">Generated as {form.roomNumberPrefix.trim() || "PREFIX"}-01, -02…</p>
                   </FormField>
                   <FormField label="Floor" htmlFor="wizard-floor" labelClassName={labelClass}>
                     <FormInput id="wizard-floor" type="number" min={0} max={200} value={form.floor} onChange={(event) => updateForm("floor", event.target.value)} required />
@@ -334,11 +334,11 @@ export default function RoomTypeWizardPage() {
 
             {step === 1 && (
               <div>
-                <h2 className="text-lg font-semibold text-[#18181b]">Bed Configuration</h2>
-                <p className="mt-1 text-xs leading-5 text-[#71717a]">Choose the bed types and quantities included in each room.</p>
+                <h2 className="text-lg font-semibold text-foreground">Bed Configuration</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">Choose the bed types and quantities included in each room.</p>
                 <div className="mt-5 space-y-3">
                   {form.beds.map((bed, index) => (
-                    <div key={`${index}-${bed.bedType}`} className="grid gap-3 rounded-lg border border-[#e4e4e7] p-3 sm:grid-cols-[1fr_150px_auto] sm:items-end">
+                    <div key={`${index}-${bed.bedType}`} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-[1fr_150px_auto] sm:items-end">
                       <FormField label="Bed Type" htmlFor={`bed-type-${index}`} labelClassName={labelClass}>
                         <select id={`bed-type-${index}`} className="field-control" value={bed.bedType} onChange={(event) => updateBed(index, { bedType: event.target.value })}>
                           {bedTypes.map((type) => <option key={type}>{type}</option>)}
@@ -361,14 +361,14 @@ export default function RoomTypeWizardPage() {
 
             {step === 2 && (
               <div>
-                <h2 className="text-lg font-semibold text-[#18181b]">Room Amenities</h2>
-                <p className="mt-1 text-xs leading-5 text-[#71717a]">Select amenities available to guests in this room type.</p>
+                <h2 className="text-lg font-semibold text-foreground">Room Amenities</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">Select amenities available to guests in this room type.</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {amenityOptions.map((amenity) => {
                     const checked = form.amenities.includes(amenity);
                     return (
                       <label key={amenity} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-xs font-medium ${
-                        checked ? "border-[#fdba74] bg-[#fff7ed] text-[#783200]" : "border-[#e4e4e7] text-[#3f3f46] hover:bg-[#fafafa]"
+                        checked ? "border-brand-primary-dark bg-brand-subtle text-brand-accent-text" : "border-border text-foreground hover:bg-background"
                       }`}>
                         <input
                           type="checkbox"
@@ -379,7 +379,7 @@ export default function RoomTypeWizardPage() {
                               ? form.amenities.filter((item) => item !== amenity)
                               : [...form.amenities, amenity],
                           )}
-                          className="size-4 accent-[#c84b09]"
+                          className="size-4 accent-brand-primary"
                         />
                         {amenity}
                       </label>
@@ -391,21 +391,21 @@ export default function RoomTypeWizardPage() {
 
             {step === 3 && (
               <div>
-                <h2 className="text-lg font-semibold text-[#18181b]">Room Images</h2>
-                <p className="mt-1 text-xs leading-5 text-[#71717a]">Upload up to 10 JPG, PNG, or WebP images. Each image can be up to 5 MB.</p>
-                <label className="mt-5 flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#e4e4e7] bg-[#fafafa] px-4 py-8 text-center hover:border-[#fdba74] hover:bg-[#fff7ed] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#c84b09]">
-                  <ImagePlus size={28} className="text-[#c84b09]" aria-hidden="true" />
-                  <span className="mt-3 text-sm font-semibold text-[#3f3f46]">Choose room images</span>
-                  <span className="mt-1 text-xs text-[#71717a]">JPG, PNG, WebP · Max 10 images, 50 MB total</span>
+                <h2 className="text-lg font-semibold text-foreground">Room Images</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">Upload up to 10 JPG, PNG, or WebP images. Each image can be up to 5 MB.</p>
+                <label className="mt-5 flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background px-4 py-8 text-center hover:border-brand-primary-dark hover:bg-brand-subtle focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+                  <ImagePlus size={28} className="text-brand-primary" aria-hidden="true" />
+                  <span className="mt-3 text-sm font-semibold text-foreground">Choose room images</span>
+                  <span className="mt-1 text-xs text-muted-foreground">JPG, PNG, WebP · Max 10 images, 50 MB total</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleImageSelection} className="sr-only" aria-label="Choose room images" />
                 </label>
                 {imagePreviews.length > 0 && (
                   <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     {imagePreviews.map((preview, index) => (
-                      <li key={`${preview.file.name}-${index}`} className="relative overflow-hidden rounded-lg border border-[#e4e4e7]">
+                      <li key={`${preview.file.name}-${index}`} className="relative overflow-hidden rounded-lg border border-border">
                         <img src={preview.url} alt={`Selected room image ${index + 1}`} className="h-32 w-full object-cover" />
-                        <p className="truncate px-2 py-1.5 text-[10px] text-[#52525b]">{preview.file.name}</p>
-                        <button type="button" onClick={() => updateForm("images", form.images.filter((_, fileIndex) => fileIndex !== index))} className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-white/95 text-[#3f3f46] shadow-sm hover:text-[#c84b09] focus-visible:outline-2 focus-visible:outline-[#c84b09]" aria-label={`Remove ${preview.file.name}`}>
+                        <p className="truncate px-2 py-1.5 text-[10px] text-muted-foreground">{preview.file.name}</p>
+                        <button type="button" onClick={() => updateForm("images", form.images.filter((_, fileIndex) => fileIndex !== index))} className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-card/95 text-foreground shadow-sm hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Remove ${preview.file.name}`}>
                           <X size={14} aria-hidden="true" />
                         </button>
                       </li>
@@ -417,14 +417,14 @@ export default function RoomTypeWizardPage() {
 
             {step === 4 && (
               <div className="mx-auto max-w-xl">
-                <h2 className="text-lg font-semibold text-[#18181b]">Pricing</h2>
-                <p className="mt-1 text-xs leading-5 text-[#71717a]">Set the standard nightly rate for this room type.</p>
+                <h2 className="text-lg font-semibold text-foreground">Pricing</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">Set the standard nightly rate for this room type.</p>
                 <div className="mt-6">
                   <FormField label={`Price Per Night (${PAYMENT_CURRENCY})`} htmlFor="wizard-price" labelClassName={labelClass}>
                     <FormInput id="wizard-price" type="number" min={0.01} max={99999999.99} step="0.01" value={form.pricePerNight} onChange={(event) => updateForm("pricePerNight", event.target.value)} placeholder="0.00" required />
                   </FormField>
                 </div>
-                <p className="mt-3 rounded-lg bg-[#fff7ed] px-3 py-2 text-xs leading-5 text-[#783200]">
+                <p className="mt-3 rounded-lg bg-brand-subtle px-3 py-2 text-xs leading-5 text-brand-accent-text">
                   The booking total will use this rate for each night. You can update pricing later.
                 </p>
               </div>
@@ -432,28 +432,28 @@ export default function RoomTypeWizardPage() {
 
             {step === 5 && (
               <div>
-                <h2 className="text-lg font-semibold text-[#18181b]">Review Room Type</h2>
-                <p className="mt-1 text-xs leading-5 text-[#71717a]">Confirm the room profile and generated room numbers before creating it.</p>
+                <h2 className="text-lg font-semibold text-foreground">Review Room Type</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">Confirm the room profile and generated room numbers before creating it.</p>
                 <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_220px]">
-                  <dl className="grid gap-3 rounded-lg border border-[#e4e4e7] p-4 text-xs sm:grid-cols-2">
-                    <div><dt className="text-[#71717a]">Hotel</dt><dd className="mt-1 font-semibold text-[#18181b]">{selectedHotel?.name}</dd></div>
-                    <div><dt className="text-[#71717a]">Room type</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.name || "—"}</dd></div>
-                    <div><dt className="text-[#71717a]">Room size</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.roomSizeSquareMeters || "—"} m²</dd></div>
-                    <div><dt className="text-[#71717a]">Guest capacity</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.maximumAdults} adults, {form.maximumChildren} children</dd></div>
-                    <div><dt className="text-[#71717a]">Physical rooms</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.numberOfPhysicalRooms} on floor {form.floor}</dd></div>
-                    <div><dt className="text-[#71717a]">Room numbers</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.roomNumberPrefix || "PREFIX"}-01 onward (existing numbers are skipped)</dd></div>
-                    <div className="sm:col-span-2"><dt className="text-[#71717a]">Beds</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.beds.map((bed) => `${bed.quantity} × ${bed.bedType}`).join(", ") || "None selected"}</dd></div>
-                    <div className="sm:col-span-2"><dt className="text-[#71717a]">Amenities</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.amenities.join(", ") || "None selected"}</dd></div>
-                    <div><dt className="text-[#71717a]">Images</dt><dd className="mt-1 font-semibold text-[#18181b]">{form.images.length}</dd></div>
-                    <div><dt className="text-[#71717a]">Nightly price</dt><dd className="mt-1 font-semibold text-[#18181b]">{formatCurrency(Number(form.pricePerNight) || 0)}</dd></div>
+                  <dl className="grid gap-3 rounded-lg border border-border p-4 text-xs sm:grid-cols-2">
+                    <div><dt className="text-muted-foreground">Hotel</dt><dd className="mt-1 font-semibold text-foreground">{selectedHotel?.name}</dd></div>
+                    <div><dt className="text-muted-foreground">Room type</dt><dd className="mt-1 font-semibold text-foreground">{form.name || "—"}</dd></div>
+                    <div><dt className="text-muted-foreground">Room size</dt><dd className="mt-1 font-semibold text-foreground">{form.roomSizeSquareMeters || "—"} m²</dd></div>
+                    <div><dt className="text-muted-foreground">Guest capacity</dt><dd className="mt-1 font-semibold text-foreground">{form.maximumAdults} adults, {form.maximumChildren} children</dd></div>
+                    <div><dt className="text-muted-foreground">Physical rooms</dt><dd className="mt-1 font-semibold text-foreground">{form.numberOfPhysicalRooms} on floor {form.floor}</dd></div>
+                    <div><dt className="text-muted-foreground">Room numbers</dt><dd className="mt-1 font-semibold text-foreground">{form.roomNumberPrefix || "PREFIX"}-01 onward (existing numbers are skipped)</dd></div>
+                    <div className="sm:col-span-2"><dt className="text-muted-foreground">Beds</dt><dd className="mt-1 font-semibold text-foreground">{form.beds.map((bed) => `${bed.quantity} × ${bed.bedType}`).join(", ") || "None selected"}</dd></div>
+                    <div className="sm:col-span-2"><dt className="text-muted-foreground">Amenities</dt><dd className="mt-1 font-semibold text-foreground">{form.amenities.join(", ") || "None selected"}</dd></div>
+                    <div><dt className="text-muted-foreground">Images</dt><dd className="mt-1 font-semibold text-foreground">{form.images.length}</dd></div>
+                    <div><dt className="text-muted-foreground">Nightly price</dt><dd className="mt-1 font-semibold text-foreground">{formatCurrency(Number(form.pricePerNight) || 0)}</dd></div>
                   </dl>
-                  <div className="flex items-center justify-center rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-4">
+                  <div className="flex items-center justify-center rounded-lg border border-border bg-background p-4">
                     {imagePreviews[0] ? (
                       <img src={imagePreviews[0].url} alt="Room type preview" className="h-36 w-full rounded-md object-cover" />
                     ) : selectedHotel?.primaryImageUrl ? (
                       <img src={getAssetUrl(selectedHotel.primaryImageUrl)} alt={`${selectedHotel.name} property`} className="h-36 w-full rounded-md object-cover" />
                     ) : (
-                      <div className="flex flex-col items-center gap-2 text-[#a1a1aa]">
+                      <div className="flex flex-col items-center gap-2 text-muted-foreground">
                         <BedDouble size={36} strokeWidth={1.4} aria-hidden="true" />
                         <span className="text-[11px]">No image selected</span>
                       </div>
@@ -466,7 +466,7 @@ export default function RoomTypeWizardPage() {
 
           {error && <div className="mt-4"><ErrorMessage message={error} /></div>}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#f4f4f5] pt-4">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <button
               type="button"
               onClick={() => step === 0
@@ -476,7 +476,7 @@ export default function RoomTypeWizardPage() {
             >
               <ArrowLeft size={14} aria-hidden="true" /> {step === 0 ? "Cancel" : "Previous"}
             </button>
-            <span className="text-[11px] text-[#71717a]">Step {step + 1} of {steps.length}</span>
+            <span className="text-[11px] text-muted-foreground">Step {step + 1} of {steps.length}</span>
             {step < steps.length - 1 ? (
               <button type="button" onClick={goNext} className={primaryButtonClass}>
                 Next Step <ArrowRight size={14} aria-hidden="true" />

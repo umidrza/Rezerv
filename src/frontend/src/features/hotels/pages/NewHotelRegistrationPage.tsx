@@ -67,9 +67,9 @@ const emptyForm: RegistrationForm = {
 };
 
 const inputClass = "field-control";
-const labelClass = "mb-2 block text-xs font-medium text-[#3f3f46]";
+const labelClass = "mb-2 block text-xs font-medium text-foreground";
 const cardClass =
-  "rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6";
+  "rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6";
 
 function toForm(data: HotelRegistrationData): RegistrationForm {
   return {
@@ -449,20 +449,20 @@ export default function NewHotelRegistrationPage() {
   return (
     <div className="page-container">
       <header className="mb-5">
-        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c84b09]">
+        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-primary">
           Property management
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#18181b] sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Add New Hotel
         </h1>
-        <p className="mt-1 text-xs text-[#71717a]">
+        <p className="mt-1 text-xs text-muted-foreground">
           Complete the steps below to register your property on Rezerv.
         </p>
       </header>
 
       <ol
         aria-label="Hotel registration progress"
-        className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-[#e4e4e7] bg-white p-2 sm:grid-cols-3 lg:grid-cols-6"
+        className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:grid-cols-3 lg:grid-cols-6"
       >
         {steps.map((label, index) => {
           const isCurrent = index === step;
@@ -475,21 +475,21 @@ export default function NewHotelRegistrationPage() {
                 aria-current={isCurrent ? "step" : undefined}
                 aria-label={`Step ${index + 1}: ${label}${isComplete ? ", completed" : ""}`}
                 disabled={index >= step}
-                className={`flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] ${
+                className={`flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                   isCurrent
-                    ? "bg-[#fff7ed] text-[#783200]"
+                    ? "bg-brand-subtle text-brand-accent-text"
                     : isComplete
-                      ? "bg-[#f4f4f5] text-[#52525b]"
-                      : "bg-[#fafafa] text-[#71717a]"
+                      ? "bg-surface-hover text-muted-foreground"
+                      : "bg-background text-muted-foreground"
                 }`}
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
                     isCurrent
-                      ? "border-[#c84b09] bg-[#c84b09] text-white"
+                      ? "border-brand-primary bg-brand-primary dark:text-brand-primary-foreground text-white"
                       : isComplete
-                        ? "border-[#71717a] bg-white text-[#52525b]"
-                        : "border-[#d4d4d8] bg-white text-[#71717a]"
+                        ? "border-input bg-card text-muted-foreground"
+                        : "border-input bg-card text-muted-foreground"
                   }`}
                 >
                   {isComplete ? <Check size={12} /> : index + 1}
@@ -505,34 +505,34 @@ export default function NewHotelRegistrationPage() {
         <div className="mb-4" role="alert">
           <ErrorMessage
             message={error}
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+            className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
           />
         </div>
       )}
       {success && (
         <SuccessMessage
           message={success}
-          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+          className="mb-4 rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950 px-4 py-3 text-sm text-green-700 dark:text-green-200"
         />
       )}
       {adminNotes && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-          <p className="text-sm font-semibold text-red-700">
+        <div className="mb-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 px-4 py-3">
+          <p className="text-sm font-semibold text-red-700 dark:text-red-200">
             Admin feedback on your previous submission
           </p>
-          <p className="mt-1 text-sm text-red-600">{adminNotes}</p>
+          <p className="mt-1 text-sm text-red-600 dark:text-red-300">{adminNotes}</p>
         </div>
       )}
 
       <section ref={panelRef} className={cardClass} aria-labelledby="registration-step-title">
-        <div className="mb-4 border-b border-[#f4f4f5] pb-3">
+        <div className="mb-4 border-b border-border pb-3">
           <h2
             id="registration-step-title"
-            className="text-base font-semibold text-[#27272a]"
+            className="text-base font-semibold text-foreground"
           >
             Step {step + 1}: {currentStepTitle}
           </h2>
-          <p className="mt-0.5 text-xs text-[#71717a]">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {[
               "Core property identity and official contact details.",
               "Where guests can find your property.",
@@ -721,20 +721,20 @@ export default function NewHotelRegistrationPage() {
 
         {step === 2 && (
           <fieldset>
-            <legend className="mb-3 text-xs font-medium text-[#3f3f46]">
+            <legend className="mb-3 text-xs font-medium text-foreground">
               Choose the facilities available at your property
             </legend>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {facilityOptions.map((facility) => (
                 <label
                   key={facility}
-                  className="flex min-h-10 items-center gap-2 rounded-lg border border-[#e4e4e7] px-3 text-sm text-[#3f3f46] hover:bg-[#fafafa]"
+                  className="flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm text-foreground hover:bg-background"
                 >
                   <input
                     type="checkbox"
                     checked={form.facilities.includes(facility)}
                     onChange={() => toggleFacility(facility)}
-                    className="h-4 w-4 rounded border-[#d4d4d8] accent-[#c84b09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                    className="h-4 w-4 rounded border-input accent-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   />
                   {facility}
                 </label>
@@ -830,15 +830,15 @@ export default function NewHotelRegistrationPage() {
                   multiple
                   onChange={(event) => void handleImageFilesChange(event)}
                   disabled={saving || uploadingImages || form.imageUrls.length >= 10}
-                  className="block w-full text-xs text-[#52525b] file:mr-3 file:rounded-lg file:border-0 file:bg-[#fff7ed] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-[#9a3412] hover:file:bg-[#ffedd5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-brand-subtle file:px-4 file:py-2 file:text-xs file:font-semibold file:text-brand-accent-text hover:file:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 {uploadingImages && (
-                  <span role="status" className="text-xs text-[#71717a]">
+                  <span role="status" className="text-xs text-muted-foreground">
                     Uploading images...
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-[11px] text-[#71717a]">
+              <p className="mt-1 text-[11px] text-muted-foreground">
                 JPG, PNG, or WebP, up to 5 MB each. Add up to 10 images.
               </p>
             </FormField>
@@ -860,7 +860,7 @@ export default function NewHotelRegistrationPage() {
                 <button
                   type="button"
                   onClick={addImage}
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#e4e4e7] px-4 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 text-xs font-semibold text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Plus size={15} /> Add Image
                 </button>
@@ -871,9 +871,9 @@ export default function NewHotelRegistrationPage() {
                 {form.imageUrls.map((imageUrl, index) => (
                   <li
                     key={`${imageUrl}-${index}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-[#e4e4e7] px-3 py-2"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"
                   >
-                    <span className="min-w-0 truncate text-xs text-[#52525b]">
+                    <span className="min-w-0 truncate text-xs text-muted-foreground">
                       {index === 0 ? "Primary image — " : `Image ${index + 1} — `}
                       {imageUrl}
                     </span>
@@ -886,7 +886,7 @@ export default function NewHotelRegistrationPage() {
                         )
                       }
                       aria-label={`Remove image ${index + 1}`}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#71717a] hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -894,7 +894,7 @@ export default function NewHotelRegistrationPage() {
                 ))}
               </ul>
             ) : (
-              <p className="rounded-lg border border-dashed border-[#d4d4d8] p-5 text-center text-xs text-[#71717a]">
+              <p className="rounded-lg border border-dashed border-input p-5 text-center text-xs text-muted-foreground">
                 No images added yet. Upload from your device or add a public image URL.
               </p>
             )}
@@ -932,7 +932,7 @@ export default function NewHotelRegistrationPage() {
                 value={`${form.imageUrls.length} ${form.imageUrls.length === 1 ? "image" : "images"}`}
               />
             </ReviewSection>
-            <p className="rounded-lg bg-[#fff7ed] px-4 py-3 text-xs leading-5 text-[#783200]">
+            <p className="rounded-lg bg-brand-subtle px-4 py-3 text-xs leading-5 text-brand-accent-text">
               Submitting sends this registration to the Rezerv administration
               team. Your property will not be published until it is approved.
             </p>
@@ -945,7 +945,7 @@ export default function NewHotelRegistrationPage() {
           type="button"
           disabled={step === 0 || saving || uploadingImages}
           onClick={() => setStep((current) => Math.max(current - 1, 0))}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-4 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <ArrowLeft size={15} /> Previous
         </button>
@@ -955,7 +955,7 @@ export default function NewHotelRegistrationPage() {
             type="button"
             disabled={saving || uploadingImages}
             onClick={() => void persistDraft(true)}
-            className="min-h-10 rounded-lg border border-[#e4e4e7] bg-white px-4 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+            className="min-h-10 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-background disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {saving ? "Saving..." : "Save as Draft"}
           </button>
@@ -964,7 +964,7 @@ export default function NewHotelRegistrationPage() {
               type="button"
               disabled={saving || uploadingImages}
               onClick={() => void handleNext()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#c84b09] px-4 text-xs font-semibold text-white hover:bg-[#a63e08] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Next Step <ArrowRight size={15} />
             </button>
@@ -973,7 +973,7 @@ export default function NewHotelRegistrationPage() {
               type="button"
               disabled={saving || uploadingImages}
               onClick={() => void handleSubmitForReview()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#c84b09] px-4 text-xs font-semibold text-white hover:bg-[#a63e08] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {saving ? "Submitting..." : "Submit for Review"}
               <ArrowRight size={15} />
@@ -982,11 +982,11 @@ export default function NewHotelRegistrationPage() {
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-[#71717a]">
+      <p className="mt-4 text-xs text-muted-foreground">
         You can return to your{" "}
         <Link
           to={routes.myHotels}
-          className="font-semibold text-[#783200] underline underline-offset-2 hover:text-[#c84b09]"
+          className="font-semibold text-brand-accent-text underline underline-offset-2 hover:text-brand-primary"
         >
           hotel portfolio
         </Link>{" "}
@@ -1004,8 +1004,8 @@ function ReviewSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-[#e4e4e7] p-3">
-      <h3 className="mb-2 text-xs font-semibold text-[#27272a]">{title}</h3>
+    <section className="rounded-lg border border-border p-3">
+      <h3 className="mb-2 text-xs font-semibold text-foreground">{title}</h3>
       <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">{children}</dl>
     </section>
   );
@@ -1014,8 +1014,8 @@ function ReviewSection({
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] text-[#71717a]">{label}</dt>
-      <dd className="break-words text-xs font-medium text-[#3f3f46]">
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
+      <dd className="break-words text-xs font-medium text-foreground">
         {value || "Not provided"}
       </dd>
     </div>

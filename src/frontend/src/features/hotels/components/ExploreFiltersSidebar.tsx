@@ -49,10 +49,10 @@ export default function ExploreFiltersSidebar({
   onItemChange,
 }: ExploreFiltersSidebarProps) {
   return (
-    <aside className={`${open ? "block" : "hidden"} rounded-[16px] border border-[#e4e4e7] bg-white p-6 lg:col-span-3 lg:block`}>
-      <div className="flex items-center justify-between border-b border-[#f4f4f5] pb-3">
-        <h2 className="text-[20px] font-semibold tracking-[-0.15px] text-[#18181b]">Filters</h2>
-        <button type="button" onClick={onReset} className="text-[12px] font-semibold tracking-[0.2px] text-[#783200]">Reset all</button>
+    <aside className={`${open ? "block" : "hidden"} rounded-[16px] border border-border bg-card p-6 lg:col-span-3 lg:block`}>
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <h2 className="text-[20px] font-semibold tracking-[-0.15px] text-foreground">Filters</h2>
+        <button type="button" onClick={onReset} className="text-[12px] font-semibold tracking-[0.2px] text-brand-accent-text">Reset all</button>
       </div>
       <FilterRange />
       <FilterChecks title="Booking Policies" items={[
@@ -82,13 +82,13 @@ export default function ExploreFiltersSidebar({
 
 function FilterChecks({ title, items }: { title: string; items: FilterItem[] }) {
   return (
-    <div className="border-t border-[#f4f4f5] pt-3">
-      <h3 className="mb-2 text-[13px] font-medium text-[#18181b]">{title}</h3>
+    <div className="border-t border-border pt-3">
+      <h3 className="mb-2 text-[13px] font-medium text-foreground">{title}</h3>
       <div className="space-y-2">
         {items.map(([id, label, checked, onChange]) => (
-          <label key={id} className="flex h-5 items-center gap-2 text-[14px] text-[#52525b]">
+          <label key={id} className="flex h-5 items-center gap-2 text-[14px] text-muted-foreground">
             <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="sr-only" />
-            <span className={`flex size-4 items-center justify-center rounded-[4px] border ${checked ? "border-[#c84b09] bg-[#c84b09] text-white" : "border-[#e4e4e7] bg-white"}`}>
+            <span className={`flex size-4 items-center justify-center rounded-[4px] border ${checked ? "border-brand-primary bg-brand-primary dark:text-brand-primary-foreground text-white" : "border-border bg-card"}`}>
               {checked && <Check size={12} />}
             </span>
             {label}
@@ -102,8 +102,8 @@ function FilterChecks({ title, items }: { title: string; items: FilterItem[] }) 
 function FilterRange() {
   return (
     <div className="py-3">
-      <div className="flex items-center justify-between text-[13px]"><span className="font-medium text-[#18181b]">Max price / night</span><span className="font-medium text-[#783200]">$450</span></div>
-      <input type="range" min="50" max="450" defaultValue="450" aria-label="Maximum price per night" className="mt-3 w-full accent-[#c84b09]" />
+      <div className="flex items-center justify-between text-[13px]"><span className="font-medium text-foreground">Max price / night</span><span className="font-medium text-brand-accent-text">$450</span></div>
+      <input type="range" min="50" max="450" defaultValue="450" aria-label="Maximum price per night" className="mt-3 w-full accent-brand-primary" />
     </div>
   );
 }

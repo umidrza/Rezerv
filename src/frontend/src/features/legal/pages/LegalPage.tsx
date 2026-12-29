@@ -107,31 +107,31 @@ export default function LegalPage() {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-card">
       <section className="px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1280px]">
-          <span className="inline-flex rounded-full bg-[#fff7ed] px-2.5 py-1 text-[10px] font-semibold text-[#783200]">
+          <span className="inline-flex rounded-full bg-brand-subtle px-2.5 py-1 text-[10px] font-semibold text-brand-accent-text">
             Legal &amp; Trust
           </span>
-          <h1 className="mt-3 text-[34px] font-bold leading-[1.12] tracking-[-0.7px] text-[#18181b] sm:text-[36px]">
+          <h1 className="mt-3 text-[34px] font-bold leading-[1.12] tracking-[-0.7px] text-foreground sm:text-[36px]">
             Privacy Policy &amp; Terms
           </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71717a] sm:text-[13px]">
+          <p className="mt-2 text-[12px] leading-5 text-muted-foreground sm:text-[13px]">
             How Rezerv protects your personal data, secures payments, and
             governs hotel reservations.
           </p>
-          <p className="mt-1.5 text-[9px] font-semibold leading-4 text-[#71717a]">
+          <p className="mt-1.5 text-[9px] font-semibold leading-4 text-muted-foreground">
             Last updated: January 15, 2026
           </p>
         </div>
       </section>
 
-      <section className="bg-[#FAFAFA] px-4 py-7 sm:px-6 sm:py-8 lg:px-8">
+      <section className="bg-background px-4 py-7 sm:px-6 sm:py-8 lg:px-8">
         <div className="mx-auto max-w-[1280px]">
           <div
             role="tablist"
             aria-label="Legal documents"
-            className="flex flex-wrap gap-1.5 border-b border-white/60 pb-2"
+            className="flex flex-wrap gap-1.5 border-b border-border pb-2"
           >
             {tabs.map((tab, index) => {
               const isSelected = activeTab === tab.id;
@@ -154,10 +154,10 @@ export default function LegalPage() {
                       );
                     }
                   }}
-                  className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold leading-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] ${
+                  className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold leading-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                     isSelected
-                      ? "border-[#fff7ed] bg-[#fff7ed] text-[#783200]"
-                      : "border-white/60 bg-transparent text-[#52525B] hover:bg-white/10"
+                      ? "border-brand-primary-dark bg-brand-subtle text-brand-accent-text"
+                      : "border-border bg-transparent text-muted-foreground hover:bg-card/10"
                   }`}
                 >
                   {tab.label}
@@ -167,8 +167,8 @@ export default function LegalPage() {
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(190px,0.31fr)_minmax(0,1fr)] lg:gap-6">
-            <aside className="h-fit rounded-[12px] border border-[#e4e4e7] bg-white p-3 text-[#18181b]">
-              <h2 className="text-[9px] font-semibold uppercase leading-4 text-[#71717a]">
+            <aside className="h-fit rounded-[12px] border border-border bg-card p-3 text-foreground">
+              <h2 className="text-[9px] font-semibold uppercase leading-4 text-muted-foreground">
                 Quick Links
               </h2>
               <nav className="mt-1.5 flex flex-col gap-1" aria-label="Legal topics">
@@ -179,16 +179,16 @@ export default function LegalPage() {
                       onClick={() =>
                         navigateToSection(quickLink.tab, quickLink.sectionId)
                       }
-                    className="text-left text-[10px] leading-4 text-[#27272a] transition-colors hover:text-[#783200] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                    className="text-left text-[10px] leading-4 text-foreground transition-colors hover:text-brand-accent-text focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     {quickLink.label}
                   </button>
                 ))}
               </nav>
-              <div className="mt-2.5 border-t border-[#f4f4f5] pt-2">
+              <div className="mt-2.5 border-t border-border pt-2">
                 <Link
                   to={routes.contact}
-                  className="text-[9px] font-semibold leading-4 text-[#783200] hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-[#c84b09]"
+                  className="text-[9px] font-semibold leading-4 text-brand-accent-text hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   Questions? Contact Legal
                 </Link>
@@ -200,13 +200,13 @@ export default function LegalPage() {
               role="tabpanel"
               aria-labelledby={`legal-tab-${activeTab}`}
               tabIndex={0}
-              className="space-y-2.5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="space-y-2.5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {tabSections[activeTab].map((section) => (
                 <article
                   key={section.id}
                   id={section.id}
-                  className="scroll-mt-20 rounded-[12px] border border-[#e4e4e7] bg-white p-4 text-[#18181b] sm:p-4"
+                  className="scroll-mt-20 rounded-[12px] border border-border bg-card p-4 text-foreground sm:p-4"
                 >
                   <h2 className="text-[14px] font-semibold leading-5">
                     {section.title}
@@ -214,7 +214,7 @@ export default function LegalPage() {
                   {section.paragraphs.map((paragraph) => (
                     <p
                       key={paragraph}
-                      className="mt-1.5 text-[10px] leading-[15px] text-[#71717a] sm:text-[11px]"
+                      className="mt-1.5 text-[10px] leading-[15px] text-muted-foreground sm:text-[11px]"
                     >
                       {paragraph}
                     </p>

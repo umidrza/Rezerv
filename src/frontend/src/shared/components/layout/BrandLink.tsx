@@ -32,8 +32,8 @@ export default function BrandLink({
       <span
         className={
           compact
-            ? "text-[20px] font-semibold tracking-[-0.5px] text-[#f97316]"
-            : "text-[20px] font-semibold tracking-[-0.15px] text-[#f97316]"
+            ? "text-[20px] font-semibold tracking-[-0.5px] text-brand-primary"
+            : "text-[20px] font-semibold tracking-[-0.15px] text-brand-primary"
         }
       >
         Rezerv

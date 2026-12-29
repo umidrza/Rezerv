@@ -73,7 +73,7 @@ export default function BookingDetailsPage() {
 
     if (!booking) {
         return (
-            <div className="py-12 text-center text-slate-600">
+            <div className="py-12 text-center text-muted-foreground">
                 Booking not found.
             </div>
         );
@@ -124,11 +124,11 @@ export default function BookingDetailsPage() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-64px)] bg-[#fafafa]">
+        <div className="min-h-[calc(100vh-64px)] bg-background">
             <div className="mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-6 lg:px-8">
                 <Link
                     to={backTo}
-                    className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#52525b] hover:text-[#783200]"
+                    className="inline-flex items-center gap-2 text-[11px] font-semibold text-muted-foreground hover:text-brand-accent-text"
                 >
                     <ArrowLeft size={13} aria-hidden="true" />
                     {isHotelManager || isAdmin
@@ -140,7 +140,7 @@ export default function BookingDetailsPage() {
                     <div className="flex items-center gap-3">
                         <h1
                             aria-label="Booking Details"
-                            className="text-[22px] font-bold tracking-[-0.35px] text-[#18181b]"
+                            className="text-[22px] font-bold tracking-[-0.35px] text-foreground"
                         >
                             {shortBookingId(activeBooking.id)}
                         </h1>
@@ -155,7 +155,7 @@ export default function BookingDetailsPage() {
                                 type="button"
                                 onClick={() => setShowCancelDialog(true)}
                                 disabled={processingBookingId !== null}
-                                className="h-9 rounded-[8px] border border-[#e4e4e7] bg-white px-3 text-[10px] font-bold text-[#52525b] hover:bg-[#f4f4f5] disabled:opacity-50"
+                                className="h-9 rounded-[8px] border border-border bg-card px-3 text-[10px] font-bold text-muted-foreground hover:bg-surface-hover disabled:opacity-50"
                             >
                                 {processingBookingId === activeBooking.id &&
                                 processingAction === "cancel"
@@ -168,14 +168,14 @@ export default function BookingDetailsPage() {
                                 type="button"
                                 disabled
                                 title="Check-in processing is handled by the hotel front desk."
-                                className="h-9 rounded-[8px] bg-[#c84b09] px-3 text-[10px] font-bold text-white opacity-80"
+                                className="h-9 rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-3 text-[10px] font-bold text-white opacity-80"
                             >
                                 Check In Guest
                             </button>
                         )}
                     </div>
                 </div>
-                <p className="mt-1 text-[10px] text-[#71717a]">
+                <p className="mt-1 text-[10px] text-muted-foreground">
                     Booked on {formatDateTime(activeBooking.createdAt)}
                 </p>
 
@@ -186,8 +186,8 @@ export default function BookingDetailsPage() {
 
                 <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(260px,0.8fr)]">
                     <div className="min-w-0 space-y-4">
-                        <section className="rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                            <h2 className="text-[16px] font-bold tracking-[-0.2px] text-[#18181b]">
+                        <section className="rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                            <h2 className="text-[16px] font-bold tracking-[-0.2px] text-foreground">
                                 Stay &amp; Room Assignment
                             </h2>
                             <div className="mt-3 grid gap-4 sm:grid-cols-[170px_minmax(0,1fr)]">
@@ -202,50 +202,50 @@ export default function BookingDetailsPage() {
                                     className="grid gap-x-5 gap-y-3 text-[10px] sm:grid-cols-2"
                                 >
                                     <div>
-                                        <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                        <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                             Room category
                                         </p>
-                                        <p className="mt-1 font-bold text-[#783200]">
+                                        <p className="mt-1 font-bold text-brand-accent-text">
                                             {activeBooking.roomTypeName}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                        <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                             Assigned physical unit
                                         </p>
-                                        <p className="mt-1 font-semibold text-[#52525b]">
+                                        <p className="mt-1 font-semibold text-muted-foreground">
                                             {activeBooking.roomNumber}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                        <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                             Check-in
                                         </p>
-                                        <p className="mt-1 font-semibold text-[#52525b]">
+                                        <p className="mt-1 font-semibold text-muted-foreground">
                                             {formatBookingDate(activeBooking.checkIn)}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                        <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                             Check-out
                                         </p>
-                                        <p className="mt-1 font-semibold text-[#52525b]">
+                                        <p className="mt-1 font-semibold text-muted-foreground">
                                             {formatBookingDate(activeBooking.checkOut)}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                        <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                             Duration
                                         </p>
-                                        <p className="mt-1 font-semibold text-[#52525b]">
+                                        <p className="mt-1 font-semibold text-muted-foreground">
                                             {nights} {nights === 1 ? "night" : "nights"}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                        <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                             Guests
                                         </p>
-                                        <p className="mt-1 font-semibold text-[#52525b]">
+                                        <p className="mt-1 font-semibold text-muted-foreground">
                                             {activeBooking.numberOfGuests}
                                         </p>
                                     </div>
@@ -253,64 +253,64 @@ export default function BookingDetailsPage() {
                             </div>
                         </section>
 
-                        <section className="rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                        <section className="rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                             <div className="flex items-center justify-between gap-3">
-                                <h2 className="text-[16px] font-bold tracking-[-0.2px] text-[#18181b]">
+                                <h2 className="text-[16px] font-bold tracking-[-0.2px] text-foreground">
                                     Guest Information
                                 </h2>
-                                <span className="rounded-full bg-[#fff7ed] px-2 py-1 text-[9px] font-bold text-[#783200]">
+                                <span className="rounded-full bg-brand-subtle px-2 py-1 text-[9px] font-bold text-brand-accent-text">
                                     Rezerv Guest
                                 </span>
                             </div>
-                            <div className="mt-3 grid gap-4 border-b border-[#f4f4f5] pb-3 sm:grid-cols-2">
+                            <div className="mt-3 grid gap-4 border-b border-border pb-3 sm:grid-cols-2">
                                 <div>
-                                    <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                    <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                         Primary guest
                                     </p>
-                                    <p className="mt-1 text-[11px] font-semibold text-[#18181b]">
+                                    <p className="mt-1 text-[11px] font-semibold text-foreground">
                                         Guest
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                    <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                         Hotel
                                     </p>
-                                    <h3 className="mt-1 text-[11px] font-semibold text-[#18181b]">
+                                    <h3 className="mt-1 text-[11px] font-semibold text-foreground">
                                         {activeBooking.hotelName}
                                     </h3>
                                 </div>
                             </div>
                             <div className="mt-3">
-                                <p className="text-[9px] font-bold uppercase text-[#71717a]">
+                                <p className="text-[9px] font-bold uppercase text-muted-foreground">
                                     Party size
                                 </p>
-                                <p className="mt-1 text-[11px] font-semibold text-[#52525b]">
+                                <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
                                     {activeBooking.numberOfGuests}{" "}
                                     {activeBooking.numberOfGuests === 1 ? "guest" : "guests"}
                                 </p>
                             </div>
                         </section>
 
-                        <section className="rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                            <h2 className="text-[16px] font-bold tracking-[-0.2px] text-[#18181b]">
+                        <section className="rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                            <h2 className="text-[16px] font-bold tracking-[-0.2px] text-foreground">
                                 Front-Desk Notes &amp; Timeline
                             </h2>
                             <div className="mt-3 space-y-2">
-                                <div className="border-b border-[#f4f4f5] pb-3">
-                                    <p className="text-[10px] font-semibold text-[#52525b]">
+                                <div className="border-b border-border pb-3">
+                                    <p className="text-[10px] font-semibold text-muted-foreground">
                                         Booking created
                                     </p>
-                                    <p className="mt-1 text-[9px] text-[#71717a]">
+                                    <p className="mt-1 text-[9px] text-muted-foreground">
                                         Rezerv online reservation
                                     </p>
-                                    <p className="mt-1 text-right text-[9px] text-[#71717a]">
+                                    <p className="mt-1 text-right text-[9px] text-muted-foreground">
                                         {formatDateTime(activeBooking.createdAt)}
                                     </p>
                                 </div>
                                 {notes.map((entry, index) => (
                                     <div
                                         key={`${entry}-${index}`}
-                                        className="rounded-[8px] bg-[#fafafa] px-3 py-2 text-[10px] text-[#52525b]"
+                                        className="rounded-[8px] bg-background px-3 py-2 text-[10px] text-muted-foreground"
                                     >
                                         {entry}
                                     </div>
@@ -327,14 +327,14 @@ export default function BookingDetailsPage() {
                                             if (event.key === "Enter") addNote();
                                         }}
                                         placeholder="Add an internal front-desk note..."
-                                        className="h-9 w-full rounded-[8px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-[10px] text-[#18181b] outline-none placeholder:text-[#71717a] focus:border-[#c84b09]"
+                                        className="h-9 w-full rounded-[8px] border border-border bg-background px-3 text-[10px] text-foreground outline-none placeholder:text-muted-foreground focus:border-brand-primary"
                                     />
                                 </label>
                                 <button
                                     type="button"
                                     onClick={addNote}
                                     disabled={!note.trim()}
-                                    className="h-9 rounded-[8px] border border-[#e4e4e7] bg-white px-3 text-[10px] font-bold text-[#783200] hover:bg-[#fff7ed] disabled:opacity-50"
+                                    className="h-9 rounded-[8px] border border-border bg-card px-3 text-[10px] font-bold text-brand-accent-text hover:bg-brand-subtle disabled:opacity-50"
                                 >
                                     Add Note
                                 </button>
@@ -343,32 +343,32 @@ export default function BookingDetailsPage() {
                     </div>
 
                     <aside className="space-y-4">
-                        <section className="rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                        <section className="rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                             <div className="flex items-center justify-between gap-3">
-                                <h2 className="text-[16px] font-bold tracking-[-0.2px] text-[#18181b]">
+                                <h2 className="text-[16px] font-bold tracking-[-0.2px] text-foreground">
                                     Payment &amp; Folio
                                 </h2>
-                                <span className="rounded-full bg-[#eefbf2] px-2 py-1 text-[9px] font-bold text-[#166534]">
+                                <span className="rounded-full bg-green-50 dark:bg-green-950 px-2 py-1 text-[9px] font-bold text-green-800 dark:text-green-200">
                                     {activeBooking.paymentStatus}
                                 </span>
                             </div>
-                            <div className="mt-3 space-y-2 border-b border-[#f4f4f5] pb-3 text-[10px]">
+                            <div className="mt-3 space-y-2 border-b border-border pb-3 text-[10px]">
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-[#52525b]">Room &amp; stay</span>
-                                    <span className="font-semibold text-[#18181b]">
+                                    <span className="text-muted-foreground">Room &amp; stay</span>
+                                    <span className="font-semibold text-foreground">
                                         {nights} {nights === 1 ? "night" : "nights"}
                                     </span>
                                 </div>
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-[#52525b]">Price per night</span>
-                                    <span className="font-semibold text-[#18181b]">
+                                    <span className="text-muted-foreground">Price per night</span>
+                                    <span className="font-semibold text-foreground">
                                         {formatCurrency(activeBooking.pricePerNight)}
                                     </span>
                                 </div>
                                 {activeBooking.refundedAmount > 0 && (
                                     <div className="flex justify-between gap-3">
-                                        <span className="text-[#52525b]">Refunded</span>
-                                        <span className="font-semibold text-[#b91c1c]">
+                                        <span className="text-muted-foreground">Refunded</span>
+                                        <span className="font-semibold text-red-700 dark:text-red-200">
                                             -{formatCurrency(activeBooking.refundedAmount)}
                                         </span>
                                     </div>
@@ -376,32 +376,32 @@ export default function BookingDetailsPage() {
                             </div>
                             <div className="mt-3 flex items-end justify-between gap-3">
                                 <div>
-                                    <p className="text-[11px] font-bold text-[#18181b]">
+                                    <p className="text-[11px] font-bold text-foreground">
                                         Total Paid
                                     </p>
-                                    <p className="mt-1 text-[9px] text-[#71717a]">
+                                    <p className="mt-1 text-[9px] text-muted-foreground">
                                         {activeBooking.paymentStatus}
                                     </p>
                                 </div>
-                                <p className="text-[17px] font-bold tracking-[-0.3px] text-[#18181b]">
+                                <p className="text-[17px] font-bold tracking-[-0.3px] text-foreground">
                                     {formatCurrency(activeBooking.totalPrice)}
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={downloadFolio}
-                                className="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-[8px] border border-[#e4e4e7] bg-white text-[10px] font-bold text-[#52525b] hover:bg-[#fafafa]"
+                                className="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-[8px] border border-border bg-card text-[10px] font-bold text-muted-foreground hover:bg-background"
                             >
                                 <Download size={13} aria-hidden="true" />
                                 Download Guest Folio
                             </button>
                         </section>
 
-                        <section className="rounded-[12px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                            <h2 className="text-[16px] font-bold tracking-[-0.2px] text-[#18181b]">
+                        <section className="rounded-[12px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                            <h2 className="text-[16px] font-bold tracking-[-0.2px] text-foreground">
                                 Guest Communication
                             </h2>
-                            <p className="mt-3 text-[10px] leading-5 text-[#52525b]">
+                            <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
                                 Contact details are available through the guest account
                                 and notification system.
                             </p>
@@ -409,7 +409,7 @@ export default function BookingDetailsPage() {
                                 <button
                                     type="button"
                                     disabled
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-[8px] border border-[#e4e4e7] text-[10px] font-bold text-[#52525b] opacity-60"
+                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-[8px] border border-border text-[10px] font-bold text-muted-foreground opacity-60"
                                 >
                                     <Mail size={12} aria-hidden="true" />
                                     Send Check-in Instructions
@@ -417,7 +417,7 @@ export default function BookingDetailsPage() {
                                 <button
                                     type="button"
                                     disabled
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-[8px] border border-[#e4e4e7] text-[10px] font-bold text-[#52525b] opacity-60"
+                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-[8px] border border-border text-[10px] font-bold text-muted-foreground opacity-60"
                                 >
                                     <Phone size={12} aria-hidden="true" />
                                     Guest Phone

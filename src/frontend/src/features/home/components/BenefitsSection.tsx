@@ -33,16 +33,16 @@ const benefits: Benefit[] = [
 export default function BenefitsSection() {
   return (
     <section id="why-rezerv" className="mx-auto max-w-[1280px] px-6 py-10">
-      <h2 className="text-[32px] font-bold tracking-[-0.4px] text-[#18181b]">Why Choose Rezerv</h2>
-      <p className="mt-1 text-[14px] text-[#52525b]">Built for peace of mind, from search to check-out.</p>
+      <h2 className="text-[32px] font-bold tracking-[-0.4px] text-foreground">Why Choose Rezerv</h2>
+      <p className="mt-1 text-[14px] text-muted-foreground">Built for peace of mind, from search to check-out.</p>
       <div className="mt-6 grid gap-4 md:grid-cols-4">
         {benefits.map(({ icon: Icon, title, description }) => (
-          <div key={title} className="rounded-[16px] border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#fff7ed] text-[#783200]">
+          <div key={title} className="rounded-[16px] border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-brand-subtle text-brand-accent-text">
               <Icon size={18} />
             </div>
-            <h3 className="mt-4 text-[14px] font-bold text-[#18181b]">{title}</h3>
-            <p className="mt-2 text-[12px] leading-5 text-[#52525b]">{description}</p>
+            <h3 className="mt-4 text-[14px] font-bold text-foreground">{title}</h3>
+            <p className="mt-2 text-[12px] leading-5 text-muted-foreground">{description}</p>
           </div>
         ))}
       </div>

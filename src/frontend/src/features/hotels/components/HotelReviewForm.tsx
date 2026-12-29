@@ -39,12 +39,12 @@ export default function HotelReviewForm({
   };
 
   return (
-    <section className="mt-10 rounded-xl border border-slate-200 bg-white p-6">
-      <h2 className="text-xl font-bold text-slate-900">Write a Review</h2>
+    <section className="mt-10 rounded-xl border border-border bg-card p-6">
+      <h2 className="text-xl font-bold text-foreground">Write a Review</h2>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
         <fieldset>
-          <legend className="mb-2 block text-sm font-medium text-slate-700">
+          <legend className="mb-2 block text-sm font-medium text-foreground">
             Your Rating
           </legend>
           <div className="flex gap-2">
@@ -55,7 +55,7 @@ export default function HotelReviewForm({
                 onClick={() => setRating(value)}
                 aria-pressed={rating === value}
                 className={`text-3xl ${
-                  value <= rating ? "text-yellow-500" : "text-slate-300"
+                  value <= rating ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground"
                 }`}
                 aria-label={`Rate ${value} out of 5`}
               >
@@ -68,7 +68,7 @@ export default function HotelReviewForm({
         <FormField
           label="Your Review"
           htmlFor="review-comment"
-          labelClassName="mb-2 block text-sm font-medium text-slate-700"
+          labelClassName="mb-2 block text-sm font-medium text-foreground"
         >
           <textarea
             id="review-comment"
@@ -77,22 +77,22 @@ export default function HotelReviewForm({
             maxLength={1000}
             rows={4}
             placeholder="Share your experience..."
-            className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+            className="w-full rounded-lg border border-input p-3 outline-none focus:border-brand-primary focus:ring-2 focus:ring-orange-100"
           />
 
-          <p className="mt-1 text-right text-xs text-slate-500">
+          <p className="mt-1 text-right text-xs text-muted-foreground">
             {comment.length}/1000
           </p>
         </FormField>
 
         {error && (
-          <ErrorMessage message={error} className="text-sm text-red-600" />
+          <ErrorMessage message={error} className="text-sm text-red-600 dark:text-red-300" />
         )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-orange-700 px-5 py-2.5 font-medium text-white transition hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-5 py-2.5 font-medium text-white transition hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? "Submitting..." : "Submit Review"}
         </button>

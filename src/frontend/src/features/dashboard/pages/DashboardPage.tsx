@@ -127,7 +127,7 @@ export default function DashboardPage() {
             <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                 <ErrorMessage
                     message={error || "Dashboard data unavailable."}
-                    className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600"
+                    className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 p-4 text-sm text-red-600 dark:text-red-300"
                     ariaLive="assertive"
                 />
             </div>
@@ -250,7 +250,7 @@ export default function DashboardPage() {
         .slice(0, 2);
 
     return (
-        <div className="min-h-screen bg-[#fafafa]">
+        <div className="min-h-screen bg-background">
             <div className="mx-auto w-full max-w-[1350px] space-y-4 px-4 py-5 sm:px-6 lg:px-8">
                 <DashboardHeader name={user?.name?.split(" ")[0] || "Alex"} />
                 <DashboardStatistics statistics={statistics} />
@@ -258,12 +258,12 @@ export default function DashboardPage() {
                 {isCustomer && (
                     <section className="space-y-2">
                         <div className="flex items-center justify-between gap-3">
-                            <h2 className="text-[18px] font-bold tracking-[-0.2px] text-[#18181b]">
+                            <h2 className="text-[18px] font-bold tracking-[-0.2px] text-foreground">
                                 Next Upcoming Stay
                             </h2>
                             <Link
                                 to={routes.myBookings}
-                                className="text-[11px] font-semibold text-[#c84b09] hover:text-[#9f3b07]"
+                                className="text-[11px] font-semibold text-brand-primary hover:text-brand-primary-dark"
                             >
                                 See all upcoming stays →
                             </Link>
@@ -274,8 +274,8 @@ export default function DashboardPage() {
                             <EmptyState
                                 title="No upcoming stays"
                                 message="Your next confirmed or submitted stay will appear here."
-                                className="rounded-[12px] border border-[#e4e4e7] bg-white p-6 text-center"
-                                messageClassName="mt-1 text-sm text-[#71717a]"
+                                className="rounded-[12px] border border-border bg-card p-6 text-center"
+                                messageClassName="mt-1 text-sm text-muted-foreground"
                             />
                         )}
                     </section>
@@ -311,9 +311,9 @@ function CustomerBookingHighlight({ booking }: { booking: Booking }) {
     const nights = calculateNights(booking.checkIn, booking.checkOut);
 
     return (
-        <article className="overflow-hidden rounded-[12px] border border-[#e4e4e7] bg-white">
+        <article className="overflow-hidden rounded-[12px] border border-border bg-card">
             <div className="grid md:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.4fr)]">
-                <div className="relative min-h-[210px] overflow-hidden bg-[#f4f4f5]">
+                <div className="relative min-h-[210px] overflow-hidden bg-surface-hover">
                     {hotelState.data?.primaryImageUrl ? (
                         <img
                             src={getAssetUrl(hotelState.data.primaryImageUrl)}
@@ -321,7 +321,7 @@ function CustomerBookingHighlight({ booking }: { booking: Booking }) {
                             className="absolute inset-0 h-full w-full object-cover"
                         />
                     ) : (
-                        <div className="flex h-full min-h-[210px] items-center justify-center text-sm text-[#71717a]">
+                        <div className="flex h-full min-h-[210px] items-center justify-center text-sm text-muted-foreground">
                             {hotelState.loading ? "Loading hotel image..." : "Hotel image unavailable"}
                         </div>
                     )}
@@ -332,33 +332,33 @@ function CustomerBookingHighlight({ booking }: { booking: Booking }) {
                 <div className="p-5">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#783200]">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-accent-text">
                                 Booking · {booking.id}
                             </p>
-                            <h3 className="mt-1 text-[20px] font-bold leading-7 text-[#18181b]">
+                            <h3 className="mt-1 text-[20px] font-bold leading-7 text-foreground">
                                 {booking.hotelName}
                             </h3>
                             {hotelState.error ? (
-                                <p className="mt-1 text-[11px] text-red-600" role="status">
+                                <p className="mt-1 text-[11px] text-red-600 dark:text-red-300" role="status">
                                     Hotel address unavailable.
                                 </p>
                             ) : hotelState.data && (
-                                <p className="mt-1 flex items-center gap-1 text-[11px] text-[#71717a]">
+                                <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
                                     <MapPin size={12} aria-hidden="true" />
                                     {hotelState.data.address || `${hotelState.data.city}, ${hotelState.data.country}`}
                                 </p>
                             )}
                         </div>
                         <div className="text-right">
-                            <p className="text-[18px] font-bold text-[#18181b]">
+                            <p className="text-[18px] font-bold text-foreground">
                                 {formatCurrency(booking.totalPrice)}
                             </p>
-                            <p className="text-[9px] text-[#71717a]">
+                            <p className="text-[9px] text-muted-foreground">
                                 Payment: {booking.paymentStatus}
                             </p>
                         </div>
                     </div>
-                    <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#f4f4f5] pt-4 sm:grid-cols-4">
+                    <div className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
                         <HighlightDetail label="Check-in" value={formatBookingDate(booking.checkIn)} />
                         <HighlightDetail label="Check-out" value={formatBookingDate(booking.checkOut)} />
                         <HighlightDetail label="Duration & Guests" value={`${nights} Nights · ${booking.numberOfGuests} Adults`} />
@@ -367,13 +367,13 @@ function CustomerBookingHighlight({ booking }: { booking: Booking }) {
                     <div className="mt-5 flex flex-wrap gap-2">
                         <Link
                             to={bookingDetailsPath(booking.id)}
-                            className="rounded-[8px] bg-[#c84b09] px-4 py-2 text-[11px] font-bold text-white hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                            className="rounded-[8px] bg-brand-primary dark:text-brand-primary-foreground px-4 py-2 text-[11px] font-bold text-white hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                             View Booking
                         </Link>
                         <Link
                             to={hotelDetailsPath(booking.hotelId)}
-                            className="rounded-[8px] border border-[#e4e4e7] px-4 py-2 text-[11px] font-bold text-[#18181b] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                            className="rounded-[8px] border border-border px-4 py-2 text-[11px] font-bold text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                             View Hotel
                         </Link>
@@ -387,8 +387,8 @@ function CustomerBookingHighlight({ booking }: { booking: Booking }) {
 function HighlightDetail({ label, value }: { label: string; value: string }) {
     return (
         <div>
-            <p className="text-[9px] text-[#71717a]">{label}</p>
-            <p className="mt-1 text-[11px] font-bold text-[#18181b]">{value}</p>
+            <p className="text-[9px] text-muted-foreground">{label}</p>
+            <p className="mt-1 text-[11px] font-bold text-foreground">{value}</p>
         </div>
     );
 }
@@ -412,28 +412,28 @@ function CustomerHotelSections({
         <section className="grid gap-4 md:grid-cols-12">
             <div className="space-y-2 md:col-span-8">
                 <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-[#18181b]">
+                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-foreground">
                         Recommended for You
                     </h2>
                     <Link
                         to={routes.hotels}
-                        className="text-[11px] font-semibold text-[#c84b09] hover:text-[#9f3b07]"
+                        className="text-[11px] font-semibold text-brand-primary hover:text-brand-primary-dark"
                     >
                         Explore hotels →
                     </Link>
                 </div>
                 {recommendationsError ? (
-                    <ErrorMessage message={recommendationsError} className="rounded-lg bg-white p-4 text-sm text-red-600" />
+                    <ErrorMessage message={recommendationsError} className="rounded-lg bg-card p-4 text-sm text-red-600 dark:text-red-300" />
                 ) : recommendationsLoading ? (
-                    <p className="rounded-[12px] bg-white p-6 text-sm text-[#71717a]" role="status">
+                    <p className="rounded-[12px] bg-card p-6 text-sm text-muted-foreground" role="status">
                         Loading recommended hotels...
                     </p>
                 ) : recommendations.length === 0 ? (
                     <EmptyState
                         title="No recommendations yet"
                         message="Check back later for highly rated hotels."
-                        className="rounded-[12px] border border-[#e4e4e7] bg-white p-6 text-center"
-                        messageClassName="mt-1 text-sm text-[#71717a]"
+                        className="rounded-[12px] border border-border bg-card p-6 text-center"
+                        messageClassName="mt-1 text-sm text-muted-foreground"
                     />
                 ) : (
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -445,30 +445,30 @@ function CustomerHotelSections({
             </div>
             <aside className="space-y-2 md:col-span-4">
                 <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-[#18181b]">
+                    <h2 className="text-[18px] font-bold tracking-[-0.2px] text-foreground">
                         Saved Stays
                     </h2>
                     <Link
                         to={routes.myFavorites}
-                        className="text-[11px] font-semibold text-[#c84b09] hover:text-[#9f3b07]"
+                        className="text-[11px] font-semibold text-brand-primary hover:text-brand-primary-dark"
                     >
                         View all
                     </Link>
                 </div>
-                <div className="rounded-[12px] border border-[#e4e4e7] bg-white p-4">
+                <div className="rounded-[12px] border border-border bg-card p-4">
                     {favoritesError ? (
-                        <ErrorMessage message={favoritesError} className="text-sm text-red-600" />
+                        <ErrorMessage message={favoritesError} className="text-sm text-red-600 dark:text-red-300" />
                     ) : favoritesLoading ? (
-                        <p className="text-sm text-[#71717a]" role="status">Loading saved stays...</p>
+                        <p className="text-sm text-muted-foreground" role="status">Loading saved stays...</p>
                     ) : favorites.length === 0 ? (
                         <EmptyState
                             title="No saved stays yet"
                             message="Save a hotel to find it here."
                             className="py-4 text-center"
-                            messageClassName="mt-1 text-xs text-[#71717a]"
+                            messageClassName="mt-1 text-xs text-muted-foreground"
                         />
                     ) : (
-                        <div className="divide-y divide-[#f4f4f5]">
+                        <div className="divide-y divide-border">
                             {favorites.slice(0, 2).map((hotel) => (
                                 <SavedStay key={hotel.id} hotel={hotel} />
                             ))}
@@ -477,7 +477,7 @@ function CustomerHotelSections({
                     {favorites.length > 0 && (
                         <Link
                             to={routes.myFavorites}
-                            className="mt-3 block rounded-[8px] bg-[#fff7ed] px-3 py-2 text-center text-[11px] font-semibold text-[#783200] hover:bg-[#ffedd5]"
+                            className="mt-3 block rounded-[8px] bg-brand-subtle px-3 py-2 text-center text-[11px] font-semibold text-brand-accent-text hover:bg-brand-subtle"
                         >
                             View All Favorites ({favorites.length})
                         </Link>
@@ -492,7 +492,7 @@ function RecommendedHotelCard({ hotel }: { hotel: Hotel }) {
     const lowestPrice = useLowestRoomPrice(hotel.id, true);
 
     return (
-        <article className="overflow-hidden rounded-[12px] border border-[#e4e4e7] bg-white">
+        <article className="overflow-hidden rounded-[12px] border border-border bg-card">
             <Link to={hotelDetailsPath(hotel.id)} className="block">
                 {hotel.primaryImageUrl ? (
                     <img
@@ -502,37 +502,37 @@ function RecommendedHotelCard({ hotel }: { hotel: Hotel }) {
                         className="h-28 w-full object-cover"
                     />
                 ) : (
-                    <div className="flex h-28 items-center justify-center bg-[#f4f4f5] text-xs text-[#71717a]">
+                    <div className="flex h-28 items-center justify-center bg-surface-hover text-xs text-muted-foreground">
                         No image available
                     </div>
                 )}
             </Link>
             <div className="p-3">
                 <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-[5px] bg-[#fff7ed] px-2 py-1 text-[10px] font-semibold text-[#783200]">
+                    <span className="rounded-[5px] bg-brand-subtle px-2 py-1 text-[10px] font-semibold text-brand-accent-text">
                         {hotel.starRating}★
                     </span>
                     {hotel.averageRating > 0 && (
-                        <span className="rounded-[5px] bg-[#c84b09] px-2 py-1 text-[10px] font-semibold text-white">
+                        <span className="rounded-[5px] bg-brand-primary dark:text-brand-primary-foreground px-2 py-1 text-[10px] font-semibold text-white">
                             {hotel.averageRating.toFixed(1)} · {hotel.reviewCount} reviews
                         </span>
                     )}
                 </div>
-                <Link to={hotelDetailsPath(hotel.id)} className="mt-1 block truncate text-[13px] font-bold text-[#18181b] hover:text-[#783200]">
+                <Link to={hotelDetailsPath(hotel.id)} className="mt-1 block truncate text-[13px] font-bold text-foreground hover:text-brand-accent-text">
                     {hotel.name}
                 </Link>
-                <p className="mt-0.5 truncate text-[10px] text-[#71717a]">
+                <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
                     {hotel.city}, {hotel.country}
                 </p>
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#f4f4f5] pt-2">
-                    <p className="text-[12px] font-bold text-[#18181b]">
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2">
+                    <p className="text-[12px] font-bold text-foreground">
                         {lowestPrice === null ? "Price unavailable" : (
-                            <>{formatCurrency(lowestPrice)} <span className="font-normal text-[#71717a]">/ night</span></>
+                            <>{formatCurrency(lowestPrice)} <span className="font-normal text-muted-foreground">/ night</span></>
                         )}
                     </p>
                     <Link
                         to={hotelDetailsPath(hotel.id)}
-                        className="rounded-[7px] bg-[#c84b09] px-3 py-1.5 text-[10px] font-bold text-white hover:bg-[#9f3b07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                        className="rounded-[7px] bg-brand-primary dark:text-brand-primary-foreground px-3 py-1.5 text-[10px] font-bold text-white hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                         View Hotel
                     </Link>
@@ -548,7 +548,7 @@ function SavedStay({ hotel }: { hotel: Hotel }) {
     return (
         <Link
             to={hotelDetailsPath(hotel.id)}
-            className="flex items-center gap-3 py-2 first:pt-0 last:pb-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+            className="flex items-center gap-3 py-2 first:pt-0 last:pb-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
             {hotel.primaryImageUrl ? (
                 <img
@@ -558,12 +558,12 @@ function SavedStay({ hotel }: { hotel: Hotel }) {
                     className="h-12 w-12 shrink-0 rounded-[8px] object-cover"
                 />
             ) : (
-                <span className="h-12 w-12 shrink-0 rounded-[8px] bg-[#f4f4f5]" aria-hidden="true" />
+                <span className="h-12 w-12 shrink-0 rounded-[8px] bg-surface-hover" aria-hidden="true" />
             )}
             <span className="min-w-0 flex-1">
-                <span className="block truncate text-[11px] font-bold text-[#18181b]">{hotel.name}</span>
-                <span className="block truncate text-[9px] text-[#71717a]">{hotel.city} · {hotel.averageRating.toFixed(1)}</span>
-                <span className="mt-0.5 block text-[9px] font-medium text-[#783200]">
+                <span className="block truncate text-[11px] font-bold text-foreground">{hotel.name}</span>
+                <span className="block truncate text-[9px] text-muted-foreground">{hotel.city} · {hotel.averageRating.toFixed(1)}</span>
+                <span className="mt-0.5 block text-[9px] font-medium text-brand-accent-text">
                     {lowestPrice === null ? "Price unavailable" : `From ${formatCurrency(lowestPrice)} / night`}
                 </span>
             </span>

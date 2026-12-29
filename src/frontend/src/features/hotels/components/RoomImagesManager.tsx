@@ -76,10 +76,10 @@ export default function RoomImagesManager({ roomId, roomNumber }: Props) {
     }
 
     return (
-        <div className="mt-5 border-t border-slate-200 pt-4">
-            <h4 className="mb-3 font-semibold text-slate-900">Images for room {roomNumber}</h4>
-            {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
-            <label htmlFor={`room-image-upload-${roomId}`} className="block text-sm font-medium text-slate-700">
+        <div className="mt-5 border-t border-border pt-4">
+            <h4 className="mb-3 font-semibold text-foreground">Images for room {roomNumber}</h4>
+            {error && <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-300">{error}</p>}
+            <label htmlFor={`room-image-upload-${roomId}`} className="block text-sm font-medium text-foreground">
                 Upload room images
             </label>
             <input id={`room-image-upload-${roomId}`} ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => selectFiles(event.target.files)} className="mt-2 block w-full text-sm" />
@@ -88,7 +88,7 @@ export default function RoomImagesManager({ roomId, roomNumber }: Props) {
                     {previews.map((url, index) => <img key={url} src={url} alt={`Upload preview ${index + 1}`} className="aspect-square rounded-lg object-cover" />)}
                 </div>
             )}
-            <button type="button" onClick={upload} disabled={uploading || files.length === 0} className="mt-3 rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="button" onClick={upload} disabled={uploading || files.length === 0} className="mt-3 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                 {uploading ? "Uploading..." : "Upload"}
             </button>
             <div className="mt-4 grid grid-cols-2 gap-3">

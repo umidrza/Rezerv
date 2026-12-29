@@ -8,13 +8,13 @@ interface EmptyStateProps {
 export default function EmptyState({
     message,
     title,
-    className = "rounded-xl bg-white p-8 text-center text-slate-500 shadow",
+    className = "rounded-xl border border-border bg-card p-8 text-center text-muted-foreground shadow-sm",
     messageClassName,
 }: EmptyStateProps) {
     return (
         <div className={className}>
-            {title && <h2 className="font-semibold text-slate-800">{title}</h2>}
-            <p className={messageClassName || (title ? "mt-1 text-sm text-slate-500" : undefined)}>{message}</p>
+            {title && <h2 className="font-semibold text-foreground">{title}</h2>}
+            <p className={messageClassName || (title ? "mt-1 text-sm text-muted-foreground" : undefined)}>{message}</p>
         </div>
     );
 }

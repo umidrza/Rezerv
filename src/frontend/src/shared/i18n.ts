@@ -15,6 +15,10 @@ const translations = {
         support: "Help & Support",
         signOut: "Sign Out",
         searchHotels: "Search Hotels",
+        login: "Login",
+        register: "Register",
+        loading: "Loading...",
+        checkingSession: "Checking session...",
       },
       settings: {
         title: "Account Settings",
@@ -113,6 +117,10 @@ const translations = {
         support: "Yardım və dəstək",
         signOut: "Çıxış",
         searchHotels: "Otel axtar",
+        login: "Giriş",
+        register: "Qeydiyyat",
+        loading: "Yüklənir...",
+        checkingSession: "Sessiya yoxlanılır...",
       },
       settings: {
         title: "Hesab parametrləri",
@@ -211,6 +219,10 @@ const translations = {
         support: "Yardım ve Destek",
         signOut: "Çıkış Yap",
         searchHotels: "Otel Ara",
+        login: "Giriş Yap",
+        register: "Kayıt Ol",
+        loading: "Yükleniyor...",
+        checkingSession: "Oturum kontrol ediliyor...",
       },
       settings: {
         title: "Hesap Ayarları",
@@ -309,6 +321,10 @@ const translations = {
         support: "Помощь и поддержка",
         signOut: "Выйти",
         searchHotels: "Найти отель",
+        login: "Войти",
+        register: "Зарегистрироваться",
+        loading: "Загрузка...",
+        checkingSession: "Проверка сеанса...",
       },
       settings: {
         title: "Настройки аккаунта",

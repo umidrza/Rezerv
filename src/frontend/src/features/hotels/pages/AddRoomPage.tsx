@@ -130,7 +130,7 @@ export default function AddRoomPage() {
           <div className="flex items-center gap-3">
             <Link
               to={roomManagementPath(activeRoomTypeId)}
-              className="inline-flex min-h-10 items-center rounded-lg border border-[#e4e4e7] bg-white px-4 py-2 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa]"
+              className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-background"
             >
               Cancel
             </Link>
@@ -138,7 +138,7 @@ export default function AddRoomPage() {
               form="add-room-form"
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-10 items-center rounded-lg bg-[#c84b09] px-5 py-2 text-xs font-semibold text-white hover:bg-[#a83e06] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-10 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-5 py-2 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving
                 ? "Creating..."
@@ -152,24 +152,24 @@ export default function AddRoomPage() {
 
       <section
         aria-label="Room creation mode"
-        className="mb-4 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+        className="mb-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-[#18181b]">Creation Mode</h2>
-            <p className="mt-1 text-xs leading-5 text-[#71717a]">
+            <h2 className="text-sm font-semibold text-foreground">Creation Mode</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Add one specific room number or generate a consecutive room range.
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-[#e4e4e7] bg-[#fafafa] p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-border bg-background p-1">
             <button
               type="button"
               aria-pressed={creationMode === "single"}
               onClick={() => setCreationMode("single")}
               className={`h-8 rounded-md px-3 text-[11px] font-semibold ${
                 creationMode === "single"
-                  ? "bg-[#c84b09] text-white"
-                  : "text-[#52525b] hover:bg-white"
+                  ? "bg-brand-primary dark:text-brand-primary-foreground text-white"
+                  : "text-muted-foreground hover:bg-surface-hover"
               }`}
             >
               Single Room
@@ -180,8 +180,8 @@ export default function AddRoomPage() {
               onClick={() => setCreationMode("bulk")}
               className={`h-8 rounded-md px-3 text-[11px] font-semibold ${
                 creationMode === "bulk"
-                  ? "bg-[#c84b09] text-white"
-                  : "text-[#52525b] hover:bg-white"
+                  ? "bg-brand-primary dark:text-brand-primary-foreground text-white"
+                  : "text-muted-foreground hover:bg-surface-hover"
               }`}
             >
               Bulk Range
@@ -197,15 +197,15 @@ export default function AddRoomPage() {
           </div>
         )}
 
-        <section className="rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+        <section className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Room Identification &amp; Category
           </h2>
           <div className="mt-5">
             <FormField
               label="Assigned Room Type"
               htmlFor="room-type"
-              labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+              labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
             >
               <input
                 id="room-type"
@@ -220,7 +220,7 @@ export default function AddRoomPage() {
                 <FormField
                   label="Room Number / Code"
                   htmlFor="room-number"
-                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                  labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
                 >
                   <FormInput
                     id="room-number"
@@ -233,7 +233,7 @@ export default function AddRoomPage() {
                 <FormField
                   label="Floor"
                   htmlFor="room-floor"
-                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                  labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
                 >
                   <FormInput
                     id="room-floor"
@@ -250,7 +250,7 @@ export default function AddRoomPage() {
                 <FormField
                   label="First Room Number"
                   htmlFor="bulk-start"
-                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                  labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
                 >
                   <FormInput
                     id="bulk-start"
@@ -265,7 +265,7 @@ export default function AddRoomPage() {
                 <FormField
                   label="Last Room Number"
                   htmlFor="bulk-end"
-                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                  labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
                 >
                   <FormInput
                     id="bulk-end"
@@ -280,7 +280,7 @@ export default function AddRoomPage() {
                 <FormField
                   label="Floor"
                   htmlFor="bulk-floor"
-                  labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                  labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
                 >
                   <FormInput
                     id="bulk-floor"
@@ -296,24 +296,24 @@ export default function AddRoomPage() {
           </div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+        <section className="mt-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Initial Status &amp; Features
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-xs font-medium text-[#52525b]">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">
                 Operational Status
               </p>
-              <div className="flex h-12 items-center rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-sm text-[#52525b]">
+              <div className="flex h-12 items-center rounded-[10px] border border-border bg-background px-3 text-sm text-muted-foreground">
                 Available (Bookable)
               </div>
             </div>
             <div>
-              <p className="mb-2 text-xs font-medium text-[#52525b]">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">
                 Room Category
               </p>
-              <div className="flex h-12 items-center rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-sm text-[#52525b]">
+              <div className="flex h-12 items-center rounded-[10px] border border-border bg-background px-3 text-sm text-muted-foreground">
                 {roomType.name}
               </div>
             </div>

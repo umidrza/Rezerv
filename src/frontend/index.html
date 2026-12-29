@@ -13,6 +13,17 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Rezerv — Find Your Perfect Stay" />
     <meta name="twitter:description" content="Discover hotels, compare stays, save favorites, and submit booking requests with Rezerv." />
+    <script>
+      (() => {
+        const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+        const applyColorScheme = () => {
+          document.documentElement.classList.toggle("dark", colorScheme.matches);
+        };
+
+        applyColorScheme();
+        colorScheme.addEventListener("change", applyColorScheme);
+      })();
+    </script>
     <link rel="icon" type="image/png" sizes="256x256" href="/images/icon.png" />
     <link rel="apple-touch-icon" sizes="256x256" href="/images/icon.png" />
     <title>Rezerv — Find Your Perfect Stay</title>

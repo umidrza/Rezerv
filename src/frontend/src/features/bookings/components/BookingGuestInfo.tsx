@@ -8,7 +8,7 @@ export default function BookingGuestInfo({
 }: BookingGuestInfoProps) {
   return (
     <div>
-      <p className="text-sm text-slate-500">Guests</p>
+      <p className="text-sm text-muted-foreground">Guests</p>
       <p className="font-medium">{numberOfGuests}</p>
     </div>
   );

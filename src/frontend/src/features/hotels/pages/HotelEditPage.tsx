@@ -75,7 +75,7 @@ export default function HotelEditPage({
   );
   const [activeTab, setActiveTab] = useState<HotelEditTab>("general");
   const inputClass = "field-control";
-  const labelClass = "mb-2 block text-xs font-medium text-[#3f3f46]";
+  const labelClass = "mb-2 block text-xs font-medium text-foreground";
 
   function updateField<K extends keyof UpdateHotelRequest>(
     field: K,
@@ -150,25 +150,25 @@ export default function HotelEditPage({
   ];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FAFAFA] py-6 sm:py-8">
+    <div className="min-h-[calc(100vh-4rem)] bg-background py-6 sm:py-8">
       <div className="page-container">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-[#18181B] sm:text-3xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Edit Hotel
               </h1>
               <span
                 className={`rounded-full px-2.5 py-1 text-[10px] font-se  mibold ${
                   hotel.isActive
-                    ? "bg-green-50 text-green-800"
-                    : "bg-[#f4f4f5] text-[#52525b]"
+                    ? "bg-green-50 dark:bg-green-950 text-green-800 dark:text-green-200"
+                    : "bg-surface-hover text-muted-foreground"
                 }`}
               >
                 {hotel.isActive ? "Active" : "Inactive"}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#a1a1aa]">
+            <p className="mt-1 text-xs text-muted-foreground">
               {hotel.name} · {formatUpdatedAt(hotel.updatedAt)}
             </p>
           </div>
@@ -177,7 +177,7 @@ export default function HotelEditPage({
               type="button"
               onClick={onCancel}
               disabled={saving}
-              className="min-h-10 rounded-lg border border-[#d4d4d8] bg-white px-4 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="min-h-10 rounded-lg border border-input bg-card px-4 text-xs font-semibold text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Cancel
             </button>
@@ -185,7 +185,7 @@ export default function HotelEditPage({
               type="submit"
               form="hotel-edit-form"
               disabled={saving}
-              className="min-h-10 rounded-lg bg-[#c84b09] px-4 text-xs font-semibold text-white hover:bg-[#a63e08] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+              className="min-h-10 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
@@ -208,10 +208,10 @@ export default function HotelEditPage({
                 aria-controls="hotel-edit-panel"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border px-3 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] ${
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border px-3 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                   isActive
-                    ? "border-[#c84b09] bg-[#c84b09] text-white"
-                    : "border-[#d4d4d8] bg-white text-[#3f3f46] hover:bg-[#fafafa]"
+                    ? "border-brand-primary bg-brand-primary dark:text-brand-primary-foreground text-white"
+                    : "border-input bg-card text-foreground hover:bg-background"
                 }`}
               >
                 {tab.label}
@@ -229,18 +229,18 @@ export default function HotelEditPage({
             id="hotel-edit-panel"
             role="tabpanel"
             aria-labelledby={`hotel-edit-tab-${activeTab}`}
-            className="rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
+            className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
           >
             {error && (
               <ErrorMessage
                 message={error}
-                className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                className="mb-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-600 dark:text-red-300"
               />
             )}
             {success && (
               <SuccessMessage
                 message={success}
-                className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+                className="mb-4 rounded-lg bg-green-50 dark:bg-green-950 px-4 py-3 text-sm text-green-700 dark:text-green-200"
               />
             )}
 
@@ -485,13 +485,13 @@ export default function HotelEditPage({
                     {displayedFacilityOptions.map((facility) => (
                       <label
                         key={facility}
-                        className="flex min-h-11 items-center gap-3 rounded-lg border border-[#e4e4e7] px-3 text-xs text-[#3f3f46] hover:bg-[#fafafa]"
+                        className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-3 text-xs text-foreground hover:bg-background"
                       >
                         <input
                           type="checkbox"
                           checked={form.facilities.includes(facility)}
                           onChange={() => toggleFacility(facility)}
-                          className="h-4 w-4 rounded border-[#d4d4d8] accent-[#c84b09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                          className="h-4 w-4 rounded border-input accent-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         />
                         {facility}
                       </label>
@@ -607,9 +607,9 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="mb-4 border-b border-[#f4f4f5] pb-3">
-      <h2 className="text-base font-semibold text-[#27272a]">{title}</h2>
-      <p className="mt-0.5 text-xs text-[#71717a]">{description}</p>
+    <div className="mb-4 border-b border-border pb-3">
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
+      <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
     </div>
   );
 }

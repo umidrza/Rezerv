@@ -46,13 +46,13 @@ export default function ExploreHotelsPage() {
   const nights = search.checkIn && search.checkOut ? 4 : 4;
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
         <Breadcrumbs items={[
           { label: "Home", to: "/" },
           { label: "Explore Hotels" },
         ]} />
-        <h1 className="mt-1 text-[32px] font-bold tracking-[-0.4px] text-[#18181b]">Explore Hotels</h1>
+        <h1 className="mt-1 text-[32px] font-bold tracking-[-0.4px] text-foreground">Explore Hotels</h1>
 
         <ExploreSearchToolbar
           city={search.city}

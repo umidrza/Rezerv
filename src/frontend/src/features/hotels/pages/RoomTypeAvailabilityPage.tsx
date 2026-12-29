@@ -40,28 +40,28 @@ function getAvailabilityStatus(day: RoomTypeAvailabilityDay) {
   if (day.isBlocked) {
     return {
       label: "Blocked",
-      className: "bg-[#f4f4f5] text-[#52525b]",
-      dotClassName: "bg-[#71717a]",
+      className: "bg-surface-hover text-muted-foreground",
+      dotClassName: "bg-muted-foreground",
     };
   }
   if (day.availableInventory === 0) {
     return {
       label: "Full",
-      className: "bg-red-50 text-red-700",
+      className: "bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-200",
       dotClassName: "bg-red-600",
     };
   }
   if (day.availableInventory < day.totalInventory) {
     return {
       label: "Limited",
-      className: "bg-[#fff7ed] text-[#9a3412]",
-      dotClassName: "bg-[#c84b09]",
+      className: "bg-brand-subtle text-brand-accent-text",
+      dotClassName: "bg-brand-primary dark:text-brand-primary-foreground",
     };
   }
   return {
     label: "Available",
-    className: "bg-[#f0fdf4] text-[#166534]",
-    dotClassName: "bg-[#16a34a]",
+    className: "bg-green-50 dark:bg-green-950 text-green-800 dark:text-green-200",
+    dotClassName: "bg-green-600 dark:bg-green-700",
   };
 }
 
@@ -234,7 +234,7 @@ export default function RoomTypeAvailabilityPage() {
       {hotelsError && <div className="mb-4"><ErrorMessage message={hotelsError} /></div>}
       {hotels.length > 1 && (
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <label htmlFor="availability-hotel" className="text-xs font-semibold text-[#52525b]">
+          <label htmlFor="availability-hotel" className="text-xs font-semibold text-muted-foreground">
             Hotel
           </label>
           <select
@@ -258,7 +258,7 @@ export default function RoomTypeAvailabilityPage() {
         <EmptyState
           title="No hotels available"
           message="Add or get assigned to a hotel before managing room availability."
-          className="rounded-xl border border-[#e4e4e7] bg-white p-10 text-center"
+          className="rounded-xl border border-border bg-card p-10 text-center"
         />
       ) : roomTypesLoading ? (
         <LoadingState message="Loading room types..." />
@@ -268,13 +268,13 @@ export default function RoomTypeAvailabilityPage() {
         <EmptyState
           title="No room types available"
           message="Create a room type and add physical rooms to manage availability."
-          className="rounded-xl border border-[#e4e4e7] bg-white p-10 text-center"
+          className="rounded-xl border border-border bg-card p-10 text-center"
         />
       ) : (
         <>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e4e4e7] bg-white p-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
             <div className="flex flex-wrap items-center gap-3">
-              <label htmlFor="availability-room-type" className="text-xs font-semibold text-[#52525b]">
+              <label htmlFor="availability-room-type" className="text-xs font-semibold text-muted-foreground">
                 Room type
               </label>
               <select
@@ -293,7 +293,7 @@ export default function RoomTypeAvailabilityPage() {
                 ))}
               </select>
             </div>
-            <p className="text-xs text-[#71717a]">
+            <p className="text-xs text-muted-foreground">
               {calendar?.physicalRoomCount ?? activeRoomType?.activeRoomCount ?? 0} active physical units
             </p>
           </div>
@@ -305,7 +305,7 @@ export default function RoomTypeAvailabilityPage() {
             <div className="mb-4"><ErrorMessage message={mutationError} /></div>
           )}
           {successMessage && (
-            <p role="status" className="mb-4 rounded-lg bg-[#f0fdf4] px-4 py-3 text-sm text-[#166534]">
+            <p role="status" className="mb-4 rounded-lg bg-green-50 dark:bg-green-950 px-4 py-3 text-sm text-green-800 dark:text-green-200">
               {successMessage}
             </p>
           )}
@@ -314,10 +314,10 @@ export default function RoomTypeAvailabilityPage() {
             <section
               aria-label={`${monthLabel} room availability calendar`}
               aria-busy={availability.loading}
-              className="min-w-0 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
+              className="min-w-0 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-5"
             >
               <div className="mb-5 flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">
                   {monthLabel}
                 </h2>
                 <div className="flex items-center gap-1">
@@ -325,7 +325,7 @@ export default function RoomTypeAvailabilityPage() {
                     type="button"
                     aria-label="Previous month"
                     onClick={() => changeMonth(-1)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#e4e4e7] text-[#52525b] hover:bg-[#f4f4f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <ChevronLeft size={17} aria-hidden="true" />
                   </button>
@@ -333,14 +333,14 @@ export default function RoomTypeAvailabilityPage() {
                     type="button"
                     aria-label="Next month"
                     onClick={() => changeMonth(1)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#e4e4e7] text-[#52525b] hover:bg-[#f4f4f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <ChevronRight size={17} aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-7 border-b border-[#e4e4e7] pb-2 text-center text-[10px] font-semibold uppercase tracking-wide text-[#71717a] sm:text-xs">
+              <div className="grid grid-cols-7 border-b border-border pb-2 text-center text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-xs">
                 {weekdays.map((weekday) => (
                   <span key={weekday}>{weekday}</span>
                 ))}
@@ -352,7 +352,7 @@ export default function RoomTypeAvailabilityPage() {
                 <div className="grid grid-cols-7">
                   {calendarCells.map((dayNumber, index) => {
                     if (dayNumber === null) {
-                      return <div key={`empty-${index}`} className="min-h-20 border-b border-r border-[#f4f4f5] sm:min-h-24" aria-hidden="true" />;
+                      return <div key={`empty-${index}`} className="min-h-20 border-b border-r border-border sm:min-h-24" aria-hidden="true" />;
                     }
 
                     const date = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}`;
@@ -370,11 +370,11 @@ export default function RoomTypeAvailabilityPage() {
                           setSelectedDate(date);
                           setInventoryInputOverride(null);
                         }}
-                        className={`min-h-20 border-b border-r border-[#f4f4f5] p-1.5 text-left transition hover:bg-[#fafafa] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-[#c84b09] sm:min-h-24 sm:p-2 ${
-                          isSelected ? "bg-[#fff7ed] ring-1 ring-inset ring-[#c84b09]" : ""
+                        className={`min-h-20 border-b border-r border-border p-1.5 text-left transition hover:bg-background focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring sm:min-h-24 sm:p-2 ${
+                          isSelected ? "bg-brand-subtle ring-1 ring-inset ring-ring" : ""
                         }`}
                       >
-                        <span className={`text-xs font-semibold ${isSelected ? "text-[#9a3412]" : "text-[#3f3f46]"}`}>
+                        <span className={`text-xs font-semibold ${isSelected ? "text-brand-accent-text" : "text-foreground"}`}>
                           {dayNumber}
                         </span>
                         {status && day ? (
@@ -388,7 +388,7 @@ export default function RoomTypeAvailabilityPage() {
                             <span className="truncate">{day.availableInventory} available</span>
                           </span>
                         ) : (
-                          <span className="mt-2 block text-[9px] text-[#a1a1aa] sm:text-[10px]">
+                          <span className="mt-2 block text-[9px] text-muted-foreground sm:text-[10px]">
                             {availability.loading ? "Loading" : "—"}
                           </span>
                         )}
@@ -398,12 +398,12 @@ export default function RoomTypeAvailabilityPage() {
                 </div>
               )}
 
-              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#f4f4f5] pt-4 text-[10px] text-[#52525b] sm:text-xs">
+              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-[10px] text-muted-foreground sm:text-xs">
                 {[
-                  ["bg-[#16a34a]", "Available"],
-                  ["bg-[#c84b09]", "Limited"],
+                  ["bg-green-600 dark:bg-green-700", "Available"],
+                  ["bg-brand-primary dark:text-brand-primary-foreground", "Limited"],
                   ["bg-red-600", "Full"],
-                  ["bg-[#71717a]", "Blocked"],
+                  ["bg-muted-foreground", "Blocked"],
                 ].map(([color, label]) => (
                   <span key={label} className="inline-flex items-center gap-1.5">
                     <span className={`h-2 w-2 rounded-full ${color}`} aria-hidden="true" />
@@ -413,10 +413,10 @@ export default function RoomTypeAvailabilityPage() {
               </div>
             </section>
 
-            <aside className="rounded-xl border border-[#e4e4e7] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+            <aside className="rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
               <div className="mb-4 flex items-center gap-2">
-                <CalendarDays size={17} className="text-[#c84b09]" aria-hidden="true" />
-                <h2 className="text-base font-semibold text-[#18181b]">
+                <CalendarDays size={17} className="text-brand-primary" aria-hidden="true" />
+                <h2 className="text-base font-semibold text-foreground">
                   {selectedDay ? formatAvailabilityDate(selectedDay.date) : "Select a date"}
                 </h2>
               </div>
@@ -424,20 +424,20 @@ export default function RoomTypeAvailabilityPage() {
               {selectedDay ? (
                 <>
                   <div className="grid grid-cols-2 gap-3 py-4">
-                    <div className="rounded-lg bg-[#fafafa] p-3">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#71717a]">Reservations</p>
-                      <p className="mt-1 text-lg font-semibold text-[#18181b]">
+                    <div className="rounded-lg bg-background p-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Reservations</p>
+                      <p className="mt-1 text-lg font-semibold text-foreground">
                         {selectedDay.reservedInventory}
-                        <span className="ml-1 text-xs font-normal text-[#71717a]">/ {selectedDay.totalInventory}</span>
+                        <span className="ml-1 text-xs font-normal text-muted-foreground">/ {selectedDay.totalInventory}</span>
                       </p>
                     </div>
-                    <div className="rounded-lg bg-[#fafafa] p-3">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#71717a]">Sellable now</p>
-                      <p className="mt-1 text-lg font-semibold text-[#18181b]">{selectedDay.availableInventory}</p>
+                    <div className="rounded-lg bg-background p-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Sellable now</p>
+                      <p className="mt-1 text-lg font-semibold text-foreground">{selectedDay.availableInventory}</p>
                     </div>
                   </div>
 
-                  <label htmlFor="available-inventory" className="block text-xs font-semibold text-[#3f3f46]">
+                  <label htmlFor="available-inventory" className="block text-xs font-semibold text-foreground">
                     Available units
                   </label>
                   <input
@@ -450,7 +450,7 @@ export default function RoomTypeAvailabilityPage() {
                     onChange={(event) => setInventoryInputOverride(event.target.value)}
                     className="field-control mt-2"
                   />
-                  <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-4 text-[#71717a]">
+                  <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-4 text-muted-foreground">
                     <CircleHelp size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
                     Existing reservations stay unchanged. This value controls additional bookings.
                   </p>
@@ -458,7 +458,7 @@ export default function RoomTypeAvailabilityPage() {
                     type="button"
                     disabled={saving || isSelectedDatePast || isInventoryInputInvalid}
                     onClick={() => void saveAvailability()}
-                    className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#c84b09] px-4 py-2 text-xs font-semibold text-white hover:bg-[#a83e06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 py-2 text-xs font-semibold text-white hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving ? "Saving..." : "Update Availability"}
                   </button>
@@ -466,18 +466,18 @@ export default function RoomTypeAvailabilityPage() {
                     type="button"
                     disabled={saving || isSelectedDatePast || selectedDay.isBlocked || selectedDay.availableInventory === 0}
                     onClick={() => void blockRemainingUnits()}
-                    className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#e4e4e7] px-4 py-2 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <LockKeyhole size={14} aria-hidden="true" />
                     Block Remaining Units
                   </button>
-                  <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-4 text-[#71717a]">
+                  <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-4 text-muted-foreground">
                     <AlertCircle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
                     Blocking prevents new reservations without changing existing bookings.
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-[#71717a]">
+                <p className="text-sm text-muted-foreground">
                   {availability.loading ? "Loading selected date..." : "Select a date to view its inventory."}
                 </p>
               )}

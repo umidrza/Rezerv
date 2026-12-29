@@ -135,7 +135,7 @@ export default function EditRoomPage() {
           <div className="flex items-center gap-3">
             <Link
               to={roomManagementPath(activeRoomTypeId)}
-              className="inline-flex min-h-10 items-center rounded-lg border border-[#e4e4e7] bg-white px-4 py-2 text-xs font-semibold text-[#3f3f46] hover:bg-[#fafafa]"
+              className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-background"
             >
               Cancel
             </Link>
@@ -143,7 +143,7 @@ export default function EditRoomPage() {
               form="edit-room-form"
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-10 items-center rounded-lg bg-[#c84b09] px-5 py-2 text-xs font-semibold text-white hover:bg-[#a83e06] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-10 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-5 py-2 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>
@@ -158,7 +158,7 @@ export default function EditRoomPage() {
           ) : (
             <p
               role="status"
-              className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+              className="rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950 px-4 py-3 text-sm text-green-700 dark:text-green-200"
             >
               {successMessage}
             </p>
@@ -167,15 +167,15 @@ export default function EditRoomPage() {
       )}
 
       <form id="edit-room-form" onSubmit={handleSubmit}>
-        <section className="rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+        <section className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Room Identification &amp; Assignment
           </h2>
           <div className="mt-5">
             <FormField
               label="Assigned Room Type"
               htmlFor="edit-room-type"
-              labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+              labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
             >
               <input
                 id="edit-room-type"
@@ -189,7 +189,7 @@ export default function EditRoomPage() {
               <FormField
                 label="Room Number"
                 htmlFor="edit-room-number"
-                labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
               >
                 <FormInput
                   id="edit-room-number"
@@ -201,7 +201,7 @@ export default function EditRoomPage() {
               <FormField
                 label="Floor"
                 htmlFor="edit-room-floor"
-                labelClassName="mb-2 block text-xs font-medium text-[#52525b]"
+                labelClassName="mb-2 block text-xs font-medium text-muted-foreground"
               >
                 <FormInput
                   id="edit-room-floor"
@@ -216,28 +216,28 @@ export default function EditRoomPage() {
           </div>
         </section>
 
-        <section className="mt-4 rounded-xl border border-[#e4e4e7] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight text-[#18181b]">
+        <section className="mt-4 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Operational &amp; Housekeeping Status
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-xs font-medium text-[#52525b]">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">
                 Operational Status
               </p>
               <div className={`flex h-12 items-center rounded-[10px] border px-3 text-sm ${
                 currentStatus
-                  ? "border-[#e4e4e7] bg-[#fafafa] text-[#166534]"
-                  : "border-[#fecaca] bg-red-50 text-[#b91c1c]"
+                  ? "border-border bg-background text-green-800 dark:text-green-200"
+                  : "border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-200"
               }`}>
                 {currentStatus ? "Available (Bookable)" : "Archived"}
               </div>
             </div>
             <div>
-              <p className="mb-2 text-xs font-medium text-[#52525b]">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">
                 Housekeeping Status
               </p>
-              <div className="flex h-12 items-center rounded-[10px] border border-[#e4e4e7] bg-[#fafafa] px-3 text-sm text-[#52525b]">
+              <div className="flex h-12 items-center rounded-[10px] border border-border bg-background px-3 text-sm text-muted-foreground">
                 Clean &amp; Inspected
               </div>
             </div>
@@ -247,7 +247,7 @@ export default function EditRoomPage() {
               (feature) => (
                 <span
                   key={feature}
-                  className="rounded-full border border-[#e4e4e7] px-3 py-2 text-[11px] font-medium text-[#52525b]"
+                  className="rounded-full border border-border px-3 py-2 text-[11px] font-medium text-muted-foreground"
                 >
                   {feature}
                 </span>
@@ -258,19 +258,19 @@ export default function EditRoomPage() {
 
         <section className={`mt-4 rounded-xl border p-4 sm:p-5 ${
           currentStatus
-            ? "border-red-200 bg-[#fff7f7]"
-            : "border-green-200 bg-green-50"
+            ? "border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950"
+            : "border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950"
         }`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className={`text-sm font-semibold ${
-                currentStatus ? "text-[#b91c1c]" : "text-green-700"
+                currentStatus ? "text-red-700 dark:text-red-200" : "text-green-700 dark:text-green-200"
               }`}>
                 {currentStatus
                   ? `Decommission Room ${currentNumber}`
                   : `Activate Room ${currentNumber}`}
               </h2>
-              <p className="mt-1 text-xs text-[#71717a]">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {currentStatus
                   ? "Remove this physical room from future inventory without affecting past reservation records."
                   : "Make this physical room available for future reservations again."}
@@ -286,8 +286,8 @@ export default function EditRoomPage() {
               disabled={saving}
               className={`h-9 rounded-lg border px-3 text-[11px] font-bold disabled:opacity-50 ${
                 currentStatus
-                  ? "border-red-300 bg-white text-[#b91c1c] hover:bg-red-50"
-                  : "border-green-300 bg-white text-green-700 hover:bg-green-50"
+                  ? "border-red-300 dark:border-red-800 bg-card text-red-700 dark:text-red-200 hover:bg-red-50 dark:hover:bg-red-950"
+                  : "border-green-300 dark:border-green-800 bg-card text-green-700 dark:text-green-200 hover:bg-green-50 dark:hover:bg-green-950"
               }`}
             >
               {currentStatus ? "Archive Room" : "Activate Room"}

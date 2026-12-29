@@ -20,32 +20,32 @@ export default function RoomDetailsSections({
 }: RoomDetailsSectionsProps) {
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-12">
-      <section className="rounded-[16px] border border-[#e4e4e7] bg-white p-6 lg:col-span-8">
-        <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-[#18181b]">About this room</h2>
+      <section className="rounded-[16px] border border-border bg-card p-6 lg:col-span-8">
+        <h2 className="text-[24px] font-bold leading-8 tracking-[-0.25px] text-foreground">About this room</h2>
         {roomType.description ? (
-          <p className="mt-3 leading-7 text-[#52525b]">{roomType.description}</p>
+          <p className="mt-3 leading-7 text-muted-foreground">{roomType.description}</p>
         ) : (
-          <p className="mt-3 text-[#71717a]">No additional description is available.</p>
+          <p className="mt-3 text-muted-foreground">No additional description is available.</p>
         )}
-        <div className="mt-5 flex flex-wrap gap-5 text-[14px] text-[#52525b]">
+        <div className="mt-5 flex flex-wrap gap-5 text-[14px] text-muted-foreground">
           <span className="inline-flex items-center gap-2">
-            <Users size={16} className="text-[#c84b09]" />Up to {roomType.capacity} guests
+            <Users size={16} className="text-brand-primary" />Up to {roomType.capacity} guests
           </span>
           {selectedRoom && <span>Room {selectedRoom.roomNumber}</span>}
         </div>
       </section>
 
-      <section className="rounded-[16px] border border-[#e4e4e7] bg-white p-6 lg:col-span-4">
-        <h2 className="text-[18px] font-bold text-[#18181b]">Hotel</h2>
+      <section className="rounded-[16px] border border-border bg-card p-6 lg:col-span-4">
+        <h2 className="text-[18px] font-bold text-foreground">Hotel</h2>
         <div className="mt-4 flex items-start gap-4">
           {hotel.primaryImageUrl && (
             <img src={getAssetUrl(hotel.primaryImageUrl)} alt="" className="h-20 w-28 rounded-[10px] object-cover" />
           )}
           <div>
-            <Link to={hotelDetailsPath(hotel.id)} aria-label="Harbor Hotel" className="font-semibold text-[#18181b]">
+            <Link to={hotelDetailsPath(hotel.id)} aria-label="Harbor Hotel" className="font-semibold text-foreground">
               {hotel.name}
             </Link>
-            <p className="mt-1 flex items-center gap-1 text-[13px] text-[#52525b]">
+            <p className="mt-1 flex items-center gap-1 text-[13px] text-muted-foreground">
               <MapPin size={14} />{hotel.address}, {hotel.city}, {hotel.country}
             </p>
           </div>

@@ -71,9 +71,9 @@ export default function VerifyEmailPage() {
             variant="compact"
             title="Verify your email"
             description="Confirm your address before signing in."
-            footer={<Link to={routes.login} className="font-semibold text-orange-700">Continue to sign in</Link>}
+            footer={<Link to={routes.login} className="font-semibold text-brand-accent-text">Continue to sign in</Link>}
         >
-            {loading && <p className="text-slate-600">Processing verification...</p>}
+            {loading && <p className="text-muted-foreground">Processing verification...</p>}
             {error && <ErrorMessage message={error} />}
             {message && <SuccessMessage message={message} />}
             {!token && email && (
@@ -83,7 +83,7 @@ export default function VerifyEmailPage() {
                     disabled={loading}
                     size="lg"
                     variant="outline"
-                    className="mt-5 h-12 w-full rounded-lg border-orange-200 bg-orange-50 font-semibold text-orange-800 hover:bg-orange-100"
+                    className="mt-5 h-12 w-full rounded-lg border-brand-primary/30 bg-brand-subtle font-semibold text-brand-accent-text hover:bg-brand-subtle"
                 >
                     Resend verification email
                 </Button>

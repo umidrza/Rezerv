@@ -62,7 +62,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-background">
       <HomeHero
         searchForm={
           <HotelSearchForm
@@ -157,16 +157,16 @@ export default function HomePage() {
                 : `${search.totalCount} ${search.totalCount === 1 ? "hotel" : "hotels"} found.`}
           </p>
           {(search.error || favoriteError) && (
-            <ErrorMessage message={search.error || favoriteError} className="mt-6 rounded-lg bg-red-100 p-4 text-red-700" />
+            <ErrorMessage message={search.error || favoriteError} className="mt-6 rounded-lg bg-red-100 dark:bg-red-950 p-4 text-red-700 dark:text-red-200" />
           )}
           {search.loading ? (
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((item) => (
-                <div key={item} className="h-[360px] animate-pulse rounded-[16px] bg-slate-200" />
+                <div key={item} className="h-[360px] animate-pulse rounded-[16px] bg-muted" />
               ))}
             </div>
           ) : !search.error && search.hotels.length === 0 ? (
-            <EmptyState title="No stays match those filters" message="Try another destination or broaden your search." className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center" />
+            <EmptyState title="No stays match those filters" message="Try another destination or broaden your search." className="mt-6 rounded-xl border border-dashed border-input bg-card px-6 py-14 text-center" />
           ) : (
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {search.hotels.slice(0, 4).map((hotel) => (
@@ -183,7 +183,7 @@ export default function HomePage() {
           {search.totalPages > 1 && (
             <div className="mt-8 flex items-center justify-center gap-4">
               <button disabled={search.page === 1 || search.loading} onClick={() => runSearch(search.page - 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Previous</button>
-              <span className="text-slate-600" aria-live="polite" aria-atomic="true">Page {search.page} of {search.totalPages}</span>
+              <span className="text-muted-foreground" aria-live="polite" aria-atomic="true">Page {search.page} of {search.totalPages}</span>
               <button disabled={search.page === search.totalPages || search.loading} onClick={() => runSearch(search.page + 1)} className="rounded-lg border px-4 py-2 disabled:opacity-40">Next</button>
             </div>
           )}

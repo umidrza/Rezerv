@@ -90,7 +90,7 @@ export default function RoomDetailsPage() {
             <div className="mx-auto max-w-3xl px-4 py-16">
                 <ErrorMessage message={error || "Room details not found."} />
                 {hotelId && (
-                    <Link to={hotelDetailsPath(hotelId)} className="mt-4 inline-block text-[#783200] hover:underline">
+                    <Link to={hotelDetailsPath(hotelId)} className="mt-4 inline-block text-brand-accent-text hover:underline">
                         Back to hotel
                     </Link>
                 )}
@@ -107,7 +107,7 @@ export default function RoomDetailsPage() {
         : fallbackImages;
 
     return (
-        <div className="min-h-screen bg-[#fafafa]">
+        <div className="min-h-screen bg-background">
             <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6">
                 <Breadcrumbs items={[
                     { label: "Home", to: "/" },
@@ -117,17 +117,17 @@ export default function RoomDetailsPage() {
 
                 <div className="mt-3 flex items-start justify-between gap-4">
                     <div>
-                        <p className="text-[13px] font-medium tracking-[0.1px] text-[#71717a]">{hotel.name}</p>
-                        <h1 className="mt-1 text-[32px] font-bold leading-10 tracking-[-0.4px] text-[#18181b]">{roomType.name}</h1>
-                        <p className="mt-1 flex items-center gap-1 text-[13px] font-medium text-[#71717a]">
+                        <p className="text-[13px] font-medium tracking-[0.1px] text-muted-foreground">{hotel.name}</p>
+                        <h1 className="mt-1 text-[32px] font-bold leading-10 tracking-[-0.4px] text-foreground">{roomType.name}</h1>
+                        <p className="mt-1 flex items-center gap-1 text-[13px] font-medium text-muted-foreground">
                             <MapPin size={14} /> {hotel.address}, {hotel.city}, {hotel.country}
                         </p>
                     </div>
                     <div className="hidden items-center gap-2 sm:flex">
-                        <button type="button" className="flex h-9 items-center gap-2 rounded-[10px] border border-[#e4e4e7] bg-white px-3 text-[12px] font-semibold text-[#18181b]">
+                        <button type="button" className="flex h-9 items-center gap-2 rounded-[10px] border border-border bg-card px-3 text-[12px] font-semibold text-foreground">
                             <Heart size={16} /> Save
                         </button>
-                        <button type="button" onClick={() => navigator.clipboard?.writeText(window.location.href)} className="flex h-9 items-center gap-2 rounded-[10px] border border-[#e4e4e7] bg-white px-3 text-[12px] font-semibold text-[#18181b]">
+                        <button type="button" onClick={() => navigator.clipboard?.writeText(window.location.href)} className="flex h-9 items-center gap-2 rounded-[10px] border border-border bg-card px-3 text-[12px] font-semibold text-foreground">
                             <Share2 size={16} /> Share
                         </button>
                     </div>

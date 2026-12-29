@@ -35,35 +35,35 @@ export function getStatusStyle(
     if (variant === "dashboard") {
         switch (status.toLowerCase()) {
             case "approved":
-                return "bg-emerald-50 text-emerald-700";
+                return "bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-200";
 
             case "submitted":
-                return "bg-amber-50 text-amber-700";
+                return "bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-200";
 
             case "rejected":
-                return "bg-red-50 text-red-700";
+                return "bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-200";
 
             default:
-                return "bg-slate-100 text-slate-700";
+                return "bg-muted text-foreground";
         }
     }
 
     switch (status.toLowerCase()) {
         case "approved":
-            return "bg-green-100 text-green-700";
+            return "bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-200";
 
         case "submitted":
-            return "bg-orange-100 text-orange-700";
+            return "bg-brand-subtle text-brand-accent-text";
 
         case "rejected":
         case "cancelled":
-            return "bg-red-100 text-red-700";
+            return "bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-200";
 
         case "completed":
-            return "bg-blue-100 text-blue-700";
+            return "bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-200";
 
         default:
-            return "bg-slate-100 text-slate-700";
+            return "bg-muted text-foreground";
     }
 }
 

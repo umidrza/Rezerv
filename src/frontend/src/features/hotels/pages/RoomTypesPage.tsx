@@ -42,7 +42,7 @@ export default function RoomTypesPage() {
         action={
           <Link
             to={newRoomTypePath(activeHotelId || undefined)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#c84b09] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#a83e06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             + Add Room Type
             <ArrowRight size={14} aria-hidden="true" />
@@ -65,7 +65,7 @@ export default function RoomTypesPage() {
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <label
             htmlFor="room-type-hotel"
-            className="text-xs font-semibold text-[#52525b]"
+            className="text-xs font-semibold text-muted-foreground"
           >
             Hotel
           </label>
@@ -84,7 +84,7 @@ export default function RoomTypesPage() {
         </div>
       )}
 
-      <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#fed7aa] bg-[#fff7ed] px-4 py-3 text-xs leading-5 text-[#783200]">
+      <div className="mb-5 flex items-start gap-3 rounded-xl border border-brand-primary/30 bg-brand-subtle px-4 py-3 text-xs leading-5 text-brand-accent-text">
         <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p>
           Each <strong>Room Type</strong> defines a sellable category. Creating
@@ -97,7 +97,7 @@ export default function RoomTypesPage() {
         <EmptyState
           title="No hotels available"
           message="Add or get assigned to a hotel before creating room types."
-          className="rounded-xl border border-[#e4e4e7] bg-white p-10 text-center"
+          className="rounded-xl border border-border bg-card p-10 text-center"
         />
       ) : roomTypesLoading ? (
         <LoadingState message="Loading room types..." />
@@ -105,7 +105,7 @@ export default function RoomTypesPage() {
         <EmptyState
           title="No room types yet"
           message="Create a room type to start organizing this hotel's physical rooms."
-          className="rounded-xl border border-[#e4e4e7] bg-white p-10 text-center"
+          className="rounded-xl border border-border bg-card p-10 text-center"
         />
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">

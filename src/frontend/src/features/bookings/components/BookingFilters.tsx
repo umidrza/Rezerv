@@ -16,13 +16,13 @@ export default function BookingFilters({
       className="mb-6"
       label="Filter by status"
       htmlFor="booking-status"
-      labelClassName="mb-2 block text-sm font-medium text-slate-700"
+      labelClassName="mb-2 block text-sm font-medium text-foreground"
     >
       <select
         id="booking-status"
         value={status}
         onChange={(event) => onStatusChange(event.target.value)}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 sm:w-64"
+        className="w-full rounded-lg border border-input px-3 py-2 sm:w-64"
       >
         {BOOKING_STATUS_OPTIONS.map((item) => (
           <option key={item} value={item}>

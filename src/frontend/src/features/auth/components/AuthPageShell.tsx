@@ -27,26 +27,26 @@ export default function AuthPageShell({
 }: AuthPageShellProps) {
   if (variant === "compact") {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#fafafa] px-4 py-10 sm:py-14">
-        <div className="w-full max-w-md rounded-[16px] border border-[#e4e4e7] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:p-9">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background px-4 py-10 sm:py-14">
+        <div className="w-full max-w-md rounded-[16px] border border-border bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] sm:p-9">
           <div className="mb-8">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#783200]">Rezerv account</p>
-            <h1 className="text-2xl font-bold tracking-[-0.25px] text-[#18181b] sm:text-3xl">{title}</h1>
-            <p className="mt-2 text-slate-500">{description}</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent-text">Rezerv account</p>
+            <h1 className="text-2xl font-bold tracking-[-0.25px] text-foreground sm:text-3xl">{title}</h1>
+            <p className="mt-2 text-muted-foreground">{description}</p>
           </div>
           {children}
-          <p className="mt-6 text-center text-sm text-slate-500">{footer}</p>
+          <p className="mt-6 text-center text-sm text-muted-foreground">{footer}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white lg:grid lg:grid-cols-2">
-      <section className="relative flex min-h-screen flex-col bg-[#fafafa] px-6 py-8 sm:px-10 lg:px-12">
+    <div className="min-h-screen bg-card lg:grid lg:grid-cols-2">
+      <section className="relative flex min-h-screen flex-col bg-background px-6 py-8 sm:px-10 lg:px-12">
         <div className="flex items-center justify-between">
           <BrandLink />
-          <Link to={routes.home} className="flex items-center gap-1 text-[13px] font-medium tracking-[0.1px] text-[#52525b]">
+          <Link to={routes.home} className="flex items-center gap-1 text-[13px] font-medium tracking-[0.1px] text-muted-foreground">
             <ArrowLeft size={18} />
             Back to Home
           </Link>
@@ -54,14 +54,14 @@ export default function AuthPageShell({
 
         <div className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-center py-8">
           <div>
-            <h1 className="text-[32px] font-bold leading-10 tracking-[-0.4px] text-[#18181b]">{title}</h1>
-            <p className="mt-1 max-w-[448px] text-[14px] leading-5 text-[#52525b]">{description}</p>
+            <h1 className="text-[32px] font-bold leading-10 tracking-[-0.4px] text-foreground">{title}</h1>
+            <p className="mt-1 max-w-[448px] text-[14px] leading-5 text-muted-foreground">{description}</p>
           </div>
           {children}
-          <p className="mt-6 text-center text-[14px] text-[#52525b]">{footer}</p>
+          <p className="mt-6 text-center text-[14px] text-muted-foreground">{footer}</p>
         </div>
 
-        <p className="text-[12px] font-semibold leading-4 tracking-[0.2px] text-[#71717a]">
+        <p className="text-[12px] font-semibold leading-4 tracking-[0.2px] text-muted-foreground">
           © 2026 Rezerv Hospitality Inc. Protected by 256-bit TLS encryption.
         </p>
       </section>
@@ -70,7 +70,7 @@ export default function AuthPageShell({
         <img src="/images/login-lobby.png" alt="Sunlit boutique hotel lobby lounge" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-[#18181b]/10" />
         <div className="absolute bottom-12 left-12 right-12 mx-auto max-w-[512px] rounded-[16px] border border-white/20 bg-[#18181b]/80 px-6 py-6">
-          <span className="inline-flex rounded-full bg-[#c84b09] px-3 py-1 text-[12px] font-semibold tracking-[0.2px] text-white">{marketingBadge}</span>
+          <span className="inline-flex rounded-full bg-brand-primary dark:text-brand-primary-foreground px-3 py-1 text-[12px] font-semibold tracking-[0.2px] text-white">{marketingBadge}</span>
           <h2 className="mt-2 text-[24px] font-bold leading-8 tracking-[-0.25px] text-white">{marketingTitle}</h2>
           <p className="mt-2 text-[14px] leading-5 text-white">{marketingDescription}</p>
         </div>

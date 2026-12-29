@@ -21,25 +21,25 @@ export default function RecentBookingsTable({
         {customerView && (
           <Link
             to={routes.myBookings}
-            className="text-[11px] font-semibold text-[#f97316] hover:text-[#fb923c]"
+            className="text-[11px] font-semibold text-brand-primary hover:text-brand-primary"
           >
             View All Bookings →
           </Link>
         )}
       </div>
-      <div className="overflow-hidden rounded-[12px] border border-[#e4e4e7] bg-white">
+      <div className="overflow-hidden rounded-[12px] border border-border bg-card">
         {bookings.length === 0 ? (
           <EmptyState
             title="No bookings yet"
             message="Recent bookings will appear here."
             className="px-6 py-12 text-center"
-            messageClassName="mt-1 text-sm text-[#71717a]"
+            messageClassName="mt-1 text-sm text-muted-foreground"
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-[11px]">
               <caption className="sr-only">Recent booking activity</caption>
-              <thead className="bg-[#fafafa] text-[#52525b]">
+              <thead className="bg-background text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Hotel</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Check-in</th>
@@ -49,24 +49,24 @@ export default function RecentBookingsTable({
                   <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f4f4f5]">
+              <tbody className="divide-y divide-border">
                 {bookings.map((booking) => (
-                  <tr key={booking.id} className="transition-colors hover:bg-[#fafafa]">
-                    <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#18181b]">
+                  <tr key={booking.id} className="transition-colors hover:bg-background">
+                    <td className="whitespace-nowrap px-4 py-3 font-semibold text-foreground">
                       {booking.hotelName}
                       <span className="sr-only">, room </span>
                       <span className="sr-only">{booking.roomNumber}</span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-[#52525b]">
+                    <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                       {formatBookingDate(booking.checkIn)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-[#52525b]">
+                    <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                       {formatBookingDate(booking.checkOut)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <BookingStatusBadge status={booking.status} variant="dashboard" />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 font-medium text-[#18181b]">
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-foreground">
                       {formatCurrency(booking.totalPrice)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
@@ -74,14 +74,14 @@ export default function RecentBookingsTable({
                         {customerView && (
                           <Link
                             to={hotelDetailsPath(booking.hotelId)}
-                            className="font-semibold text-[#783200] hover:text-[#c84b09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                            className="font-semibold text-brand-accent-text hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                           >
                             Book Again
                           </Link>
                         )}
                         <Link
                           to={bookingDetailsPath(booking.id)}
-                          className="font-semibold text-[#783200] hover:text-[#c84b09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c84b09]"
+                          className="font-semibold text-brand-accent-text hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                           Details
                         </Link>

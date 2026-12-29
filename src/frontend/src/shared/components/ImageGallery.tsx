@@ -52,7 +52,7 @@ export default function ImageGallery({
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-slate-100 text-slate-500 sm:aspect-[2/1] lg:aspect-auto lg:h-96">
+      <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-muted text-muted-foreground sm:aspect-[2/1] lg:aspect-auto lg:h-96">
         No images available
       </div>
     );
@@ -80,7 +80,7 @@ export default function ImageGallery({
                 type="button"
                 key={`${image.src}-${imageIndex}`}
                 onClick={() => setIndex(imageIndex)}
-                className={`h-20 overflow-hidden rounded-[10px] border-2 ${currentIndex === imageIndex ? "border-[#c84b09]" : "border-transparent"}`}
+                className={`h-20 overflow-hidden rounded-[10px] border-2 ${currentIndex === imageIndex ? "border-brand-primary" : "border-transparent"}`}
                 aria-label={`View image ${imageIndex + 1}`}
               >
                 <img src={image.src} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -93,14 +93,14 @@ export default function ImageGallery({
           <ModalShell aria-labelledby="room-gallery-title" onEscapeKeyDown={() => setLightboxOpen(false)}>
             <div className="relative flex h-full w-full items-center justify-center" onClick={() => setLightboxOpen(false)}>
               <h2 id="room-gallery-title" className="sr-only">{label} image gallery</h2>
-              <button type="button" aria-label="Close gallery" onClick={(event) => { event.stopPropagation(); setLightboxOpen(false); }} className="absolute right-5 top-5 rounded-full p-2 text-white">
+              <button type="button" aria-label="Close gallery" onClick={(event) => { event.stopPropagation(); setLightboxOpen(false); }} className="absolute right-5 top-5 rounded-full bg-black/70 p-2 text-white hover:bg-black/80">
                 <X aria-hidden="true" />
               </button>
-              <button type="button" aria-label="Previous image" onClick={(event) => { event.stopPropagation(); showPrevious(); }} className="absolute left-4 rounded-full p-2 text-white">
+              <button type="button" aria-label="Previous image" onClick={(event) => { event.stopPropagation(); showPrevious(); }} className="absolute left-4 rounded-full bg-black/70 p-2 text-white hover:bg-black/80">
                 <ChevronLeft aria-hidden="true" />
               </button>
               <img src={images[currentIndex]?.src ?? images[0].src} alt={images[currentIndex]?.alt ?? images[0].alt} className="max-h-[85vh] max-w-[90vw] object-contain" onClick={(event) => event.stopPropagation()} />
-              <button type="button" aria-label="Next image" onClick={(event) => { event.stopPropagation(); showNext(); }} className="absolute right-4 rounded-full p-2 text-white">
+              <button type="button" aria-label="Next image" onClick={(event) => { event.stopPropagation(); showNext(); }} className="absolute right-4 rounded-full bg-black/70 p-2 text-white hover:bg-black/80">
                 <ChevronRight aria-hidden="true" />
               </button>
               <p className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm text-white" role="status" aria-live="polite">
@@ -115,7 +115,7 @@ export default function ImageGallery({
 
   return (
     <div role="region" aria-roledescription="carousel" aria-label={`${label} photo gallery`} className="space-y-4">
-      <div className="group relative overflow-hidden rounded-xl bg-slate-200">
+      <div className="group relative overflow-hidden rounded-xl bg-muted">
         <img
           src={images[currentIndex]?.src ?? images[0].src}
           alt={images[currentIndex]?.alt ?? `${label}, photo 1 of ${images.length}`}
@@ -144,7 +144,7 @@ export default function ImageGallery({
               onClick={() => setIndex(imageIndex)}
               aria-label={`Show photo ${imageIndex + 1} of ${label}`}
               aria-pressed={currentIndex === imageIndex}
-              className={`h-2.5 rounded-full transition-all ${currentIndex === imageIndex ? "w-7 bg-orange-500" : "w-2.5 bg-slate-300 hover:bg-slate-400"}`}
+              className={`h-2.5 rounded-full transition-all ${currentIndex === imageIndex ? "w-7 bg-brand-primary" : "w-2.5 bg-border hover:bg-input"}`}
             />
           ))}
         </div>
