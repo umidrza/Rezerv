@@ -12,7 +12,7 @@ interface BrandLinkProps {
 
 export default function BrandLink({
   onNavigate,
-  className = "flex items-center gap-2",
+  className = "flex items-center gap-0",
   compact = false,
   ariaLabel,
   to = routes.home,
@@ -27,14 +27,14 @@ export default function BrandLink({
       <img
         src="/images/icon.png"
         alt=""
-        className={compact ? "h-8 w-8 object-contain" : "h-9 w-9 object-contain"}
+        className={
+          compact ? "h-12 w-12 object-contain" : "h-13 w-13 object-contain"
+        }
       />
       <span
-        className={
-          compact
-            ? "text-[20px] font-semibold tracking-[-0.5px] text-brand-primary"
-            : "text-[20px] font-semibold tracking-[-0.15px] text-brand-primary"
-        }
+        className={`-ml-2 text-[20px] font-semibold ${
+          compact ? "tracking-[-0.5px]" : "tracking-[-0.15px]"
+        } text-brand-primary`}
       >
         Rezerv
       </span>
