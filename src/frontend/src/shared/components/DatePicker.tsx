@@ -59,7 +59,9 @@ export default function DatePicker({
                     aria-haspopup="dialog"
                     className={`field-control inline-flex items-center justify-between gap-2 text-left text-sm font-normal leading-normal hover:bg-surface-hover hover:text-foreground ${className ?? ""}`}
                 >
-                    <span className="truncate">
+                    <span
+                        className={`truncate ${selectedDate ? "" : "text-[color:var(--text-muted)]"}`}
+                    >
                         {selectedDate
                             ? format(selectedDate, "dd MMM yyyy")
                             : placeholder}

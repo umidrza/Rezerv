@@ -9,6 +9,7 @@ import NavbarBrand from "./navigation/NavbarBrand";
 import NavbarActions from "./navigation/NavbarActions";
 import AuthenticatedHeaderActions from "./navigation/AuthenticatedHeaderActions";
 import PortalSidebar from "./navigation/PortalSidebar";
+import ThemeToggle from "./navigation/ThemeToggle";
 import { useUnreadNotificationCount } from "../hooks/useUnreadNotificationCount";
 import {
   authActionLinks,
@@ -309,26 +310,29 @@ export default function Header({
           )}
 
           {/* RIGHT: Responsive actions */}
-          <div
-            className={`ml-auto items-center ${
-              isAuthenticated && !isLoading
-                ? "flex min-w-0"
-                : "hidden shrink-0 gap-3 lg:flex"
-            }`}
-          >
-            {isAuthenticated && !isLoading ? (
-              <AuthenticatedHeaderActions
-                userName={user?.name}
-                unreadCount={unreadNotifications.data}
-                unreadCountError={Boolean(unreadNotifications.error)}
-                showSignOut
-                onLogout={handleLogout}
-              />
-            ) : (
-              <NavbarActions
-                isLoading={isLoading}
-              />
-            )}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <div
+              className={`items-center ${
+                isAuthenticated && !isLoading
+                  ? "flex min-w-0"
+                  : "hidden shrink-0 gap-3 lg:flex"
+              }`}
+            >
+              {isAuthenticated && !isLoading ? (
+                <AuthenticatedHeaderActions
+                  userName={user?.name}
+                  unreadCount={unreadNotifications.data}
+                  unreadCountError={Boolean(unreadNotifications.error)}
+                  showSignOut
+                  onLogout={handleLogout}
+                />
+              ) : (
+                <NavbarActions
+                  isLoading={isLoading}
+                />
+              )}
+            </div>
           </div>
         </div>
 

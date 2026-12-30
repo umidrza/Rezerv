@@ -56,6 +56,32 @@ describe("HomePage", () => {
             .toBeInTheDocument();
     });
 
+    it("uses the same field surface and border styles for search inputs and date pickers", async () => {
+        mockHotelSearch(() => result([]));
+
+        renderWithProviders(<HomePage />);
+
+        const searchControls = [
+            screen.getByPlaceholderText("Amalfi Coast, Italy"),
+            screen.getByPlaceholderText("2 Guests · 1 Room"),
+            screen.getByRole("button", { name: "Check-in" }),
+            screen.getByRole("button", { name: "Check-out" }),
+        ];
+
+        for (const control of searchControls) {
+            expect(control).toHaveClass("field-control");
+            expect(control).not.toHaveClass("bg-background");
+            expect(control).not.toHaveClass("border-border");
+        }
+
+        expect(searchControls[2]).toHaveTextContent("Select date");
+        expect(searchControls[2].querySelector("span")).toHaveClass(
+            "text-[color:var(--text-muted)]",
+        );
+        expect(await screen.findByText("No stays match those filters"))
+            .toBeInTheDocument();
+    });
+
     it("displays the API error when hotel search fails", async () => {
         server.use(
             http.get(`${API_BASE_URL}/hotels/search`, () =>

@@ -12,7 +12,11 @@ import { server } from "../../test/mocks/server";
 vi.mock("../../features/auth", () => ({ useAuth: vi.fn() }));
 
 describe("Header", () => {
-    beforeEach(() => vi.clearAllMocks());
+    beforeEach(() => {
+        vi.clearAllMocks();
+        window.localStorage.removeItem("rezerv-theme");
+        document.documentElement.classList.remove("dark");
+    });
 
     it("shows links appropriate to the authenticated customer role", () => {
         mockAuth({
@@ -229,6 +233,36 @@ describe("Header", () => {
         expect(leftGroup?.children[1]).toBe(
             screen.getByRole("link", { name: "Rezerv home" }),
         );
+    });
+
+    it("toggles and persists the selected color theme", async () => {
+        mockAuth({});
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter>
+                <Header />
+            </MemoryRouter>
+        );
+
+        const themeToggle = screen.getByRole("button", {
+            name: "Switch to dark mode",
+        });
+        expect(themeToggle).toHaveAttribute("aria-pressed", "false");
+
+        await user.click(themeToggle);
+
+        expect(document.documentElement).toHaveClass("dark");
+        expect(window.localStorage.getItem("rezerv-theme")).toBe("dark");
+        expect(
+            screen.getByRole("button", { name: "Switch to light mode" }),
+        ).toHaveAttribute("aria-pressed", "true");
+
+        await user.click(
+            screen.getByRole("button", { name: "Switch to light mode" }),
+        );
+
+        expect(document.documentElement).not.toHaveClass("dark");
+        expect(window.localStorage.getItem("rezerv-theme")).toBe("light");
     });
 
     it("keeps Login and Register actions available in desktop and mobile navigation", async () => {

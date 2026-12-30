@@ -15,13 +15,23 @@
     <meta name="twitter:description" content="Discover hotels, compare stays, save favorites, and submit booking requests with Rezerv." />
     <script>
       (() => {
+        const themeStorageKey = "rezerv-theme";
         const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
         const applyColorScheme = () => {
-          document.documentElement.classList.toggle("dark", colorScheme.matches);
+          const savedTheme = window.localStorage.getItem(themeStorageKey);
+          const isDark = savedTheme
+            ? savedTheme === "dark"
+            : colorScheme.matches;
+          document.documentElement.classList.toggle("dark", isDark);
         };
 
         applyColorScheme();
         colorScheme.addEventListener("change", applyColorScheme);
+        window.addEventListener("storage", (event) => {
+          if (event.key === themeStorageKey || event.key === null) {
+            applyColorScheme();
+          }
+        });
       })();
     </script>
     <link rel="icon" type="image/png" sizes="256x256" href="/images/icon.png" />

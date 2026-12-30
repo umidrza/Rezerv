@@ -119,7 +119,7 @@ export default function HotelSearchForm({
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="Amalfi Coast, Italy"
-            className={`${inputClassName} border-border bg-background pl-10`}
+            className={`${inputClassName} pl-10`}
           />
           <MapPin
             size={18}
@@ -181,7 +181,7 @@ export default function HotelSearchForm({
             value={guests}
             onChange={(e) => setGuests(e.target.value)}
             placeholder="2 Guests · 1 Room"
-            className={`${inputClassName} border-border bg-background`}
+            className={inputClassName}
           />
         </FormField>
 
