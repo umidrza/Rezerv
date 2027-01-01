@@ -27,6 +27,11 @@ export default function AddRoomPage() {
   const [bulkEnd, setBulkEnd] = useState("");
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [creationProgress, setCreationProgress] = useState("");
+  const [completedBatch, setCompletedBatch] = useState<{
+    key: string;
+    roomNumbers: string[];
+  } | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!roomTypeId) throw new Error("Room type ID is missing.");
@@ -80,7 +85,7 @@ export default function AddRoomPage() {
         setSubmitError("Enter a valid room number range.");
         return;
       }
-      if (end - start > 100) {
+      if (end - start + 1 > 100) {
         setSubmitError("Create at most 100 rooms at once.");
         return;
       }
@@ -104,14 +109,48 @@ export default function AddRoomPage() {
       return;
     }
 
+    const batchKey = `${activeRoomTypeId}:${creationMode}:${floor}:${roomNumbers.join(",")}`;
+    const completedNumbers = new Set(
+      completedBatch?.key === batchKey ? completedBatch.roomNumbers : [],
+    );
     setSaving(true);
+    setCreationProgress(
+      creationMode === "bulk"
+        ? `Creating ${roomNumbers.length} rooms...`
+        : "",
+    );
     try {
-      for (const number of roomNumbers) {
-        await createRoom({
-          roomTypeId: activeRoomTypeId,
-          roomNumber: number,
-          floor,
-        });
+      for (const [index, number] of roomNumbers.entries()) {
+        if (completedNumbers.has(number)) continue;
+        if (creationMode === "bulk") {
+          setCreationProgress(
+            `Creating room ${index + 1} of ${roomNumbers.length}...`,
+          );
+        }
+        try {
+          await createRoom({
+            roomTypeId: activeRoomTypeId,
+            roomNumber: number,
+            floor,
+          });
+        } catch (error) {
+          if (creationMode !== "bulk") throw error;
+
+          setSubmitError(
+            `Created ${completedNumbers.size} of ${roomNumbers.length} rooms. Room ${number} failed: ${getErrorMessage(error, "Failed to create room.")} Retry to continue; confirmed rooms will be skipped.`,
+          );
+          return;
+        }
+        completedNumbers.add(number);
+        if (creationMode === "bulk") {
+          setCompletedBatch({
+            key: batchKey,
+            roomNumbers: [...completedNumbers],
+          });
+          setCreationProgress(
+            `Created ${completedNumbers.size} of ${roomNumbers.length} rooms.`,
+          );
+        }
       }
       navigate(roomManagementPath(activeRoomTypeId));
     } catch (error) {
@@ -130,6 +169,11 @@ export default function AddRoomPage() {
           <div className="flex items-center gap-3">
             <Link
               to={roomManagementPath(activeRoomTypeId)}
+              aria-disabled={saving}
+              tabIndex={saving ? -1 : undefined}
+              onClick={(event) => {
+                if (saving) event.preventDefault();
+              }}
               className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-background"
             >
               Cancel
@@ -165,6 +209,7 @@ export default function AddRoomPage() {
             <button
               type="button"
               aria-pressed={creationMode === "single"}
+              disabled={saving}
               onClick={() => setCreationMode("single")}
               className={`h-8 rounded-md px-3 text-[11px] font-semibold ${
                 creationMode === "single"
@@ -177,6 +222,7 @@ export default function AddRoomPage() {
             <button
               type="button"
               aria-pressed={creationMode === "bulk"}
+              disabled={saving}
               onClick={() => setCreationMode("bulk")}
               className={`h-8 rounded-md px-3 text-[11px] font-semibold ${
                 creationMode === "bulk"
@@ -195,6 +241,11 @@ export default function AddRoomPage() {
           <div className="mb-4">
             <ErrorMessage message={submitError} />
           </div>
+        )}
+        {creationProgress && creationMode === "bulk" && (
+          <p role="status" className="mb-4 text-sm text-muted-foreground">
+            {creationProgress}
+          </p>
         )}
 
         <section className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
@@ -228,6 +279,7 @@ export default function AddRoomPage() {
                     onChange={(event) => setRoomNumber(event.target.value)}
                     placeholder="e.g. 809"
                     required
+                    disabled={saving}
                   />
                 </FormField>
                 <FormField
@@ -242,6 +294,7 @@ export default function AddRoomPage() {
                     value={floor}
                     onChange={(event) => setFloor(Number(event.target.value))}
                     required
+                    disabled={saving}
                   />
                 </FormField>
               </div>
@@ -260,6 +313,7 @@ export default function AddRoomPage() {
                     onChange={(event) => setBulkStart(event.target.value)}
                     placeholder="801"
                     required
+                    disabled={saving}
                   />
                 </FormField>
                 <FormField
@@ -275,6 +329,7 @@ export default function AddRoomPage() {
                     onChange={(event) => setBulkEnd(event.target.value)}
                     placeholder="810"
                     required
+                    disabled={saving}
                   />
                 </FormField>
                 <FormField
@@ -289,6 +344,7 @@ export default function AddRoomPage() {
                     value={floor}
                     onChange={(event) => setFloor(Number(event.target.value))}
                     required
+                    disabled={saving}
                   />
                 </FormField>
               </div>

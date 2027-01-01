@@ -99,13 +99,13 @@ export default function FaqPage() {
     <div className="bg-card">
       <section className="bg-card px-4 py-6">
         <div className="mx-auto max-w-[510px]">
-          <span className="inline-flex rounded-full bg-brand-subtle px-2.5 py-1 text-[10px] font-semibold text-brand-accent-text">
+          <span className="inline-flex rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-semibold text-brand-accent-text">
             Help Center
           </span>
           <h1 className="mt-2 text-[30px] font-bold leading-[1.12] tracking-[-0.65px] text-foreground sm:text-[32px]">
             Frequently Asked Questions
           </h1>
-          <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
             Quick answers about bookings, payments, cancellations, and hotel
             partnerships.
           </p>
@@ -120,7 +120,7 @@ export default function FaqPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search questions (e.g. refund, check-in, breakfast)..."
-              className="field-control h-7 rounded-full bg-background pl-8 pr-3 text-[10px] focus-visible:outline-2 focus-visible:outline-ring"
+              className="field-control h-11 rounded-full bg-background pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-ring"
             />
           </label>
         </div>
@@ -141,7 +141,7 @@ export default function FaqPage() {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelectedTopic(topic)}
-                  className={`rounded-full border px-2 py-1 text-[9px] font-medium leading-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                  className={`min-h-10 rounded-full border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                     isSelected
                       ? "border-brand-primary-dark bg-brand-subtle text-brand-accent-text"
                       : "border-input bg-transparent text-muted-foreground hover:border-white"
@@ -171,7 +171,7 @@ export default function FaqPage() {
                       onClick={() =>
                         setOpenQuestionId(isOpen ? null : item.id)
                       }
-                      className="flex w-full items-center justify-between gap-3 text-left text-[11px] font-semibold leading-4 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+                      className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-semibold leading-5 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       {item.question}
                       <ChevronDown
@@ -186,7 +186,7 @@ export default function FaqPage() {
                   {isOpen && (
                     <p
                       id={answerId}
-                      className="mt-2 text-[9px] leading-[13px] text-muted-foreground"
+                      className="mt-2 text-sm leading-6 text-muted-foreground"
                     >
                       {item.answer}
                     </p>
@@ -197,7 +197,7 @@ export default function FaqPage() {
             {visibleQuestions.length === 0 && (
               <p
                 role="status"
-                className="rounded-[10px] border border-border bg-card px-3 py-4 text-[11px] text-muted-foreground"
+                className="rounded-[10px] border border-border bg-card px-3 py-4 text-sm text-muted-foreground"
               >
                 No questions match your search. Try another topic or keyword.
               </p>
@@ -206,16 +206,16 @@ export default function FaqPage() {
 
           <div className="mt-3 flex flex-col gap-2 rounded-[10px] border border-border bg-brand-subtle px-3.5 py-3 text-foreground sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-[12px] font-semibold leading-4">
+              <h2 className="text-sm font-semibold leading-5">
                 Still have questions?
               </h2>
-              <p className="mt-0.5 text-[9px] leading-3 text-muted-foreground">
+              <p className="mt-0.5 text-sm leading-6 text-muted-foreground">
                 Our 24/7 guest support team is ready to help.
               </p>
             </div>
             <Link
               to={routes.contact}
-              className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-3 text-[9px] font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-3 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Contact Support
             </Link>

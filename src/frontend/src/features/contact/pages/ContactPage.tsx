@@ -11,12 +11,13 @@ import { Link } from "react-router";
 
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
+import { buildSupportEmailUrl } from "../../../shared/lib/buildSupportEmailUrl";
 import { usePageMetadata } from "../../../shared/hooks/usePageMetadata";
 import { routes } from "../../../shared/routing/routes";
 
 const fieldClassName =
-  "field-control h-[26px] rounded-lg px-2.5 text-[10px] leading-4 focus-visible:outline-2 focus-visible:outline-ring";
-const labelClassName = "mb-1 block text-[10px] leading-3 font-medium text-foreground";
+  "field-control h-11 min-h-11 rounded-lg px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring";
+const labelClassName = "mb-1 block text-xs leading-4 font-medium text-foreground";
 
 export default function ContactPage() {
   const [sendStatus, setSendStatus] = useState("");
@@ -32,36 +33,29 @@ export default function ContactPage() {
     const values = new FormData(event.currentTarget);
     const topic = String(values.get("topic"));
     const bookingReference = String(values.get("bookingReference") || "");
-    const subject = encodeURIComponent(`[Rezerv Support] ${topic}`);
-    const body = encodeURIComponent(
-      [
-        `Name: ${String(values.get("fullName"))}`,
-        `Email: ${String(values.get("email"))}`,
-        `Topic: ${topic}`,
-        bookingReference ? `Booking reference: ${bookingReference}` : "",
-        "",
-        String(values.get("message")),
-      ]
-        .filter((line) => line !== "")
-        .join("\n"),
-    );
 
     setSendStatus(
       "Your email app should open with your message addressed to support@rezerv.travel.",
     );
-    window.location.href = `mailto:support@rezerv.travel?subject=${subject}&body=${body}`;
+    window.location.href = buildSupportEmailUrl({
+      name: String(values.get("fullName")),
+      email: String(values.get("email")),
+      topic,
+      bookingReference,
+      message: String(values.get("message")),
+    });
   }
 
   return (
     <div className="bg-card">
       <section className="mx-auto max-w-[1280px] px-4 pb-8 pt-8 sm:pb-9 sm:pt-9 lg:px-8">
-        <div className="inline-flex items-center rounded-full bg-brand-subtle px-2.5 py-1 text-[10px] font-semibold text-brand-accent-text">
+        <div className="inline-flex items-center rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-semibold text-brand-accent-text">
           24/7 Hospitality Support
         </div>
         <h1 className="mt-3 text-[32px] font-bold leading-[1.1] tracking-[-0.8px] text-foreground sm:text-[36px]">
           Get in Touch With Rezerv
         </h1>
-        <p className="mt-2 max-w-[620px] text-[12px] leading-[18px] text-muted-foreground sm:text-[13px]">
+        <p className="mt-2 max-w-[620px] text-sm leading-6 text-muted-foreground">
           Need help with an upcoming stay, a refund request, or listing your
           hotel? Reach our team anytime.
         </p>
@@ -73,7 +67,7 @@ export default function ContactPage() {
             <h2 className="text-[16px] font-bold leading-5 text-foreground">
               Send Us a Message
             </h2>
-            <p className="text-[10px] leading-4 text-muted-foreground">
+            <p className="text-sm leading-6 text-muted-foreground">
               Typical response time is under 2 hours for active bookings.
             </p>
 
@@ -153,19 +147,19 @@ export default function ContactPage() {
                   rows={4}
                   placeholder="Tell us how we can help..."
                   required
-                  className="field-control h-[82px] min-h-[82px] resize-y rounded-lg px-2.5 py-2 text-[10px] leading-4 focus-visible:outline-2 focus-visible:outline-ring"
+                  className="field-control min-h-28 resize-y rounded-lg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-ring"
                 />
               </FormField>
 
               <div className="flex flex-wrap items-center gap-3 pt-0.5">
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-[11px] font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   Send Message <Send size={13} aria-hidden="true" />
                 </button>
                 {sendStatus && (
-                  <p role="status" className="text-[11px] text-muted-foreground">
+                  <p role="status" className="text-xs text-muted-foreground">
                     {sendStatus}
                   </p>
                 )}
@@ -210,13 +204,13 @@ export default function ContactPage() {
               <h2 className="text-[14px] font-semibold leading-5 text-foreground">
                 Looking for Quick Answers?
               </h2>
-              <p className="mt-1 text-[11px] leading-[17px] text-muted-foreground">
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
                 Check our Frequently Asked Questions for instant help on
                 cancellations, check-in times, and refunds.
               </p>
               <Link
                 to={routes.faq}
-                className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-3 text-[10px] font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-3 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 Browse FAQ <ArrowRight size={13} aria-hidden="true" />
               </Link>
@@ -243,21 +237,21 @@ function ContactChannel({ icon, title, value, href, detail }: ContactChannelProp
         {icon}
       </span>
       <div className="min-w-0">
-        <h3 className="text-[10px] font-semibold leading-[14px] text-foreground">
+        <h3 className="text-xs font-semibold leading-5 text-foreground">
           {title}
         </h3>
         {href ? (
           <a
             href={href}
-            className="block truncate text-[10px] leading-[14px] text-muted-foreground hover:text-brand-accent-text focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex min-h-10 truncate text-xs leading-5 text-muted-foreground hover:text-brand-accent-text focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
           >
             {value}
           </a>
         ) : (
-          <p className="text-[10px] leading-[14px] text-muted-foreground">{value}</p>
+          <p className="text-xs leading-5 text-muted-foreground">{value}</p>
         )}
         {detail && (
-          <p className="text-[9px] leading-[13px] text-muted-foreground">{detail}</p>
+          <p className="text-xs leading-5 text-muted-foreground">{detail}</p>
         )}
       </div>
     </li>

@@ -129,6 +129,11 @@ describe("account settings page", () => {
     expect(updatedLanguage).toBe("tr");
     expect(await screen.findByRole("heading", { name: "Hesap Ayarları" }))
       .toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Hesap ayarları, gezinme ve giriş doğrulama metinlerinin yalnızca bir bölümü çevrilir. Diğer içeriklerin çoğu İngilizce kalır.",
+      ),
+    ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("tr");
   });
 });
