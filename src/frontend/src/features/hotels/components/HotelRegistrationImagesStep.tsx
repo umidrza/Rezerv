@@ -30,6 +30,10 @@ export default function HotelRegistrationImagesStep({
 }: HotelRegistrationImagesStepProps) {
   const isBusy = saving || uploadingImages;
   const hasReachedImageLimit = form.imageUrls.length >= 10;
+  const remainingSlots = Math.max(0, 10 - form.imageUrls.length);
+  const imageLimitMessage = hasReachedImageLimit
+    ? "Maximum of 10 images reached."
+    : `${remainingSlots} of 10 image slots remaining.`;
 
   return (
     <div className="space-y-4">
@@ -54,8 +58,8 @@ export default function HotelRegistrationImagesStep({
             </span>
           )}
         </div>
-        <p className="mt-1 text-[11px] text-muted-foreground">
-          JPG, PNG, or WebP, up to 5 MB each. Add up to 10 images.
+        <p aria-live="polite" className="mt-1 text-[11px] text-muted-foreground">
+          JPG, PNG, or WebP, up to 5 MB each. {imageLimitMessage}
         </p>
       </FormField>
       <FormField

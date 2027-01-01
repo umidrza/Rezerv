@@ -64,9 +64,20 @@ describe("HotelRegistrationImagesStep", () => {
       ),
     });
 
+    expect(screen.getByText(/Maximum of 10 images reached/)).toBeInTheDocument();
     expect(screen.getByLabelText("Upload from device")).toBeDisabled();
     expect(screen.getByRole("textbox", { name: "Or add an image URL" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Add Image" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Remove image 1" })).toBeEnabled();
+  });
+
+  it("shows how many image slots remain", () => {
+    renderImageStep({
+      imageUrls: Array.from({ length: 9 }, (_, index) =>
+        `https://example.com/image-${index + 1}.jpg`,
+      ),
+    });
+
+    expect(screen.getByText(/1 of 10 image slots remaining/)).toBeInTheDocument();
   });
 });
