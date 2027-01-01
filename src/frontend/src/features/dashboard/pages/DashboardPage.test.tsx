@@ -291,7 +291,7 @@ describe("DashboardPage", () => {
             .toBeInTheDocument();
     });
 
-    it("shows an error when the role-specific dashboard request fails", async () => {
+    it("shows the API error when the role-specific dashboard request fails", async () => {
         server.use(
             http.get(`${API_BASE_URL}/dashboard/admin`, () =>
                 HttpResponse.json(
@@ -304,7 +304,7 @@ describe("DashboardPage", () => {
         renderDashboard(createTestUser({ roles: ["Admin"] }));
 
         expect(await screen.findByRole("alert"))
-            .toHaveTextContent("Failed to load dashboard.");
+            .toHaveTextContent("Dashboard service unavailable.");
     });
 
     it("shows the empty recent-bookings state when no activity is returned", async () => {

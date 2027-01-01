@@ -1,8 +1,8 @@
 import { deleteJson, getJson, postJson } from "../../../shared/api/client";
 import type { Hotel } from "../types/hotel";
 
-export function getMyFavorites(): Promise<Hotel[]> {
-    return getJson<Hotel[]>("/favorites");
+export function getMyFavorites(signal?: AbortSignal): Promise<Hotel[]> {
+    return getJson<Hotel[]>("/favorites", { signal });
 }
 
 export function addFavorite(hotelId: string): Promise<void> {

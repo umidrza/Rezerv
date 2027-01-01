@@ -1,12 +1,4 @@
-import type { LucideIcon } from "lucide-react";
-
-export interface DashboardStatistic {
-  label: string;
-  value: number;
-  icon: LucideIcon;
-  tone?: "orange" | "green" | "neutral" | "red";
-  hint?: string;
-}
+import type { DashboardStatistic } from "../types/dashboard";
 
 export default function DashboardStatistics({ statistics }: { statistics: DashboardStatistic[] }) {
   const toneClasses = {

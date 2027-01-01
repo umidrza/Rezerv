@@ -88,8 +88,8 @@ export function createBooking(
     );
 }
 
-export function getMyBookings(): Promise<Booking[]> {
-    return getJson<unknown>("/bookings/my-bookings").then((response) =>
+export function getMyBookings(signal?: AbortSignal): Promise<Booking[]> {
+    return getJson<unknown>("/bookings/my-bookings", { signal }).then((response) =>
         parseApiResponse("/bookings/my-bookings", response, isBookingList),
     );
 }

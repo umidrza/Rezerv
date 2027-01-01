@@ -1,4 +1,5 @@
 import type { Booking } from "../../bookings";
+import type { LucideIcon } from "lucide-react";
 
 export interface Dashboard {
     totalBookings: number;
@@ -9,6 +10,14 @@ export interface Dashboard {
     totalUsers: number;
     recentBookings: Booking[];
     managerAnalytics?: ManagerDashboardAnalytics | null;
+}
+
+export interface DashboardStatistic {
+    label: string;
+    value: number;
+    icon: LucideIcon;
+    tone?: "orange" | "green" | "neutral" | "red";
+    hint?: string;
 }
 
 export interface ManagerDashboardAnalytics {
