@@ -14,6 +14,40 @@ public sealed class PaymentAuthorizationEndpointTests(PostgreSqlFixture postgres
     : ApiIntegrationTestBase(postgres)
 {
     [Fact]
+    public async Task Customer_CanCreateCheckoutAndDatabaseRecordsProcessingAttempt()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customer = await RegisterCustomerAsync();
+        var booking = await CreateBookingAsync(customer.Client, hotel.Id, room.Id);
+
+        var checkout = await customer.Client.PostAsJsonAsync(
+            $"/api/payments/bookings/{booking.Id}/checkout",
+            new
+            {
+                SuccessUrl = $"https://localhost/my-bookings?payment=success&bookingId={booking.Id}",
+                CancelUrl = $"https://localhost/hotels/{hotel.Id}?payment=cancelled&bookingId={booking.Id}"
+            });
+
+        checkout.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        await using var scope = Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var stored = await context.Bookings
+            .SingleAsync(row => row.Id == booking.Id);
+        stored.PaymentStatus.Should().Be(PaymentStatus.Processing);
+        stored.PaymentProviderReference.Should().StartWith("cs_integration_");
+
+        (await context.PaymentAttempts
+            .SingleAsync(attempt =>
+                attempt.BookingId == booking.Id &&
+                attempt.Status == PaymentAttemptStatus.Ready))
+            .CheckoutUrl.Should().Be("https://checkout.example.test/session");
+    }
+
+    [Fact]
     public async Task Customer_CanRetrieveOwnPayment_ButNotAnotherCustomersPayment()
     {
         var admin = await LoginAdminAsync();

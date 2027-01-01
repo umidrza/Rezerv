@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +15,66 @@ namespace Rezerv.IntegrationTests;
 public sealed class PaymentLifecycleEndpointTests(PostgreSqlFixture postgres)
     : ApiIntegrationTestBase(postgres)
 {
+    [Fact]
+    public async Task WebhookEndpoint_PersistsSuccessfulPaymentForBooking()
+    {
+        var admin = await LoginAdminAsync();
+        var hotel = await CreateHotelAsync(admin.Client);
+        var roomType = await CreateRoomTypeAsync(admin.Client, hotel.Id);
+        var room = await CreateRoomAsync(admin.Client, roomType.Id);
+        var customer = await RegisterCustomerAsync();
+        var booking = await CreateBookingAsync(customer.Client, hotel.Id, room.Id);
+        var sessionId = $"cs_http_{booking.Id:N}";
+        var paymentIntentId = $"pi_http_{booking.Id:N}";
+
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+            var storedBooking = await context.Bookings
+                .SingleAsync(candidate => candidate.Id == booking.Id);
+            storedBooking.PaymentStatus = PaymentStatus.Processing;
+            storedBooking.PaymentIntentId = sessionId;
+            storedBooking.PaymentProviderReference = sessionId;
+            await context.SaveChangesAsync();
+        }
+
+        var payload = JsonSerializer.Serialize(new
+        {
+            id = $"evt_http_{booking.Id:N}",
+            type = "checkout.session.completed",
+            data = new
+            {
+                @object = new
+                {
+                    id = sessionId,
+                    payment_status = "paid",
+                    amount_total = (long)(booking.TotalPrice * 100m),
+                    currency = "usd",
+                    payment_intent = paymentIntentId,
+                    metadata = new { bookingId = booking.Id.ToString() }
+                }
+            }
+        });
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/payments/webhook");
+        request.Headers.Add("Stripe-Signature", "integration-test-signature");
+        request.Content = new StringContent(payload, Encoding.UTF8, "application/json");
+
+        var response = await Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        await using var resultScope = Services.CreateAsyncScope();
+        var resultContext = resultScope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+        var stored = await resultContext.Bookings
+            .SingleAsync(candidate => candidate.Id == booking.Id);
+        stored.PaymentStatus.Should().Be(PaymentStatus.Paid);
+        stored.PaymentIntentId.Should().Be(paymentIntentId);
+        stored.PaymentProviderReference.Should().Be(paymentIntentId);
+    }
+
     [Theory]
     [InlineData(31, BookingStatus.Cancelled, PaymentStatus.Refunded)]
     [InlineData(29, BookingStatus.Submitted, PaymentStatus.Paid)]

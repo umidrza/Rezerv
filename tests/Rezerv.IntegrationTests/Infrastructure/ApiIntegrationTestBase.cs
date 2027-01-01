@@ -159,6 +159,7 @@ internal sealed class RezervApiFactory(
                 ["JwtSettings:Audience"] = JwtAudience,
                 ["JwtSettings:ExpirationInMinutes"] = "60",
                 ["Cors:AllowedOrigins:0"] = "https://localhost",
+                ["Email:FrontendBaseUrl"] = "https://localhost",
                 ["Admin:Email"] = AdminEmail,
                 ["Admin:Password"] = AdminPassword,
                 ["Admin:FullName"] = "Integration Admin",

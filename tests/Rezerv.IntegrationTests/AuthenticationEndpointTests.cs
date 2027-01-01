@@ -1,7 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
-using System.Globalization;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,18 +61,8 @@ public sealed class AuthenticationEndpointTests : ApiIntegrationTestBase
         normalizedCookie.Should().Contain("samesite=lax");
         normalizedCookie.Should().Contain("path=/api");
 
-        var token = login.Cookie[(login.Cookie.IndexOf('=') + 1)..];
-        var jwtExpiration = new JwtSecurityTokenHandler().ReadJwtToken(token).ValidTo;
-        var expiresValue = login.SetCookieHeader.Split(';')
-            .Single(part => part.TrimStart().StartsWith(
-                "expires=", StringComparison.OrdinalIgnoreCase))
-            .Trim()[8..].Trim();
-        var cookieExpiration = DateTimeOffset.Parse(
-            expiresValue,
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal);
-        Math.Abs((cookieExpiration.UtcDateTime - jwtExpiration).TotalSeconds)
-            .Should().BeLessThan(2);
+        login.SetCookieHeader.ToLowerInvariant().Should().NotContain("expires=");
+        login.SetCookieHeader.ToLowerInvariant().Should().NotContain("max-age=");
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
         request.Headers.TryAddWithoutValidation("Cookie", login.Cookie);
