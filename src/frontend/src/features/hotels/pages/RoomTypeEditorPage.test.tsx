@@ -52,6 +52,12 @@ describe("RoomTypeEditorPage", () => {
     expect(nameField).toHaveValue("Standard");
     await user.clear(nameField);
     await user.type(nameField, "Executive Suite");
+    await user.click(
+      screen.getByRole("link", { name: /Beds & Occupancy/ }),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Add Bed Configuration" }),
+    );
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
 
     await waitFor(() => {
@@ -61,6 +67,7 @@ describe("RoomTypeEditorPage", () => {
         capacity: 2,
         pricePerNight: 120,
         maximumChildren: 0,
+        beds: [{ bedType: "Queen", quantity: 1 }],
       });
     });
   });
