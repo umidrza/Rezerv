@@ -28,6 +28,9 @@ export default function HotelRegistrationImagesStep({
   onAddImage,
   onRemoveImage,
 }: HotelRegistrationImagesStepProps) {
+  const isBusy = saving || uploadingImages;
+  const hasReachedImageLimit = form.imageUrls.length >= 10;
+
   return (
     <div className="space-y-4">
       <FormField
@@ -42,7 +45,7 @@ export default function HotelRegistrationImagesStep({
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             multiple
             onChange={onImageFilesChange}
-            disabled={saving || uploadingImages || form.imageUrls.length >= 10}
+            disabled={isBusy || hasReachedImageLimit}
             className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-brand-subtle file:px-4 file:py-2 file:text-xs file:font-semibold file:text-brand-accent-text hover:file:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
           />
           {uploadingImages && (
@@ -66,6 +69,7 @@ export default function HotelRegistrationImagesStep({
             type="url"
             value={newImageUrl}
             onChange={(event) => onImageUrlChange(event.target.value)}
+            disabled={isBusy || hasReachedImageLimit}
             maxLength={2048}
             placeholder="https://example.com/property.jpg"
             className="field-control"
@@ -73,7 +77,8 @@ export default function HotelRegistrationImagesStep({
           <button
             type="button"
             onClick={onAddImage}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 text-xs font-semibold text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            disabled={isBusy || hasReachedImageLimit}
+            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 text-xs font-semibold text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Plus size={15} /> Add Image
           </button>
@@ -94,7 +99,8 @@ export default function HotelRegistrationImagesStep({
                 type="button"
                 onClick={() => onRemoveImage(index)}
                 aria-label={`Remove image ${index + 1}`}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                disabled={isBusy}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <Trash2 size={15} />
               </button>
