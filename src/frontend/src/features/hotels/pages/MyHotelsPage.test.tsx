@@ -50,7 +50,13 @@ describe("MyHotelsPage", () => {
         const name = screen.getByDisplayValue("Original Hotel");
         await user.clear(name);
         await user.type(name, "Renamed Hotel");
-        await user.click(screen.getByRole("tab", { name: "Location" }));
+        const generalTab = screen.getByRole("tab", {
+            name: "General Information",
+        });
+        generalTab.focus();
+        await user.keyboard("{ArrowRight}");
+        expect(screen.getByRole("tab", { name: "Location" }))
+            .toHaveFocus();
         const city = screen.getByDisplayValue("Test City");
         await user.clear(city);
         await user.type(city, "Updated City");

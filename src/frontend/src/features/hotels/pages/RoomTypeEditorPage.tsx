@@ -6,7 +6,8 @@ import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
 import LoadingState from "../../../shared/components/LoadingState";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
-import { getRoomTypeById, createRoomType, updateRoomType } from "../api/hotelService";
+import { getRoomTypeById, updateRoomType } from "../api/hotelService";
+import { amenityOptions, bedTypes } from "../constants/roomTypeOptions";
 import { useMyHotels } from "../hooks/useMyHotels";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
@@ -31,23 +32,9 @@ const emptyForm: CreateRoomTypeRequest = {
   amenities: [],
 };
 
-const bedTypes = ["King", "Queen", "Double", "Twin", "Single", "Sofa bed"];
-const amenityOptions = [
-  "Free Wi-Fi",
-  "Air conditioning",
-  "Mini fridge",
-  "Work desk",
-  "Smart TV",
-  "Private bathroom",
-  "Balcony",
-  "Coffee maker",
-];
-
 export default function RoomTypeEditorPage() {
   const { roomTypeId } = useParams();
   const [searchParams] = useSearchParams();
-  const requestedHotelId = searchParams.get("hotelId") ?? "";
-  const isEditing = Boolean(roomTypeId);
   const pricingOnly = searchParams.get("focus") === "price";
   const activeSection =
     searchParams.get("section") ??
@@ -74,10 +61,10 @@ export default function RoomTypeEditorPage() {
     fetchData: fetchRoomType,
     fallbackError: "Failed to load room type.",
     initialData: null,
-    enabled: isEditing,
+    enabled: Boolean(roomTypeId),
   });
 
-  const formKey = `${roomTypeId ?? "new"}:${requestedHotelId}`;
+  const formKey = roomTypeId ?? "";
   const roomTypeForm = roomType
     ? {
         hotelId: roomType.hotelId,
@@ -91,7 +78,7 @@ export default function RoomTypeEditorPage() {
         beds: roomType.beds,
         amenities: roomType.amenities,
       }
-    : { ...emptyForm, hotelId: requestedHotelId };
+    : emptyForm;
   const currentForm =
     draft?.key === formKey ? draft.value : roomTypeForm;
   const selectedHotelId = hotels.some(
@@ -138,21 +125,17 @@ export default function RoomTypeEditorPage() {
 
     setSaving(true);
     try {
-      const saved = isEditing && roomTypeId
-        ? await updateRoomType(roomTypeId, request)
-        : await createRoomType({
-            hotelId: effectiveForm.hotelId,
-            name: request.name,
-            description: request.description,
-            capacity: request.capacity,
-            pricePerNight: request.pricePerNight,
-          });
+      if (!roomTypeId) {
+        setSubmitError("Room type not found.");
+        return;
+      }
+      const saved = await updateRoomType(roomTypeId, request);
       navigate(`${routes.roomTypes}?hotelId=${encodeURIComponent(saved.hotelId)}`);
     } catch (error) {
       setSubmitError(
         getErrorMessage(
           error,
-          isEditing ? "Failed to update room type." : "Failed to create room type.",
+          "Failed to update room type.",
         ),
       );
     } finally {
@@ -160,11 +143,11 @@ export default function RoomTypeEditorPage() {
     }
   }
 
-  if (hotelsLoading || (isEditing && roomTypeLoading)) {
-    return <LoadingState message={isEditing ? "Loading room type..." : "Loading your hotels..."} />;
+  if (hotelsLoading || roomTypeLoading) {
+    return <LoadingState message="Loading room type..." />;
   }
 
-  if (isEditing && !roomType) {
+  if (!roomTypeId || !roomType) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
         <ErrorMessage message={roomTypeError || "Room type not found."} />
@@ -185,18 +168,14 @@ export default function RoomTypeEditorPage() {
             ? "Review Room Type"
             : pricingOnly
               ? "Pricing"
-              : isEditing
-                ? "Edit Room Type"
-                : "Add Room Type";
+              : "Edit Room Type";
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       <PropertyManagementHeader
         title={title}
         description={
-          isEditing
-            ? `${roomType?.name ?? "Room category"} · ${selectedHotel?.name ?? "The hotel"}${roomType?.roomSizeSquareMeters ? ` · ${roomType.roomSizeSquareMeters} m²` : ""}`
-            : "Create a sellable room category, then add its physical rooms."
+          `${roomType.name} · ${selectedHotel?.name ?? "The hotel"}${roomType.roomSizeSquareMeters ? ` · ${roomType.roomSizeSquareMeters} m²` : ""}`
         }
         action={
           <div className="flex items-center">
@@ -216,13 +195,8 @@ export default function RoomTypeEditorPage() {
           </div>
         )}
 
-        {!isEditing && hotels.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-            Add or get assigned to a hotel before creating a room type.
-          </div>
-        ) : (
-          <>
-            <section
+        <>
+          <section
               className="mt-6 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
               aria-label="Room type setup"
             >
@@ -235,11 +209,7 @@ export default function RoomTypeEditorPage() {
                   ["pricing", "Pricing & Units", "?section=pricing"],
                   ["review", "Review", "?section=review"],
                 ].map(([section, label, query], index) => {
-                  const to = isEditing && roomTypeId
-                    ? `/room-types/${encodeURIComponent(roomTypeId)}/edit${query}`
-                    : section === "pricing"
-                      ? `${routes.newRoomType}?${requestedHotelId ? `hotelId=${encodeURIComponent(requestedHotelId)}&` : ""}focus=price`
-                      : routes.newRoomType;
+                  const to = `/room-types/${encodeURIComponent(roomTypeId)}/edit${query}`;
                   const isCurrent = activeSection === section;
                   return (
                     <li key={section}>
@@ -302,28 +272,6 @@ export default function RoomTypeEditorPage() {
                 <div className="mt-4">
                   <ErrorMessage message={submitError} />
                 </div>
-              )}
-
-              {!isEditing && (
-                <FormField
-                  label="Hotel"
-                  htmlFor="room-type-hotel"
-                  labelClassName="mb-2 mt-5 block text-[10px] font-bold text-muted-foreground"
-                >
-                  <select
-                    id="room-type-hotel"
-                    value={effectiveForm.hotelId}
-                    onChange={(event) => updateField("hotelId", event.target.value)}
-                    required
-                    className="field-control"
-                  >
-                    {hotels.map((hotel) => (
-                      <option key={hotel.id} value={hotel.id}>
-                        {hotel.name}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
               )}
 
               {activeSection === "general" && (
@@ -720,19 +668,16 @@ export default function RoomTypeEditorPage() {
                 <button
                   form="room-type-editor"
                   type="submit"
-                  disabled={saving || (!isEditing && !effectiveForm.hotelId)}
+                  disabled={saving}
                   className="inline-flex min-h-10 items-center rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-5 py-2 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving
                     ? "Saving..."
-                    : isEditing
-                      ? "Save Changes"
-                      : "Create Room Type"}
+                    : "Save Changes"}
                 </button>
               </div>
-            </section>
-          </>
-        )}
+          </section>
+        </>
     </div>
   );
 }

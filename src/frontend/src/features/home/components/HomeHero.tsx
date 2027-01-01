@@ -19,10 +19,10 @@ const heroBenefits: HeroBenefit[] = [
 
 export default function HomeHero({ searchForm }: HomeHeroProps) {
   return (
-    <section className="relative h-[980px] overflow-visible bg-[#18181b] text-white sm:h-[620px] lg:h-[520px]">
+    <section className="relative min-h-[760px] overflow-visible bg-[#18181b] text-white sm:min-h-[700px] lg:h-[520px] lg:min-h-0">
       <img src="/images/hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#18181b]/85 via-[#18181b]/55 to-[#18181b]/20" />
-      <div className="relative mx-auto max-w-[1280px] px-6 pt-12 sm:pt-24">
+      <div className="relative mx-auto max-w-[1280px] px-4 pt-12 sm:px-6 sm:pt-24">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1 text-[12px] font-semibold text-foreground">
           <span className="h-2 w-2 rounded-full bg-brand-primary dark:text-brand-primary-foreground" />
           4,800+ Verified Hotels &amp; Boutique Resorts
@@ -40,7 +40,9 @@ export default function HomeHero({ searchForm }: HomeHeroProps) {
           ))}
         </div>
       </div>
-      <div className="absolute bottom-[-68px] left-0 right-0 z-10 mx-auto max-w-[1280px] px-6">{searchForm}</div>
+      <div className="relative z-10 mx-auto mt-8 max-w-[1280px] px-4 pb-6 sm:px-6 lg:absolute lg:bottom-[-68px] lg:left-0 lg:right-0 lg:mt-0 lg:pb-0">
+        {searchForm}
+      </div>
     </section>
   );
 }

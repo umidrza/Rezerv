@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import {
   HotelCard,
@@ -19,6 +19,12 @@ import SeasonalOffer from "../components/SeasonalOffer";
 import BenefitsSection from "../components/BenefitsSection";
 import { popularDestinations } from "../homeContent";
 
+const featuredFilters = [
+  { value: "", label: "All hotels" },
+  { value: "4", label: "4-star hotels" },
+  { value: "5", label: "5-star hotels" },
+] as const;
+
 export default function HomePage() {
   usePageMetadata({
     title: "Rezerv - Find Hotels and Book Your Stay",
@@ -35,7 +41,6 @@ export default function HomePage() {
     error: favoriteError,
     toggleFavorite: handleToggleFavorite,
   } = useHotelFavorites();
-  const [featuredFilter, setFeaturedFilter] = useState("All");
   const hotelsSectionRef = useRef<HTMLElement>(null);
   const { runSearch } = useHotelSearchController(loadHotels);
 
@@ -53,11 +58,8 @@ export default function HomePage() {
     );
   }
 
-  function handleFeaturedFilter(filter: string) {
-    setFeaturedFilter(filter);
-    search.setStarRating(
-      filter === "All" ? "" : filter === "Alpine" ? "5" : "4",
-    );
+  function handleFeaturedFilter(starRating: string) {
+    search.setStarRating(starRating);
     setTimeout(() => runSearch(1), 0);
   }
 
@@ -145,8 +147,8 @@ export default function HomePage() {
 
       <FeaturedHotelSection
         sectionRef={hotelsSectionRef}
-        featuredFilter={featuredFilter}
-        filters={["All", "Beach & Resort", "City Boutique", "Alpine"]}
+        featuredFilter={search.starRating}
+        filters={featuredFilters}
         onFilterChange={handleFeaturedFilter}
       >
           <p className="sr-only" aria-live="polite" aria-atomic="true">

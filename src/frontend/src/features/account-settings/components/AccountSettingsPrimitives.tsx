@@ -96,48 +96,6 @@ export function VerifiedChannel({
   );
 }
 
-export function PreferenceToggle({
-  label,
-  description,
-  checked,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  description: string;
-  checked: boolean;
-  disabled: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
-      <div>
-        <p className="text-[11px] font-semibold text-foreground">{label}</p>
-        <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
-          {description}
-        </p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 ${
-          checked ? "bg-brand-primary dark:text-brand-primary-foreground" : "bg-input"
-        }`}
-      >
-        <span
-          className={`inline-block size-4 rounded-full bg-card shadow transition-transform ${
-            checked ? "translate-x-4" : "translate-x-0.5"
-          }`}
-        />
-      </button>
-    </div>
-  );
-}
-
 export function PrimaryButton({
   type,
   disabled,

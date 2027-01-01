@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
@@ -17,6 +17,7 @@ import FormInput from "../../../shared/components/FormInput";
 import LoadingState from "../../../shared/components/LoadingState";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
 import { createRoomTypeWizard } from "../api/hotelService";
+import { amenityOptions, bedTypes } from "../constants/roomTypeOptions";
 import { useMyHotels } from "../hooks/useMyHotels";
 import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import { formatCurrency, PAYMENT_CURRENCY } from "../../../shared/lib/formatCurrency";
@@ -26,17 +27,6 @@ import { MAX_IMAGE_SIZE_BYTES, validateImageFiles } from "../utils/imageValidati
 import type { CreateRoomTypeWizardRequest, RoomTypeBed } from "../types/roomType";
 
 const steps = ["Basic Info", "Beds", "Amenities", "Images", "Pricing", "Review"];
-const bedTypes = ["King", "Queen", "Double", "Twin", "Single", "Sofa bed"];
-const amenityOptions = [
-  "Free Wi-Fi",
-  "Air conditioning",
-  "Mini fridge",
-  "Work desk",
-  "Smart TV",
-  "Private bathroom",
-  "Balcony",
-  "Coffee maker",
-];
 const cardClass =
   "rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6";
 const labelClass = "mb-2 block text-xs font-medium text-foreground";
@@ -123,20 +113,17 @@ export default function RoomTypeWizardPage() {
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [imagePreviews, setImagePreviews] = useState<Array<{ file: File; url: string }>>([]);
+  const imagePreviewsRef = useRef<Array<{ file: File; url: string }>>([]);
 
   const hotelId = hotels.some((hotel) => hotel.id === form.hotelId)
     ? form.hotelId
     : hotels.find((hotel) => hotel.id === requestedHotelId)?.id ?? hotels[0]?.id ?? "";
   const selectedHotel = hotels.find((hotel) => hotel.id === hotelId);
-  const imagePreviews = useMemo(
-    () => form.images.map((file) => ({ file, url: URL.createObjectURL(file) })),
-    [form.images],
-  );
 
-  useEffect(
-    () => () => imagePreviews.forEach((preview) => URL.revokeObjectURL(preview.url)),
-    [imagePreviews],
-  );
+  useEffect(() => () => {
+    imagePreviewsRef.current.forEach((preview) => URL.revokeObjectURL(preview.url));
+  }, []);
 
   function updateForm<K extends keyof WizardForm>(key: K, value: WizardForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -167,7 +154,25 @@ export default function RoomTypeWizardPage() {
       return;
     }
 
+    const addedPreviews = selectedFiles.map((file) => ({
+      file,
+      url: URL.createObjectURL(file),
+    }));
+    const nextPreviews = [...imagePreviews, ...addedPreviews];
+    imagePreviewsRef.current = nextPreviews;
+    setImagePreviews(nextPreviews);
     updateForm("images", [...form.images, ...selectedFiles]);
+  }
+
+  function removeImage(index: number) {
+    const preview = imagePreviews[index];
+    if (preview) {
+      URL.revokeObjectURL(preview.url);
+      const nextPreviews = imagePreviews.filter((_, currentIndex) => currentIndex !== index);
+      imagePreviewsRef.current = nextPreviews;
+      setImagePreviews(nextPreviews);
+    }
+    updateForm("images", form.images.filter((_, fileIndex) => fileIndex !== index));
   }
 
   function updateBed(index: number, patch: Partial<RoomTypeBed>) {
@@ -405,7 +410,7 @@ export default function RoomTypeWizardPage() {
                       <li key={`${preview.file.name}-${index}`} className="relative overflow-hidden rounded-lg border border-border">
                         <img src={preview.url} alt={`Selected room image ${index + 1}`} className="h-32 w-full object-cover" />
                         <p className="truncate px-2 py-1.5 text-[10px] text-muted-foreground">{preview.file.name}</p>
-                        <button type="button" onClick={() => updateForm("images", form.images.filter((_, fileIndex) => fileIndex !== index))} className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-card/95 text-foreground shadow-sm hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Remove ${preview.file.name}`}>
+                        <button type="button" onClick={() => removeImage(index)} className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-card/95 text-foreground shadow-sm hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Remove ${preview.file.name}`}>
                           <X size={14} aria-hidden="true" />
                         </button>
                       </li>

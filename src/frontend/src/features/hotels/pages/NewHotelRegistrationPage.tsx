@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
 import LoadingState from "../../../shared/components/LoadingState";
+import {
+  HotelRegistrationActions,
+  HotelRegistrationProgress,
+} from "../components/HotelRegistrationNavigation";
 import HotelRegistrationStep from "../components/HotelRegistrationStep";
-import { MAX_HOTEL_REGISTRATION_IMAGES } from "../constants/hotelRegistration";
+import {
+  hotelRegistrationSteps,
+  MAX_HOTEL_REGISTRATION_IMAGES,
+} from "../constants/hotelRegistration";
 import { routes } from "../../../shared/routing/routes";
 import { validateImageFiles } from "../utils/imageValidation";
 import {
@@ -18,17 +24,9 @@ import {
 import type {
   HotelRegistration,
   HotelRegistrationData,
+  HotelRegistrationStatus,
   RegistrationForm,
 } from "../types/hotelRegistration";
-
-const steps = [
-  "Basic Info",
-  "Location",
-  "Facilities",
-  "Policies",
-  "Images",
-  "Review",
-] as const;
 
 const emptyForm: RegistrationForm = {
   name: "",
@@ -98,12 +96,15 @@ export default function NewHotelRegistrationPage() {
     () => new URLSearchParams(location.search).get("draftId"),
     [location.search],
   );
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLFieldSetElement>(null);
+  const createdDraftIdRef = useRef<string | null>(null);
   const [form, setForm] = useState<RegistrationForm>(emptyForm);
   const [step, setStep] = useState(0);
   const [registrationId, setRegistrationId] = useState<string | undefined>(
     draftId ?? undefined,
   );
+  const [registrationStatus, setRegistrationStatus] =
+    useState<HotelRegistrationStatus | null>(null);
   const [adminNotes, setAdminNotes] = useState("");
   const [loading, setLoading] = useState(Boolean(draftId));
   const [saving, setSaving] = useState(false);
@@ -111,9 +112,17 @@ export default function NewHotelRegistrationPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [newImageUrl, setNewImageUrl] = useState("");
+  const isEditable =
+    !draftId ||
+    registrationStatus === "Draft" ||
+    registrationStatus === "Rejected";
 
   useEffect(() => {
     if (!draftId) return;
+    if (createdDraftIdRef.current === draftId) {
+      createdDraftIdRef.current = null;
+      return;
+    }
 
     const controller = new AbortController();
 
@@ -121,6 +130,7 @@ export default function NewHotelRegistrationPage() {
       .then((registration) => {
         setError("");
         setRegistrationId(registration.id);
+        setRegistrationStatus(registration.status);
         setForm(toForm(registration.data));
         setAdminNotes(registration.status === "Rejected"
           ? registration.adminNotes ?? ""
@@ -266,6 +276,7 @@ export default function NewHotelRegistrationPage() {
   }
 
   async function persistDraft(showSuccess: boolean): Promise<HotelRegistration | null> {
+    if (!isEditable) return null;
     setSaving(true);
     setError("");
     setSuccess("");
@@ -276,7 +287,9 @@ export default function NewHotelRegistrationPage() {
         registrationId,
       );
       setRegistrationId(registration.id);
+      setRegistrationStatus(registration.status);
       if (!draftId) {
+        createdDraftIdRef.current = registration.id;
         navigate(`${routes.newHotel}?draftId=${encodeURIComponent(registration.id)}`, {
           replace: true,
         });
@@ -296,15 +309,24 @@ export default function NewHotelRegistrationPage() {
   }
 
   async function handleNext() {
+    if (!isEditable) {
+      setStep((current) =>
+        Math.min(current + 1, hotelRegistrationSteps.length - 1),
+      );
+      return;
+    }
     if (!validateCurrentStep()) return;
     const registration = await persistDraft(false);
     if (registration) {
-      setStep((current) => Math.min(current + 1, steps.length - 1));
+      setStep((current) =>
+        Math.min(current + 1, hotelRegistrationSteps.length - 1),
+      );
       setSuccess("");
     }
   }
 
   async function handleSubmitForReview() {
+    if (!isEditable) return;
     if (!validateCurrentStep()) return;
     if (!validateCompleteForm()) return;
     const registration = await persistDraft(false);
@@ -445,46 +467,11 @@ export default function NewHotelRegistrationPage() {
         </p>
       </header>
 
-      <ol
-        aria-label="Hotel registration progress"
-        className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:grid-cols-3 lg:grid-cols-6"
-      >
-        {steps.map((label, index) => {
-          const isCurrent = index === step;
-          const isComplete = index < step;
-          return (
-            <li key={label}>
-              <button
-                type="button"
-                onClick={() => index < step && setStep(index)}
-                aria-current={isCurrent ? "step" : undefined}
-                aria-label={`Step ${index + 1}: ${label}${isComplete ? ", completed" : ""}`}
-                disabled={index >= step}
-                className={`flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                  isCurrent
-                    ? "bg-brand-subtle text-brand-accent-text"
-                    : isComplete
-                      ? "bg-surface-hover text-muted-foreground"
-                      : "bg-background text-muted-foreground"
-                }`}
-              >
-                <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
-                    isCurrent
-                      ? "border-brand-primary bg-brand-primary dark:text-brand-primary-foreground text-white"
-                      : isComplete
-                        ? "border-input bg-card text-muted-foreground"
-                        : "border-input bg-card text-muted-foreground"
-                  }`}
-                >
-                  {isComplete ? <Check size={12} /> : index + 1}
-                </span>
-                <span className="truncate">{label}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <HotelRegistrationProgress
+        step={step}
+        isEditable={isEditable}
+        onStepChange={setStep}
+      />
 
       {error && (
         <div className="mb-4" role="alert">
@@ -509,7 +496,12 @@ export default function NewHotelRegistrationPage() {
         </div>
       )}
 
-      <section ref={panelRef} className={cardClass} aria-labelledby="registration-step-title">
+      <fieldset
+        ref={panelRef}
+        disabled={!isEditable}
+        className={`${cardClass} min-w-0 border-0`}
+        aria-labelledby="registration-step-title"
+      >
         <div className="mb-4 border-b border-border pb-3">
           <h2
             id="registration-step-title"
@@ -547,49 +539,20 @@ export default function NewHotelRegistrationPage() {
             )
           }
         />
-      </section>
+      </fieldset>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          disabled={step === 0 || saving || uploadingImages}
-          onClick={() => setStep((current) => Math.max(current - 1, 0))}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <ArrowLeft size={15} /> Previous
-        </button>
-
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <button
-            type="button"
-            disabled={saving || uploadingImages}
-            onClick={() => void persistDraft(true)}
-            className="min-h-10 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-background disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {saving ? "Saving..." : "Save as Draft"}
-          </button>
-          {step < steps.length - 1 ? (
-            <button
-              type="button"
-              disabled={saving || uploadingImages}
-              onClick={() => void handleNext()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              Next Step <ArrowRight size={15} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={saving || uploadingImages}
-              onClick={() => void handleSubmitForReview()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 text-xs font-semibold text-white hover:bg-brand-primary-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {saving ? "Submitting..." : "Submit for Review"}
-              <ArrowRight size={15} />
-            </button>
-          )}
-        </div>
-      </div>
+      <HotelRegistrationActions
+        step={step}
+        saving={saving}
+        uploadingImages={uploadingImages}
+        isEditable={isEditable}
+        onPrevious={() =>
+          setStep((current) => Math.max(current - 1, 0))
+        }
+        onSaveDraft={() => void persistDraft(true)}
+        onNext={() => void handleNext()}
+        onSubmit={() => void handleSubmitForReview()}
+      />
 
       <p className="mt-4 text-xs text-muted-foreground">
         You can return to your{" "}

@@ -35,6 +35,20 @@ describe("HelpSupportPage", () => {
     ).toHaveValue("Refund status");
   });
 
+  it("uses theme surfaces for empty search results", async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(<HelpSupportPage />, { route: routes.support });
+
+    await user.type(
+    screen.getByLabelText("Search help articles, booking details, or policies"),
+    "no matching result",
+    );
+
+    expect(screen.getByText(/No topics match/)).toHaveClass("bg-card", "text-foreground");
+    expect(screen.getByText(/No answers match/)).toHaveClass("bg-card", "text-foreground");
+  });
+
   it("loads an authenticated upcoming booking and pre-fills its support request", async () => {
     const checkIn = toInputDate(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000));
     const checkOut = toInputDate(new Date(Date.now() + 16 * 24 * 60 * 60 * 1000));

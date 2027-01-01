@@ -3,12 +3,8 @@ import type { FormEvent } from "react";
 import {
   AlertTriangle,
   Check,
-  Clock3,
-  Globe2,
   KeyRound,
-  Laptop,
   Mail,
-  Monitor,
   ShieldCheck,
   Smartphone,
   Trash2,
@@ -21,24 +17,27 @@ import LoadingState from "../../../shared/components/LoadingState";
 import { useAuth } from "../../auth";
 import {
   PasswordInput,
-  PreferenceToggle,
   PrimaryButton,
   SettingsCard,
   VerifiedChannel,
 } from "../components/AccountSettingsPrimitives";
+import AccountSessionsSection from "../components/AccountSessionsSection";
+import AccountPreferencesSection from "../components/AccountPreferencesSection";
 import {
   changePassword,
   confirmPhoneVerification,
   deactivateAccount,
-  getAccountNotificationPreferences,
   getAccountSessions,
   getAccountSettings,
   revokeAccountSession,
   sendPhoneVerification,
   setTwoFactor,
-  updateAccountNotificationPreferences,
   updateAccountPreferences,
 } from "../api/accountSettingsService";
+import {
+  getNotificationPreferences,
+  updateNotificationPreferences,
+} from "../../notifications/api/notificationService";
 import type {
   AccountSession,
   AccountSettings,
@@ -53,16 +52,6 @@ const defaultNotifications: NotificationPreferences = {
   seasonalOffersEnabled: false,
   securityNotificationsEnabled: true,
 };
-
-const languageOptions: {
-  value: AccountSettings["language"];
-  key: string;
-}[] = [
-  { value: "en", key: "languageEnglish" },
-  { value: "az", key: "languageAzerbaijani" },
-  { value: "tr", key: "languageTurkish" },
-  { value: "ru", key: "languageRussian" },
-];
 
 export default function AccountSettingsPage() {
   const { t } = useTranslation();
@@ -94,7 +83,7 @@ export default function AccountSettingsPage() {
       const [accountSettings, accountNotifications, accountSessions] =
         await Promise.all([
           getAccountSettings(),
-          getAccountNotificationPreferences(),
+          getNotificationPreferences(),
           getAccountSessions(),
         ]);
       setSettings(accountSettings);
@@ -228,7 +217,7 @@ export default function AccountSettingsPage() {
     setSuccessMessage("");
     setBusyAction("notifications");
     try {
-      const saved = await updateAccountNotificationPreferences(updated);
+      const saved = await updateNotificationPreferences(updated);
       setNotifications(saved);
     } catch (error) {
       setActionError(
@@ -294,7 +283,7 @@ export default function AccountSettingsPage() {
           onClick={() => void loadSettings()}
           className="mt-4 rounded-lg bg-brand-primary dark:text-brand-primary-foreground px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          {t("settings.save")}
+          {t("settings.retry")}
         </button>
       </div>
     );
@@ -491,157 +480,27 @@ export default function AccountSettingsPage() {
             </section>
 
             <div className="my-5 border-t border-border" />
-            <section aria-labelledby="active-sessions-title">
-              <div className="mb-3 flex items-start gap-2">
-                <Laptop size={16} className="mt-0.5 text-brand-primary" aria-hidden="true" />
-                <div>
-                  <h3 id="active-sessions-title" className="text-[12px] font-bold text-foreground">
-                    {t("settings.sessions")}
-                  </h3>
-                  <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
-                    {t("settings.sessionsDescription")}
-                  </p>
-                </div>
-              </div>
-            {sessions.length === 0 ? (
-              <p className="py-2 text-[11px] text-muted-foreground">
-                {t("settings.noSessions")}
-              </p>
-            ) : (
-              <ul className="grid gap-3 md:grid-cols-2">
-                {sessions.map((session) => (
-                  <li
-                    key={session.id}
-                    className="flex flex-col gap-3 rounded-lg border border-border bg-background p-3 sm:flex-row sm:items-center"
-                  >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-primary">
-                      {session.userAgent.toLowerCase().includes("mobile") ? (
-                        <Smartphone size={16} aria-hidden="true" />
-                      ) : (
-                        <Monitor size={16} aria-hidden="true" />
-                      )}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-foreground">
-                        {describeDevice(session.userAgent)}
-                        {session.isCurrent && (
-                          <span className="rounded-full bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-200">
-                            {t("settings.currentSession")}
-                          </span>
-                        )}
-                      </p>
-                      <p className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
-                        <Clock3 size={12} aria-hidden="true" />
-                        {t("settings.sessionCreated")}:{" "}
-                        {formatDate(session.createdAt, i18n.language)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleRevokeSession(session)}
-                      disabled={Boolean(busyAction)}
-                      aria-label={
-                        session.isCurrent
-                          ? t("settings.revokeSession")
-                          : `${t("settings.revoke")} ${describeDevice(session.userAgent)}`
-                      }
-                      className="rounded-lg border border-border px-3 py-2 text-[10px] font-semibold text-muted-foreground hover:border-red-200 dark:hover:border-red-800 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 dark:hover:text-red-200 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      {t("settings.revoke")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            </section>
+            <AccountSessionsSection
+              sessions={sessions}
+              disabled={Boolean(busyAction)}
+              locale={i18n.language}
+              onRevoke={(session) => void handleRevokeSession(session)}
+            />
           </SettingsCard>
         </div>
 
         <div className="grid gap-6 xl:grid-cols-2">
-          <SettingsCard
-            className="xl:order-2"
-            icon={<Globe2 size={17} aria-hidden="true" />}
-            title={t("settings.languageTitle")}
-            description={t("settings.languageDescription")}
-          >
-            <form onSubmit={(event) => void handleSavePreferences(event)} className="space-y-4">
-              <label className="block text-[11px] font-semibold text-foreground">
-                {t("settings.languageTitle")}
-                <select
-                  value={language}
-                  onChange={(event) => {
-                    const option = languageOptions.find(
-                      (item) => item.value === event.target.value,
-                    );
-                    if (option) setLanguage(option.value);
-                  }}
-                  className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-[12px] font-normal text-foreground outline-none focus:border-brand-primary focus:ring-2 focus:ring-ring"
-                >
-                  {languageOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {t(`settings.${option.key}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div>
-                <p className="text-[11px] font-semibold text-foreground">
-                  {t("settings.currencyTitle")}
-                </p>
-                <p className="mt-1 rounded-lg border border-border bg-background px-3 py-2.5 text-[12px] text-muted-foreground">
-                  USD — US Dollar
-                </p>
-                <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
-                  {t("settings.currencyDescription")}
-                </p>
-              </div>
-              <PrimaryButton
-                type="submit"
-                disabled={Boolean(busyAction) || language === settings.language}
-              >
-                {busyAction === "preferences"
-                  ? t("settings.loading")
-                  : t("settings.savePreferences")}
-              </PrimaryButton>
-            </form>
-          </SettingsCard>
-
-          <SettingsCard
-            className="xl:order-1"
-            icon={<Mail size={17} aria-hidden="true" />}
-            title={t("settings.notificationTitle")}
-            description={t("settings.notificationDescription")}
-          >
-            <div className="divide-y divide-border">
-              <PreferenceToggle
-                label={t("settings.bookingNotifications")}
-                description={t("settings.bookingDescription")}
-                checked={notifications.bookingNotificationsEnabled}
-                disabled={Boolean(busyAction)}
-                onChange={(checked) =>
-                  void handleNotificationChange("bookingNotificationsEnabled", checked)
-                }
-              />
-              <PreferenceToggle
-                label={t("settings.priceAlerts")}
-                description={t("settings.priceDescription")}
-                checked={notifications.priceAlertsEnabled}
-                disabled={Boolean(busyAction)}
-                onChange={(checked) =>
-                  void handleNotificationChange("priceAlertsEnabled", checked)
-                }
-              />
-              <PreferenceToggle
-                label={t("settings.seasonalOffers")}
-                description={t("settings.seasonalDescription")}
-                checked={notifications.seasonalOffersEnabled}
-                disabled={Boolean(busyAction)}
-                onChange={(checked) =>
-                  void handleNotificationChange("seasonalOffersEnabled", checked)
-                }
-              />
-            </div>
-          </SettingsCard>
+          <AccountPreferencesSection
+            language={language}
+            savedLanguage={settings.language}
+            notifications={notifications}
+            busyAction={busyAction}
+            onLanguageChange={setLanguage}
+            onSaveLanguage={(event) => void handleSavePreferences(event)}
+            onNotificationChange={(key, checked) =>
+              void handleNotificationChange(key, checked)
+            }
+          />
 
           <section className="rounded-[14px] border border-red-200 dark:border-red-800 bg-card p-5 shadow-sm xl:col-span-2 xl:order-3">
             <div className="flex items-start gap-3">
@@ -705,35 +564,4 @@ export default function AccountSettingsPage() {
       </div>
     </div>
   );
-}
-
-function describeDevice(userAgent: string): string {
-  const browser = userAgent.includes("Edg")
-    ? "Edge"
-    : userAgent.includes("Firefox")
-      ? "Firefox"
-      : userAgent.includes("Chrome")
-        ? "Chrome"
-        : userAgent.includes("Safari")
-          ? "Safari"
-          : "Browser";
-  const platform = userAgent.includes("Windows")
-    ? "Windows"
-    : userAgent.includes("Android")
-      ? "Android"
-      : userAgent.includes("iPhone") || userAgent.includes("iPad")
-        ? "iOS"
-        : userAgent.includes("Mac")
-          ? "macOS"
-          : userAgent.includes("Linux")
-            ? "Linux"
-            : "";
-  return [browser, platform].filter(Boolean).join(" on ") || "Unknown device";
-}
-
-function formatDate(value: string, language: string): string {
-  return new Intl.DateTimeFormat(language, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
 }

@@ -15,6 +15,53 @@ describe("account settings page", () => {
     await i18n.changeLanguage("en");
   });
 
+  it("retries loading after an error using an accurately labeled action", async () => {
+    let sessionRequests = 0;
+    server.use(
+      http.get(`${API_BASE_URL}/account-settings`, () => {
+        return HttpResponse.json({
+          language: "en",
+          currency: "USD",
+          twoFactorEnabled: false,
+          email: "guest@example.com",
+          emailConfirmed: true,
+          phoneNumber: null,
+          phoneNumberConfirmed: false,
+        });
+      }),
+      http.get(`${API_BASE_URL}/account-settings/sessions`, () => {
+        sessionRequests += 1;
+        return sessionRequests === 1
+          ? HttpResponse.json({}, { status: 500 })
+          : HttpResponse.json([]);
+      }),
+      http.get(`${API_BASE_URL}/notifications/preferences`, () =>
+        HttpResponse.json({
+          bookingNotificationsEnabled: true,
+          priceAlertsEnabled: true,
+          seasonalOffersEnabled: false,
+          securityNotificationsEnabled: true,
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+
+    renderWithProviders(<AccountSettingsPage />, {
+      user: createTestUser(),
+      route: "/account-settings",
+    });
+
+    const retryButton = await screen.findByRole("button", {
+      name: "Try again",
+    });
+    await user.click(retryButton);
+
+    expect(await screen.findByRole("heading", {
+      name: "Account Settings",
+    })).toBeInTheDocument();
+    expect(sessionRequests).toBe(2);
+  });
+
   it("loads settings and persists seasonal-offer notification changes", async () => {
     let updatedPreferences: Record<string, boolean> | undefined;
     server.use(
@@ -64,7 +111,11 @@ describe("account settings page", () => {
     })).toBeInTheDocument();
     expect(await screen.findByText("Chrome on Windows")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("switch", {
+    expect(screen.getByRole("checkbox", {
+      name: /Security alerts/,
+    })).toBeChecked();
+
+    await user.click(screen.getByRole("checkbox", {
       name: "Seasonal offers",
     }));
 

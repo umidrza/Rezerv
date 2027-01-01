@@ -6,6 +6,7 @@ type ModalShellProps = {
     children: ReactNode;
     className?: string;
     "aria-labelledby"?: string;
+    "aria-describedby"?: string;
     onEscapeKeyDown: () => void;
 };
 
@@ -13,6 +14,7 @@ export default function ModalShell({
     children,
     className,
     "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
     onEscapeKeyDown,
 }: ModalShellProps) {
     const previouslyFocused = useRef<HTMLElement | null>(null);
@@ -23,6 +25,7 @@ export default function ModalShell({
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
                 <Dialog.Content
                     aria-labelledby={ariaLabelledBy}
+                    aria-describedby={ariaDescribedBy}
                     onOpenAutoFocus={() => {
                         previouslyFocused.current =
                             document.activeElement as HTMLElement | null;

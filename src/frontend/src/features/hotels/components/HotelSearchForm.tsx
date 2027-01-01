@@ -1,4 +1,3 @@
-import { useState } from "react";
 import DatePicker from "../../../shared/components/DatePicker";
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
@@ -38,12 +37,24 @@ export default function HotelSearchForm({
   setCheckOut,
   guests,
   setGuests,
+  starRating,
   setStarRating,
+  minimumAverageRating,
   setMinimumAverageRating,
   loading,
   onSearch,
 }: HotelSearchFormProps) {
-  const [stayType, setStayType] = useState("All Stays");
+  const quickFilters = [
+    { label: "All stays", starRating: "", minimumAverageRating: "" },
+    { label: "5-star rating", starRating: "5", minimumAverageRating: "" },
+    { label: "4-star rating", starRating: "4", minimumAverageRating: "" },
+    { label: "Guest rating 4+", starRating: "", minimumAverageRating: "4" },
+  ] as const;
+  const activeQuickFilter = quickFilters.find(
+    (filter) =>
+      filter.starRating === starRating &&
+      filter.minimumAverageRating === minimumAverageRating,
+  )?.label;
 
   function handleCheckInChange(value: string) {
     setCheckIn(value);
@@ -63,39 +74,21 @@ export default function HotelSearchForm({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
         <div
           className="flex flex-wrap gap-1"
-          role="tablist"
-          aria-label="Stay category"
+          role="group"
+          aria-label="Quick search filters"
         >
-          {[
-            "All Stays",
-            "Luxury Resorts",
-            "Boutique Hotels",
-            "Beachfront",
-            "City Breaks",
-          ].map((type) => (
+          {quickFilters.map((filter) => (
             <button
-              key={type}
+              key={filter.label}
               type="button"
-              role="tab"
-              aria-selected={stayType === type}
+              aria-pressed={activeQuickFilter === filter.label}
               onClick={() => {
-                setStayType(type);
-                if (type === "All Stays") {
-                  setStarRating("");
-                  setMinimumAverageRating("");
-                } else if (type === "Luxury Resorts") {
-                  setStarRating("5");
-                } else if (type === "Boutique Hotels") {
-                  setMinimumAverageRating("4");
-                } else if (type === "Beachfront") {
-                  setStarRating("4");
-                } else {
-                  setMinimumAverageRating("4");
-                }
+                setStarRating(filter.starRating);
+                setMinimumAverageRating(filter.minimumAverageRating);
               }}
-              className={`rounded-full px-3 py-1 text-[13px] font-medium ${stayType === type ? "bg-brand-subtle text-brand-accent-text" : "border border-border text-muted-foreground"}`}
+              className={`rounded-full px-3 py-1 text-[13px] font-medium ${activeQuickFilter === filter.label ? "bg-brand-subtle text-brand-accent-text" : "border border-border text-muted-foreground"}`}
             >
-              {type}
+              {filter.label}
             </button>
           ))}
         </div>

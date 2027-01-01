@@ -3,7 +3,7 @@ import type { RefObject, ReactNode } from "react";
 interface FeaturedHotelSectionProps {
   sectionRef: RefObject<HTMLElement | null>;
   featuredFilter: string;
-  filters: string[];
+  filters: readonly { value: string; label: string }[];
   onFilterChange: (filter: string) => void;
   children: ReactNode;
 }
@@ -25,12 +25,13 @@ export default function FeaturedHotelSection({
         <div className="flex flex-wrap gap-1">
           {filters.map((filter) => (
             <button
-              key={filter}
+              key={filter.value}
               type="button"
-              onClick={() => onFilterChange(filter)}
-              className={`rounded-full px-3 py-1 text-[13px] font-medium ${featuredFilter === filter ? "bg-brand-subtle text-brand-accent-text" : "border border-border text-muted-foreground"}`}
+              aria-pressed={featuredFilter === filter.value}
+              onClick={() => onFilterChange(filter.value)}
+              className={`min-h-10 rounded-full px-3 py-1.5 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${featuredFilter === filter.value ? "bg-brand-subtle text-brand-accent-text" : "border border-border text-muted-foreground"}`}
             >
-              {filter}
+              {filter.label}
             </button>
           ))}
         </div>

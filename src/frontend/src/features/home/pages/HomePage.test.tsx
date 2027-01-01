@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, delay, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -112,6 +112,7 @@ describe("HomePage", () => {
             configurable: true,
             value: () => undefined,
         });
+
         const requests: URL[] = [];
         server.use(
             http.get(`${API_BASE_URL}/hotels/search`, ({ request }) => {
@@ -143,6 +144,61 @@ describe("HomePage", () => {
         expect(searchRequest).toBeDefined();
         expect(searchRequest?.searchParams.get("numberOfGuests")).toBe("3");
         expect(searchRequest?.searchParams.get("page")).toBe("1");
+    });
+
+    it("labels featured filters by the star rating sent to search", async () => {
+        const requestedStarRatings: string[] = [];
+        server.use(
+            http.get(`${API_BASE_URL}/hotels/search`, ({ request }) => {
+                const rating = new URL(request.url).searchParams.get("starRating");
+                if (rating) requestedStarRatings.push(rating);
+                return HttpResponse.json(result([]));
+            }),
+        );
+        const user = userEvent.setup();
+
+        renderWithProviders(<HomePage />);
+
+        await screen.findByText("No stays match those filters");
+        await user.click(screen.getByRole("button", { name: "4-star hotels" }));
+        await waitFor(() => expect(requestedStarRatings).toContain("4"));
+        await user.click(screen.getByRole("button", { name: "5-star hotels" }));
+        await waitFor(() => expect(requestedStarRatings).toContain("5"));
+        expect(screen.getByRole("button", { name: "5-star hotels" }))
+            .toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("labels homepage quick filters by the ratings they actually apply", async () => {
+        const requests: URL[] = [];
+        server.use(
+            http.get(`${API_BASE_URL}/hotels/search`, ({ request }) => {
+                requests.push(new URL(request.url));
+                return HttpResponse.json(result([]));
+            }),
+        );
+        const user = userEvent.setup();
+
+        renderWithProviders(<HomePage />);
+
+        await screen.findByText("No stays match those filters");
+        await user.click(screen.getByRole("button", { name: "Guest rating 4+" }));
+        await user.click(screen.getByRole("button", { name: "Search Hotels" }));
+        await waitFor(() =>
+            expect(requests.some((request) =>
+                request.searchParams.get("minimumAverageRating") === "4",
+            )).toBe(true),
+        );
+
+        await user.click(screen.getByRole("button", { name: "5-star rating" }));
+        expect(screen.getByRole("button", { name: "5-star rating" }))
+            .toHaveAttribute("aria-pressed", "true");
+        await user.click(screen.getByRole("button", { name: "Search Hotels" }));
+        await waitFor(() =>
+            expect(requests.some((request) =>
+                request.searchParams.get("starRating") === "5" &&
+                !request.searchParams.has("minimumAverageRating"),
+            )).toBe(true),
+        );
     });
 
     it("navigates between result pages", async () => {

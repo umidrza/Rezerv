@@ -1,5 +1,4 @@
 import { deleteJson, getJson, postJson, putJson } from "../../../shared/api/client";
-import type { NotificationPreferences } from "../../notifications/types/notification";
 import type { AccountSession, AccountSettings } from "../types/accountSettings";
 
 export function getAccountSettings(): Promise<AccountSettings> {
@@ -49,17 +48,4 @@ export function revokeAccountSession(sessionId: string): Promise<void> {
 
 export function deactivateAccount(password: string): Promise<void> {
   return postJson<void>("/account-settings/deactivate", { password });
-}
-
-export function updateAccountNotificationPreferences(
-  preferences: NotificationPreferences,
-): Promise<NotificationPreferences> {
-  return putJson<NotificationPreferences>(
-    "/notifications/preferences",
-    preferences,
-  );
-}
-
-export function getAccountNotificationPreferences(): Promise<NotificationPreferences> {
-  return getJson<NotificationPreferences>("/notifications/preferences");
 }

@@ -1,25 +1,13 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
+import HotelEditTabs, { type HotelEditTab } from "../components/HotelEditTabs";
 import HotelImagesManager from "../components/HotelImagesManager";
 import { facilityOptions, hotelTypes } from "../constants/hotelProfileOptions";
 import type { Hotel, UpdateHotelRequest } from "../types/hotel";
-
-const tabs = [
-  { id: "general", label: "General Information" },
-  { id: "location", label: "Location" },
-  { id: "contact", label: "Contact Info" },
-  { id: "seo", label: "SEO & Public Info" },
-  { id: "facilities", label: "Facilities" },
-  { id: "policies", label: "Policies" },
-  { id: "images", label: "Images" },
-] as const;
-
-type HotelEditTab = (typeof tabs)[number]["id"];
 
 interface HotelEditPageProps {
   hotel: Hotel;
@@ -192,34 +180,7 @@ export default function HotelEditPage({
           </div>
         </div>
 
-        <nav
-          aria-label="Hotel edit sections"
-          role="tablist"
-          className="mb-4 flex gap-1.5 overflow-x-auto pb-2"
-        >
-          {tabs.map((tab, index) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                id={`hotel-edit-tab-${tab.id}`}
-                aria-controls="hotel-edit-panel"
-                aria-selected={isActive}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border px-3 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                  isActive
-                    ? "border-brand-primary bg-brand-primary dark:text-brand-primary-foreground text-white"
-                    : "border-input bg-card text-foreground hover:bg-background"
-                }`}
-              >
-                {tab.label}
-                {index > 3 && <ArrowRight size={12} aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </nav>
+        <HotelEditTabs activeTab={activeTab} onChange={setActiveTab} />
 
         <form
           id="hotel-edit-form"

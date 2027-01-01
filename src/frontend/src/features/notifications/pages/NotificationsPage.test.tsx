@@ -69,20 +69,24 @@ describe("NotificationsPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Notifications" }))
       .toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "All (3)" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Unread (2)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All (3)" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Unread (2)" }))
+      .toHaveAttribute("aria-pressed", "false");
     expect(screen.getByText("New sign-in detected")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: "Unread (2)" }));
+    await user.click(screen.getByRole("button", { name: "Unread (2)" }));
     expect(screen.getByText("Check-in is within 48 hours")).toBeInTheDocument();
     expect(screen.getByText("A lower rate is available")).toBeInTheDocument();
     expect(screen.queryByText("New sign-in detected")).not.toBeInTheDocument();
 
     await user.click(screen.getAllByRole("button", { name: "Mark as read" })[0]);
-    expect(screen.getByRole("tab", { name: "Unread (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Unread (1)" }))
+      .toHaveAttribute("aria-pressed", "true");
 
     await user.click(screen.getByRole("button", { name: "Mark all as read" }));
-    expect(screen.getByRole("tab", { name: "Unread (0)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Unread (0)" }))
+      .toHaveAttribute("aria-pressed", "true");
   });
 
   it("saves notification preferences", async () => {
@@ -118,5 +122,43 @@ describe("NotificationsPage", () => {
       expect(savedPreferences?.bookingNotificationsEnabled).toBe(false),
     );
     expect(await screen.findByRole("status")).toHaveTextContent("Preferences saved.");
+  });
+
+  it("traps dialog focus, closes on Escape, and restores trigger focus", async () => {
+    server.use(
+      http.get(`${API_BASE_URL}/notifications`, () =>
+        HttpResponse.json(notifications),
+      ),
+      http.get(`${API_BASE_URL}/notifications/preferences`, () =>
+        HttpResponse.json({
+          bookingNotificationsEnabled: true,
+          priceAlertsEnabled: true,
+          seasonalOffersEnabled: false,
+          securityNotificationsEnabled: true,
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+
+    renderWithProviders(<NotificationsPage />);
+
+    const preferencesButton = await screen.findByRole("button", {
+      name: "Preferences",
+    });
+    await user.click(preferencesButton);
+    expect(await screen.findByRole("dialog", {
+      name: "Notification Preferences",
+      description: "Choose which in-app updates you want to receive.",
+    })).toBeInTheDocument();
+
+    screen.getByRole("button", { name: "Save preferences" }).focus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Close preferences" }))
+      .toHaveFocus();
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(preferencesButton).toHaveFocus();
   });
 });

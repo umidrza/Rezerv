@@ -10,54 +10,57 @@ import { renderWithProviders } from "../../../test/test-utils";
 import RoomTypeEditorPage from "./RoomTypeEditorPage";
 
 describe("RoomTypeEditorPage", () => {
-  it("creates a room type using the selected hotel's supported profile fields", async () => {
-    const hotel = createTestHotel({ name: "The Grand Palace" });
+  it("updates an existing room type through its edit route", async () => {
+    const hotel = createTestHotel({ id: "hotel-1", name: "The Grand Palace" });
+    const roomType = createTestRoomType({
+      id: "room-type-1",
+      hotelId: hotel.id,
+      name: "Standard",
+      description: "Standard room.",
+      capacity: 2,
+      pricePerNight: 120,
+    });
     let submittedData: Record<string, unknown> | undefined;
     server.use(
       http.get(`${API_BASE_URL}/hotels/my-hotels`, () =>
         HttpResponse.json([hotel]),
       ),
-      http.post(`${API_BASE_URL}/roomtypes`, async ({ request }) => {
+      http.get(`${API_BASE_URL}/roomtypes/${roomType.id}`, () =>
+        HttpResponse.json(roomType),
+      ),
+      http.put(`${API_BASE_URL}/roomtypes/${roomType.id}`, async ({ request }) => {
         submittedData = await request.json() as Record<string, unknown>;
-        return HttpResponse.json(createTestRoomType({
-          hotelId: hotel.id,
-          name: "Executive Suite",
-          capacity: 4,
-          pricePerNight: 420,
-        }));
+        return HttpResponse.json({ ...roomType, name: "Executive Suite" });
       }),
     );
     const user = userEvent.setup();
 
     renderWithProviders(
       <Routes>
-        <Route path="/room-types/new" element={<RoomTypeEditorPage />} />
+        <Route
+          path="/room-types/:roomTypeId/edit"
+          element={<RoomTypeEditorPage />}
+        />
       </Routes>,
       {
-        route: `/room-types/new?hotelId=${hotel.id}`,
+        route: `/room-types/${roomType.id}/edit`,
         user: createTestUser({ roles: ["HotelManager"] }),
       },
     );
 
-    await user.type(
-      await screen.findByLabelText("Room Type Name"),
-      "Executive Suite",
-    );
-    await user.type(screen.getByLabelText("Description"), "Corner suite");
-    await user.clear(screen.getByLabelText("Maximum Guests"));
-    await user.type(screen.getByLabelText("Maximum Guests"), "4");
-    const nightlyPrice = screen.getByLabelText(/Price Per Night/);
-    await user.clear(nightlyPrice);
-    await user.type(nightlyPrice, "420");
-    await user.click(screen.getByRole("button", { name: "Create Room Type" }));
+    const nameField = await screen.findByLabelText("Room Type Name");
+    expect(nameField).toHaveValue("Standard");
+    await user.clear(nameField);
+    await user.type(nameField, "Executive Suite");
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
 
     await waitFor(() => {
       expect(submittedData).toEqual({
-        hotelId: hotel.id,
         name: "Executive Suite",
-        description: "Corner suite",
-        capacity: 4,
-        pricePerNight: 420,
+        description: "Standard room.",
+        capacity: 2,
+        pricePerNight: 120,
+        maximumChildren: 0,
       });
     });
   });
