@@ -127,6 +127,87 @@ describe("AddRoomPage", () => {
     expect(submittedRoomNumbers).toEqual(["801", "802", "802", "803"]);
   });
 
+  it("resumes a partially created bulk range after a page reload", async () => {
+    const roomTypeId = "room-type-persisted";
+    const storageKey = `rezerv:add-room-bulk-progress:${roomTypeId}`;
+    window.sessionStorage.removeItem(storageKey);
+
+    try {
+      const roomType = createTestRoomType({
+        id: roomTypeId,
+        name: "Executive Suite",
+      });
+      const existingRooms: ReturnType<typeof createTestRoom>[] = [];
+      const submittedRoomNumbers: string[] = [];
+      let shouldFailSecondRoom = true;
+
+      server.use(
+        http.get(`${API_BASE_URL}/roomtypes/:roomTypeId`, () =>
+          HttpResponse.json(roomType),
+        ),
+        http.get(`${API_BASE_URL}/rooms/roomtype/:roomTypeId`, () =>
+          HttpResponse.json(existingRooms),
+        ),
+        http.post(`${API_BASE_URL}/rooms`, async ({ request }) => {
+          const body = await request.json() as { roomNumber: string };
+          submittedRoomNumbers.push(body.roomNumber);
+          if (body.roomNumber === "802" && shouldFailSecondRoom) {
+            shouldFailSecondRoom = false;
+            return HttpResponse.json(
+              { message: "Temporary failure" },
+              { status: 500 },
+            );
+          }
+          const createdRoom = createTestRoom({
+            roomTypeId,
+            roomNumber: body.roomNumber,
+          });
+          existingRooms.push(createdRoom);
+          return HttpResponse.json(createdRoom);
+        }),
+      );
+
+      const user = userEvent.setup();
+      const renderPage = () =>
+        renderWithProviders(
+          <Routes>
+            <Route
+              path="/room-types/:roomTypeId/rooms/new"
+              element={<AddRoomPage />}
+            />
+            <Route
+              path="/room-types/:roomTypeId/rooms"
+              element={<p>Room management</p>}
+            />
+          </Routes>,
+          {
+            route: `/room-types/${roomTypeId}/rooms/new`,
+            user: createTestUser({ roles: ["HotelManager"] }),
+          },
+        );
+
+      const firstPage = renderPage();
+      await user.click(await screen.findByRole("button", { name: "Bulk Range" }));
+      await user.type(screen.getByLabelText("First Room Number"), "801");
+      await user.type(screen.getByLabelText("Last Room Number"), "803");
+      await user.click(screen.getByRole("button", { name: "Create Rooms" }));
+      expect(await screen.findByRole("alert"))
+        .toHaveTextContent("Created 1 of 3 rooms. Room 802 failed");
+      firstPage.unmount();
+
+      renderPage();
+      await user.click(await screen.findByRole("button", { name: "Bulk Range" }));
+      await user.type(screen.getByLabelText("First Room Number"), "801");
+      await user.type(screen.getByLabelText("Last Room Number"), "803");
+      await user.click(screen.getByRole("button", { name: "Create Rooms" }));
+
+      expect(await screen.findByText("Room management")).toBeInTheDocument();
+      expect(submittedRoomNumbers).toEqual(["801", "802", "802", "803"]);
+    } finally {
+      window.sessionStorage.removeItem(storageKey);
+    }
+  });
+
   it("rejects bulk ranges containing more than 100 rooms", async () => {
     const roomType = createTestRoomType({ id: "room-type-1" });
     let createCount = 0;

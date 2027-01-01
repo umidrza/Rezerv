@@ -17,6 +17,32 @@ import type { RoomType } from "../types/roomType";
 
 type CreationMode = "single" | "bulk";
 
+function getBulkProgressStorageKey(roomTypeId: string): string {
+  return `rezerv:add-room-bulk-progress:${roomTypeId}`;
+}
+
+function readCompletedNumbers(
+  storageKey: string,
+  batchKey: string,
+  requestedNumbers: string[],
+): string[] {
+  const storedProgress = window.sessionStorage.getItem(storageKey);
+  if (!storedProgress) return [];
+
+  const separatorIndex = storedProgress.indexOf("|");
+  if (separatorIndex < 0) {
+    throw new Error("Saved bulk room progress is invalid.");
+  }
+
+  const storedBatchKey = storedProgress.slice(0, separatorIndex);
+  if (storedBatchKey !== batchKey) return [];
+
+  return storedProgress
+    .slice(separatorIndex + 1)
+    .split(",")
+    .filter((number) => requestedNumbers.includes(number));
+}
+
 export default function AddRoomPage() {
   const { roomTypeId } = useParams<{ roomTypeId: string }>();
   const navigate = useNavigate();
@@ -99,20 +125,41 @@ export default function AddRoomPage() {
       return;
     }
 
-    const duplicateNumbers = roomNumbers.filter((number) =>
-      existingRooms.some((room) =>
-        room.roomNumber.trim().toLowerCase() === number.toLowerCase(),
-      ),
+    const batchKey = `${activeRoomTypeId}:${creationMode}:${floor}:${roomNumbers.join(",")}`;
+    const completedNumbers = new Set(
+      completedBatch?.key === batchKey ? completedBatch.roomNumbers : [],
+    );
+    const storageKey = getBulkProgressStorageKey(activeRoomTypeId);
+    if (creationMode === "bulk") {
+      try {
+        for (const number of readCompletedNumbers(
+          storageKey,
+          batchKey,
+          roomNumbers,
+        )) {
+          completedNumbers.add(number);
+        }
+      } catch (error) {
+        setSubmitError(
+          getErrorMessage(error, "Unable to restore bulk room progress."),
+        );
+        return;
+      }
+    }
+
+    const duplicateNumbers = roomNumbers.filter(
+      (number) =>
+        !completedNumbers.has(number) &&
+        existingRooms.some(
+          (room) =>
+            room.roomNumber.trim().toLowerCase() === number.toLowerCase(),
+        ),
     );
     if (duplicateNumbers.length > 0) {
       setSubmitError(`Room ${duplicateNumbers[0]} already exists.`);
       return;
     }
 
-    const batchKey = `${activeRoomTypeId}:${creationMode}:${floor}:${roomNumbers.join(",")}`;
-    const completedNumbers = new Set(
-      completedBatch?.key === batchKey ? completedBatch.roomNumbers : [],
-    );
     setSaving(true);
     setCreationProgress(
       creationMode === "bulk"
@@ -143,10 +190,22 @@ export default function AddRoomPage() {
         }
         completedNumbers.add(number);
         if (creationMode === "bulk") {
+          const completedRoomNumbers = [...completedNumbers];
           setCompletedBatch({
             key: batchKey,
-            roomNumbers: [...completedNumbers],
+            roomNumbers: completedRoomNumbers,
           });
+          try {
+            window.sessionStorage.setItem(
+              storageKey,
+              `${batchKey}|${completedRoomNumbers.join(",")}`,
+            );
+          } catch (error) {
+            setSubmitError(
+              `Room ${number} was created, but retry progress could not be saved. ${getErrorMessage(error, "Storage is unavailable.")}`,
+            );
+            return;
+          }
           setCreationProgress(
             `Created ${completedNumbers.size} of ${roomNumbers.length} rooms.`,
           );
