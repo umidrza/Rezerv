@@ -22,6 +22,24 @@ export interface HotelRegistrationData {
   imageUrls: string[];
 }
 
+export interface RegistrationForm {
+  name: string;
+  description: string;
+  hotelType: string;
+  starRating: string;
+  contactEmail: string;
+  contactPhone: string;
+  address: string;
+  city: string;
+  country: string;
+  facilities: string[];
+  checkInTime: string;
+  checkOutTime: string;
+  cancellationPolicy: string;
+  houseRules: string;
+  imageUrls: string[];
+}
+
 export interface HotelRegistration {
   id: string;
   managerId: string;

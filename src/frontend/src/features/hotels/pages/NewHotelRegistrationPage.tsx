@@ -5,9 +5,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
 import LoadingState from "../../../shared/components/LoadingState";
-import HotelRegistrationStep, {
-  type RegistrationForm,
-} from "../components/HotelRegistrationStep";
+import HotelRegistrationStep from "../components/HotelRegistrationStep";
 import { routes } from "../../../shared/routing/routes";
 import { validateImageFiles } from "../utils/imageValidation";
 import {
@@ -19,6 +17,7 @@ import {
 import type {
   HotelRegistration,
   HotelRegistrationData,
+  RegistrationForm,
 } from "../types/hotelRegistration";
 
 const steps = [

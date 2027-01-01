@@ -1,27 +1,11 @@
 import type { ChangeEvent } from "react";
-import { Plus, Trash2 } from "lucide-react";
 
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
 import { facilityOptions, hotelTypes } from "../constants/hotelProfileOptions";
-
-export interface RegistrationForm {
-  name: string;
-  description: string;
-  hotelType: string;
-  starRating: string;
-  contactEmail: string;
-  contactPhone: string;
-  address: string;
-  city: string;
-  country: string;
-  facilities: string[];
-  checkInTime: string;
-  checkOutTime: string;
-  cancellationPolicy: string;
-  houseRules: string;
-  imageUrls: string[];
-}
+import HotelRegistrationImagesStep from "./HotelRegistrationImagesStep";
+import HotelRegistrationReviewStep from "./HotelRegistrationReviewStep";
+import type { RegistrationForm } from "../types/hotelRegistration";
 
 interface HotelRegistrationStepProps {
   step: number;
@@ -331,152 +315,19 @@ export default function HotelRegistrationStep({
       )}
 
       {step === 4 && (
-        <div className="space-y-4">
-          <FormField
-            label="Upload from device"
-            htmlFor="registration-image-file"
-            labelClassName={labelClass}
-          >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <input
-                id="registration-image-file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-                multiple
-                onChange={onImageFilesChange}
-                disabled={saving || uploadingImages || form.imageUrls.length >= 10}
-                className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-brand-subtle file:px-4 file:py-2 file:text-xs file:font-semibold file:text-brand-accent-text hover:file:bg-brand-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
-              />
-              {uploadingImages && (
-                <span role="status" className="text-xs text-muted-foreground">
-                  Uploading images...
-                </span>
-              )}
-            </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              JPG, PNG, or WebP, up to 5 MB each. Add up to 10 images.
-            </p>
-          </FormField>
-          <FormField
-            label="Or add an image URL"
-            htmlFor="registration-image-url"
-            labelClassName={labelClass}
-          >
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <FormInput
-                id="registration-image-url"
-                type="url"
-                value={newImageUrl}
-                onChange={(event) => onImageUrlChange(event.target.value)}
-                maxLength={2048}
-                placeholder="https://example.com/property.jpg"
-                className={inputClass}
-              />
-              <button
-                type="button"
-                onClick={onAddImage}
-                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-4 text-xs font-semibold text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <Plus size={15} /> Add Image
-              </button>
-            </div>
-          </FormField>
-          {form.imageUrls.length > 0 ? (
-            <ul className="space-y-2" aria-label="Property image URLs">
-              {form.imageUrls.map((imageUrl, index) => (
-                <li
-                  key={`${imageUrl}-${index}`}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"
-                >
-                  <span className="min-w-0 truncate text-xs text-muted-foreground">
-                    {index === 0 ? "Primary image — " : `Image ${index + 1} — `}
-                    {imageUrl}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveImage(index)}
-                    aria-label={`Remove image ${index + 1}`}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-lg border border-dashed border-input p-5 text-center text-xs text-muted-foreground">
-              No images added yet. Upload from your device or add a public image URL.
-            </p>
-          )}
-        </div>
+        <HotelRegistrationImagesStep
+          form={form}
+          newImageUrl={newImageUrl}
+          saving={saving}
+          uploadingImages={uploadingImages}
+          onImageFilesChange={onImageFilesChange}
+          onImageUrlChange={onImageUrlChange}
+          onAddImage={onAddImage}
+          onRemoveImage={onRemoveImage}
+        />
       )}
 
-      {step === 5 && (
-        <div className="space-y-4">
-          <ReviewSection title="Basic Information">
-            <ReviewRow label="Hotel Name" value={form.name} />
-            <ReviewRow label="Hotel Type" value={form.hotelType} />
-            <ReviewRow
-              label="Star Classification"
-              value={form.starRating ? `${form.starRating} Stars` : ""}
-            />
-            <ReviewRow label="Description" value={form.description} />
-            <ReviewRow label="Contact Email" value={form.contactEmail} />
-            <ReviewRow label="Contact Phone" value={form.contactPhone} />
-          </ReviewSection>
-          <ReviewSection title="Location">
-            <ReviewRow label="Address" value={form.address} />
-            <ReviewRow label="City" value={form.city} />
-            <ReviewRow label="Country" value={form.country} />
-          </ReviewSection>
-          <ReviewSection title="Facilities & Policies">
-            <ReviewRow label="Facilities" value={form.facilities.join(", ")} />
-            <ReviewRow label="Check-in" value={form.checkInTime} />
-            <ReviewRow label="Check-out" value={form.checkOutTime} />
-            <ReviewRow
-              label="Cancellation Policy"
-              value={form.cancellationPolicy}
-            />
-            <ReviewRow label="House Rules" value={form.houseRules} />
-          </ReviewSection>
-          <ReviewSection title="Images">
-            <ReviewRow
-              label="Uploaded image URLs"
-              value={`${form.imageUrls.length} ${form.imageUrls.length === 1 ? "image" : "images"}`}
-            />
-          </ReviewSection>
-          <p className="rounded-lg bg-brand-subtle px-4 py-3 text-xs leading-5 text-brand-accent-text">
-            Submitting sends this registration to the Rezerv administration
-            team. Your property will not be published until it is approved.
-          </p>
-        </div>
-      )}
+      {step === 5 && <HotelRegistrationReviewStep form={form} />}
     </>
-  );
-}
-
-function ReviewSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-lg border border-border p-3">
-      <h3 className="mb-2 text-xs font-semibold text-foreground">{title}</h3>
-      <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">{children}</dl>
-    </section>
-  );
-}
-
-function ReviewRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-[11px] text-muted-foreground">{label}</dt>
-      <dd className="break-words text-xs font-medium text-foreground">
-        {value || "Not provided"}
-      </dd>
-    </div>
   );
 }
