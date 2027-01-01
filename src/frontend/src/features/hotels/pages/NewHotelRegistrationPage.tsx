@@ -6,6 +6,7 @@ import ErrorMessage from "../../../shared/components/ErrorMessage";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
 import LoadingState from "../../../shared/components/LoadingState";
 import HotelRegistrationStep from "../components/HotelRegistrationStep";
+import { MAX_HOTEL_REGISTRATION_IMAGES } from "../constants/hotelRegistration";
 import { routes } from "../../../shared/routing/routes";
 import { validateImageFiles } from "../utils/imageValidation";
 import {
@@ -348,8 +349,10 @@ export default function NewHotelRegistrationPage() {
       setError("Enter a valid image URL.");
       return;
     }
-    if (form.imageUrls.length >= 10) {
-      setError("You can add up to 10 image URLs.");
+    if (form.imageUrls.length >= MAX_HOTEL_REGISTRATION_IMAGES) {
+      setError(
+        `You can add up to ${MAX_HOTEL_REGISTRATION_IMAGES} image URLs.`,
+      );
       return;
     }
     updateField("imageUrls", [...form.imageUrls, value]);
@@ -362,7 +365,10 @@ export default function NewHotelRegistrationPage() {
     event.currentTarget.value = "";
     if (files.length === 0) return;
 
-    const remainingSlots = 10 - form.imageUrls.length;
+    const remainingSlots = Math.max(
+      0,
+      MAX_HOTEL_REGISTRATION_IMAGES - form.imageUrls.length,
+    );
     if (files.length > remainingSlots) {
       setError(`You can add up to ${remainingSlots} more images.`);
       return;

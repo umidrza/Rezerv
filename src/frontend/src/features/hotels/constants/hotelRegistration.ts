@@ -1,0 +1,1 @@
+export const MAX_HOTEL_REGISTRATION_IMAGES = 10;

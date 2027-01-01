@@ -3,6 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
+import { MAX_HOTEL_REGISTRATION_IMAGES } from "../constants/hotelRegistration";
 import type { RegistrationForm } from "../types/hotelRegistration";
 
 interface HotelRegistrationImagesStepProps {
@@ -29,11 +30,15 @@ export default function HotelRegistrationImagesStep({
   onRemoveImage,
 }: HotelRegistrationImagesStepProps) {
   const isBusy = saving || uploadingImages;
-  const hasReachedImageLimit = form.imageUrls.length >= 10;
-  const remainingSlots = Math.max(0, 10 - form.imageUrls.length);
+  const hasReachedImageLimit =
+    form.imageUrls.length >= MAX_HOTEL_REGISTRATION_IMAGES;
+  const remainingSlots = Math.max(
+    0,
+    MAX_HOTEL_REGISTRATION_IMAGES - form.imageUrls.length,
+  );
   const imageLimitMessage = hasReachedImageLimit
-    ? "Maximum of 10 images reached."
-    : `${remainingSlots} of 10 image slots remaining.`;
+    ? `Maximum of ${MAX_HOTEL_REGISTRATION_IMAGES} images reached.`
+    : `${remainingSlots} of ${MAX_HOTEL_REGISTRATION_IMAGES} image slots remaining.`;
 
   return (
     <div className="space-y-4">
