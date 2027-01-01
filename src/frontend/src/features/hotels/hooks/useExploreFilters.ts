@@ -2,16 +2,24 @@ import { useState } from "react";
 
 import type { ExploreFilterKey } from "../components/ExploreFiltersSidebar";
 
-export function useExploreFilters(
-  setMinimumAverageRating: (value: string) => void,
-  setStarRating: (value: string) => void,
-) {
+interface UseExploreFiltersOptions {
+  starRating: string;
+  minimumAverageRating: string;
+  setMinimumAverageRating: (value: string) => void;
+  setStarRating: (value: string) => void;
+}
+
+export function useExploreFilters({
+  starRating,
+  minimumAverageRating,
+  setMinimumAverageRating,
+  setStarRating,
+}: UseExploreFiltersOptions) {
+  // UI-only until matching API criteria exist: cancellation, breakfast, very good,
+  // property type, and facilities.
   const [freeCancellation, setFreeCancellation] = useState(true);
   const [breakfast, setBreakfast] = useState(false);
-  const [wonderful, setWonderful] = useState(true);
   const [veryGood, setVeryGood] = useState(false);
-  const [fiveStar, setFiveStar] = useState(true);
-  const [fourStar, setFourStar] = useState(true);
   const [hotelResort, setHotelResort] = useState(true);
   const [boutiqueVilla, setBoutiqueVilla] = useState(false);
   const [swimmingPool, setSwimmingPool] = useState(true);
@@ -19,13 +27,15 @@ export function useExploreFilters(
   const [airportShuttle, setAirportShuttle] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // API-backed: Wonderful maps to minimumAverageRating=4.5; star checkboxes map to starRating.
+  const wonderful = minimumAverageRating === "4.5";
+  const fiveStar = starRating === "5";
+  const fourStar = starRating === "4";
+
   function resetFilters() {
     setFreeCancellation(false);
     setBreakfast(false);
-    setWonderful(false);
     setVeryGood(false);
-    setFiveStar(false);
-    setFourStar(false);
     setHotelResort(false);
     setBoutiqueVilla(false);
     setSwimmingPool(false);
@@ -44,18 +54,15 @@ export function useExploreFilters(
         setBreakfast(value);
         break;
       case "wonderful":
-        setWonderful(value);
         setMinimumAverageRating(value ? "4.5" : "");
         break;
       case "veryGood":
         setVeryGood(value);
         break;
       case "fiveStar":
-        setFiveStar(value);
         setStarRating(value ? "5" : "");
         break;
       case "fourStar":
-        setFourStar(value);
         setStarRating(value ? "4" : "");
         break;
       case "hotelResort":

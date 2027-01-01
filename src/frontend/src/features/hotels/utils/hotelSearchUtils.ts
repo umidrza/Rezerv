@@ -1,3 +1,4 @@
+/** Search criteria serialized to the URL and sent to the hotel search API. */
 export interface SearchFilters {
   city: string;
   country: string;

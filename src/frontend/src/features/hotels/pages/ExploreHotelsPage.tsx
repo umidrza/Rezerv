@@ -32,10 +32,12 @@ export default function ExploreHotelsPage() {
     setFiltersOpen,
     resetFilters,
     handleFilterChange,
-  } = useExploreFilters(
-    search.setMinimumAverageRating,
-    search.setStarRating,
-  );
+  } = useExploreFilters({
+    starRating: search.starRating,
+    minimumAverageRating: search.minimumAverageRating,
+    setMinimumAverageRating: search.setMinimumAverageRating,
+    setStarRating: search.setStarRating,
+  });
   const { runSearch } = useHotelSearchController(loadHotels);
 
   function handleSearch(event: React.FormEvent<HTMLFormElement>) {

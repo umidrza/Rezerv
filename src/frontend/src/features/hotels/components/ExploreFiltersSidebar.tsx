@@ -103,6 +103,7 @@ function FilterRange() {
   return (
     <div className="py-3">
       <div className="flex items-center justify-between text-[13px]"><span className="font-medium text-foreground">Max price / night</span><span className="font-medium text-brand-accent-text">$450</span></div>
+      {/* Display-only until the search API supports a price-range criterion. */}
       <input type="range" min="50" max="450" defaultValue="450" aria-label="Maximum price per night" className="mt-3 w-full accent-brand-primary" />
     </div>
   );
