@@ -11,13 +11,15 @@ import { Link } from "react-router";
 
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
+import {
+  supportRequestFieldClassName as fieldClassName,
+  supportRequestLabelClassName as labelClassName,
+  SupportRequestIdentityFields,
+  SupportRequestMessageField,
+} from "../../../shared/components/SupportRequestFields";
 import { buildSupportEmailUrl } from "../../../shared/lib/buildSupportEmailUrl";
 import { usePageMetadata } from "../../../shared/hooks/usePageMetadata";
 import { routes } from "../../../shared/routing/routes";
-
-const fieldClassName =
-  "field-control h-11 min-h-11 rounded-lg px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring";
-const labelClassName = "mb-1 block text-xs leading-4 font-medium text-foreground";
 
 export default function ContactPage() {
   const [sendStatus, setSendStatus] = useState("");
@@ -73,35 +75,12 @@ export default function ContactPage() {
 
             <form onSubmit={handleSubmit} className="mt-3 space-y-2">
               <div className="grid gap-2 sm:grid-cols-2">
-                <FormField
-                  label="Full Name"
-                  htmlFor="contact-name"
-                  labelClassName={labelClassName}
-                >
-                  <FormInput
-                    id="contact-name"
-                    name="fullName"
-                    autoComplete="name"
-                    placeholder="Alex Morgan"
-                    required
-                    className={fieldClassName}
-                  />
-                </FormField>
-                <FormField
-                  label="Email Address"
-                  htmlFor="contact-email"
-                  labelClassName={labelClassName}
-                >
-                  <FormInput
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="alex@example.com"
-                    required
-                    className={fieldClassName}
-                  />
-                </FormField>
+                <SupportRequestIdentityFields
+                  nameId="contact-name"
+                  emailId="contact-email"
+                  namePlaceholder="Alex Morgan"
+                  emailPlaceholder="alex@example.com"
+                />
               </div>
 
               <div className="grid gap-2 sm:grid-cols-2">
@@ -136,20 +115,11 @@ export default function ContactPage() {
                 </FormField>
               </div>
 
-              <FormField
-                label="Message"
-                htmlFor="contact-message"
-                labelClassName={labelClassName}
-              >
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  placeholder="Tell us how we can help..."
-                  required
-                  className="field-control min-h-28 resize-y rounded-lg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-ring"
-                />
-              </FormField>
+              <SupportRequestMessageField
+                id="contact-message"
+                rows={4}
+                placeholder="Tell us how we can help..."
+              />
 
               <div className="flex flex-wrap items-center gap-3 pt-0.5">
                 <button

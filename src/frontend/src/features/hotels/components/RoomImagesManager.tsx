@@ -3,6 +3,7 @@ import { validateImageFiles } from "../utils/imageValidation";
 import { useRoomImagePreviews } from "../hooks/useRoomImagePreviews";
 import RoomImageCard from "./RoomImageCard";
 import { useRoomImages } from "../hooks/useRoomImages";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 interface Props {
     roomId: string;
@@ -46,7 +47,7 @@ export default function RoomImagesManager({ roomId, roomNumber }: Props) {
             await roomImages.upload(files);
             clearPreviews();
         } catch (e) {
-            setError(e instanceof Error ? e.message : "Upload failed.");
+            setError(getErrorMessage(e, "Upload failed."));
         } finally {
             setUploading(false);
         }

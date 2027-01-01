@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { searchHotels } from "../api/hotelService";
 import type { Hotel } from "../types/hotel";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import {
     filtersFromSearchParams,
     initialSearchFilters,
@@ -143,9 +144,7 @@ export function useHotelSearch() {
                 return;
             }
 
-            setError(
-                err instanceof Error ? err.message : "Something went wrong."
-            );
+            setError(getErrorMessage(err, "Something went wrong."));
             setHotels([]);
             setTotalPages(0);
             setTotalCount(0);

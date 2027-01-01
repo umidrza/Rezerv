@@ -5,6 +5,7 @@ import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
 import ModalShell from "../../../shared/components/ModalShell";
 import ModalFormActions from "../../../shared/components/ui/ModalFormActions";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 import type {
   Room,
@@ -70,7 +71,7 @@ function RoomForm({
 
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(getErrorMessage(err, "Something went wrong."));
     }
   }
 

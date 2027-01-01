@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import "../../shared/i18n";
 import { Menu, X } from "lucide-react";
 import ErrorMessage from "../../shared/components/ErrorMessage";
+import { getErrorMessage } from "../../shared/lib/getErrorMessage";
 import { useAuth } from "../../features/auth";
 import NavbarBrand from "./navigation/NavbarBrand";
 import NavbarActions from "./navigation/NavbarActions";
@@ -99,9 +100,7 @@ export default function Header({
       closeMenu();
       navigate(authActionLinks.login.to);
     } catch (error) {
-      setLogoutError(
-        error instanceof Error ? error.message : "Unable to log out.",
-      );
+      setLogoutError(getErrorMessage(error, "Unable to log out."));
     }
   }
 

@@ -7,6 +7,7 @@ import {
   removeFavorite,
 } from "../api/hotelFavoriteService";
 import { useAuth } from "../../auth";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 export function useHotelFavorite(hotelId: string | undefined) {
   const { isCustomer } = useAuth();
@@ -25,9 +26,7 @@ export function useHotelFavorite(hotelId: string | undefined) {
       const result = await checkIsFavorite(hotelId);
       setIsFavorite(result);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to check favorite status.",
-      );
+      setError(getErrorMessage(err, "Failed to check favorite status."));
     }
   }, [hotelId, isCustomer]);
 
@@ -53,9 +52,7 @@ export function useHotelFavorite(hotelId: string | undefined) {
         setIsFavorite(true);
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to update favorites.",
-      );
+      setError(getErrorMessage(err, "Failed to update favorites."));
     } finally {
       setLoading(false);
     }
@@ -85,9 +82,7 @@ export function useHotelFavorites() {
         setFavoriteIds(new Set(favorites.map((hotel) => hotel.id))),
       )
       .catch((err) =>
-        setError(
-          err instanceof Error ? err.message : "Failed to load favorites.",
-        ),
+        setError(getErrorMessage(err, "Failed to load favorites.")),
       );
   }, [isCustomer]);
 
@@ -110,9 +105,7 @@ export function useHotelFavorites() {
         setFavoriteIds((current) => new Set(current).add(hotelId));
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to update favorites.",
-      );
+      setError(getErrorMessage(err, "Failed to update favorites."));
     } finally {
       setLoadingId(null);
     }

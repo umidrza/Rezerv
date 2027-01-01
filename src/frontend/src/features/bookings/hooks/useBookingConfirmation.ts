@@ -5,6 +5,7 @@ import {
 } from "../api/bookingService";
 import type { Booking, BookingDraft } from "../types/booking";
 import { bookingCheckoutPath } from "../../../shared/routing/routes";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 interface UseBookingConfirmationProps {
   hotelId: string | undefined;
@@ -78,7 +79,9 @@ export function useBookingConfirmation({
       setShowConfirmation(false);
       onAvailabilityReset();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to cancel the booking request.");
+      setError(
+        getErrorMessage(err, "Failed to cancel the booking request."),
+      );
     } finally {
       setLoading(false);
     }

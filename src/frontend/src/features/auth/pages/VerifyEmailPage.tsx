@@ -5,6 +5,7 @@ import AuthPageShell from "../components/AuthPageShell";
 import { routes } from "../../../shared/routing/routes";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import {
     resendEmailVerification,
     verifyEmail,
@@ -60,7 +61,7 @@ export default function VerifyEmailPage() {
             const result = await resendEmailVerification(email);
             setMessage(result.message);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Unable to resend verification.");
+            setError(getErrorMessage(err, "Unable to resend verification."));
         } finally {
             setLoading(false);
         }

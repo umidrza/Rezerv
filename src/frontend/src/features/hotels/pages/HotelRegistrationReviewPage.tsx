@@ -7,6 +7,7 @@ import LoadingState from "../../../shared/components/LoadingState";
 import { getAssetUrl } from "../../../shared/api/client";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import {
   approveHotelRegistration,
   getPendingHotelRegistrations,
@@ -47,9 +48,7 @@ export default function HotelRegistrationReviewPage() {
       );
       setSuccess(`${registration.data.name || "Hotel"} was approved.`);
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : "Unable to approve this hotel.",
-      );
+      setActionError(getErrorMessage(error, "Unable to approve this hotel."));
     } finally {
       setSavingId(null);
     }
@@ -74,9 +73,7 @@ export default function HotelRegistrationReviewPage() {
       setRejectionReason("");
       setSuccess(`${registration.data.name || "Hotel"} was returned to its manager.`);
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : "Unable to reject this hotel.",
-      );
+      setActionError(getErrorMessage(error, "Unable to reject this hotel."));
     } finally {
       setSavingId(null);
     }

@@ -9,6 +9,7 @@ import {
   parseBookingDraft,
   validateBookingRequest,
 } from "../utils/bookingUtils";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 interface UseBookingFlowProps {
   hotelId: string | undefined;
@@ -144,11 +145,7 @@ export function useBookingFlow({
           : "This room is not available for your selected dates.",
       );
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to check availability.",
-      );
+      setError(getErrorMessage(err, "Failed to check availability."));
     } finally {
       setAvailabilityLoading(false);
     }
@@ -191,11 +188,7 @@ export function useBookingFlow({
         numberOfGuests,
       });
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to submit booking.",
-      );
+      setError(getErrorMessage(err, "Failed to submit booking."));
       return null;
     } finally {
       setBookingLoading(false);

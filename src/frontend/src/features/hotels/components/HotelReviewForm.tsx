@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { CreateHotelReviewRequest, HotelReview } from "../types/hotelReview";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import FormField from "../../../shared/components/FormField";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 interface HotelReviewFormProps {
   onSubmit: (data: CreateHotelReviewRequest) => Promise<HotelReview>;
@@ -34,7 +35,7 @@ export default function HotelReviewForm({
       setRating(5);
       setComment("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to submit review.");
+      setError(getErrorMessage(err, "Failed to submit review."));
     }
   };
 

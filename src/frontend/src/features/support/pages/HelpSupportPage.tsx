@@ -22,7 +22,12 @@ import {
 } from "../../bookings/utils/bookingUtils";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import FormField from "../../../shared/components/FormField";
-import FormInput from "../../../shared/components/FormInput";
+import {
+  supportRequestFieldClassName as fieldClassName,
+  supportRequestLabelClassName as labelClassName,
+  SupportRequestIdentityFields,
+  SupportRequestMessageField,
+} from "../../../shared/components/SupportRequestFields";
 import { buildSupportEmailUrl } from "../../../shared/lib/buildSupportEmailUrl";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { usePageMetadata } from "../../../shared/hooks/usePageMetadata";
@@ -36,10 +41,6 @@ const popularSearches = [
   "Check-in code",
   "Invoice receipt",
 ];
-
-const fieldClassName =
-  "field-control h-11 min-h-11 rounded-lg px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring";
-const labelClassName = "mb-1 block text-xs leading-4 font-medium text-foreground";
 
 function scrollToSection(id: string) {
   document.getElementById(id)?.scrollIntoView?.({
@@ -444,33 +445,10 @@ export default function HelpSupportPage() {
               <form onSubmit={handleSubmit} className="mt-3 space-y-2">
                 {!user?.email && (
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <FormField
-                      label="Full Name"
-                      htmlFor="support-full-name"
-                      labelClassName={labelClassName}
-                    >
-                      <FormInput
-                        id="support-full-name"
-                        name="fullName"
-                        autoComplete="name"
-                        required
-                        className={fieldClassName}
-                      />
-                    </FormField>
-                    <FormField
-                      label="Email Address"
-                      htmlFor="support-email"
-                      labelClassName={labelClassName}
-                    >
-                      <FormInput
-                        id="support-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        className={fieldClassName}
-                      />
-                    </FormField>
+                    <SupportRequestIdentityFields
+                      nameId="support-full-name"
+                      emailId="support-email"
+                    />
                   </div>
                 )}
 
@@ -530,20 +508,11 @@ export default function HelpSupportPage() {
                   </p>
                 )}
 
-                <FormField
-                  label="Message"
-                  htmlFor="support-message"
-                  labelClassName={labelClassName}
-                >
-                  <textarea
-                    id="support-message"
-                    name="message"
-                    rows={3}
-                    required
-                    placeholder="Tell us a little more about how we can help..."
-                    className="field-control min-h-28 w-full resize-y rounded-lg px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-ring"
-                  />
-                </FormField>
+                <SupportRequestMessageField
+                  id="support-message"
+                  rows={3}
+                  placeholder="Tell us a little more about how we can help..."
+                />
 
                 <div className="flex flex-wrap items-center gap-3">
                   <button

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { UserRound } from "lucide-react";
 
 import ErrorMessage from "../../../shared/components/ErrorMessage";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import { registerUser } from "../api/authService";
 import EmailField from "../../../shared/components/ui/EmailField";
 import PasswordField from "../../../shared/components/ui/PasswordField";
@@ -38,9 +39,7 @@ export default function RegisterPage() {
       navigate(verifyEmailPath(email));
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again.",
+        getErrorMessage(err, "Something went wrong. Please try again."),
       );
     } finally {
       setLoading(false);

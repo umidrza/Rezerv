@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { routes } from "../../../shared/routing/routes";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import {
   getMyHotelRegistration,
   saveHotelRegistrationDraft,
@@ -13,6 +14,11 @@ import {
   MAX_HOTEL_REGISTRATION_IMAGES,
 } from "../constants/hotelRegistration";
 import { validateImageFiles } from "../utils/imageValidation";
+import {
+  getHttpUrlValidationError,
+  isRegistrationImageUrl,
+} from "../utils/registrationImageUrl";
+import { toggleFacility as toggleFacilityValue } from "../utils/toggleFacility";
 import type {
   HotelRegistration,
   HotelRegistrationData,
@@ -37,6 +43,30 @@ const emptyForm: RegistrationForm = {
   houseRules: "",
   imageUrls: [],
 };
+
+const registrationInputFields = [
+  "name",
+  "description",
+  "hotelType",
+  "starRating",
+  "contactEmail",
+  "contactPhone",
+  "address",
+  "city",
+  "country",
+  "checkInTime",
+  "checkOutTime",
+  "cancellationPolicy",
+  "houseRules",
+] as const satisfies readonly (keyof RegistrationForm)[];
+
+type RegistrationInputField = (typeof registrationInputFields)[number];
+
+function isRegistrationInputField(
+  name: string,
+): name is RegistrationInputField {
+  return registrationInputFields.includes(name as RegistrationInputField);
+}
 
 function toForm(data: HotelRegistrationData): RegistrationForm {
   return {
@@ -136,9 +166,10 @@ export default function useHotelRegistrationWorkflow() {
       .catch((loadError: unknown) => {
         if (controller.signal.aborted) return;
         setError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Unable to load this registration draft.",
+          getErrorMessage(
+            loadError,
+            "Unable to load this registration draft.",
+          ),
         );
       })
       .finally(() => {
@@ -163,48 +194,7 @@ export default function useHotelRegistrationWorkflow() {
     >,
   ) {
     const { name, value } = event.target;
-    if (name === "starRating") {
-      updateField("starRating", value);
-      return;
-    }
-    switch (name) {
-      case "name":
-        updateField("name", value);
-        break;
-      case "description":
-        updateField("description", value);
-        break;
-      case "hotelType":
-        updateField("hotelType", value);
-        break;
-      case "contactEmail":
-        updateField("contactEmail", value);
-        break;
-      case "contactPhone":
-        updateField("contactPhone", value);
-        break;
-      case "address":
-        updateField("address", value);
-        break;
-      case "city":
-        updateField("city", value);
-        break;
-      case "country":
-        updateField("country", value);
-        break;
-      case "checkInTime":
-        updateField("checkInTime", value);
-        break;
-      case "checkOutTime":
-        updateField("checkOutTime", value);
-        break;
-      case "cancellationPolicy":
-        updateField("cancellationPolicy", value);
-        break;
-      case "houseRules":
-        updateField("houseRules", value);
-        break;
-    }
+    if (isRegistrationInputField(name)) updateField(name, value);
   }
 
   function validateCompleteForm(): boolean {
@@ -232,17 +222,9 @@ export default function useHotelRegistrationWorkflow() {
       return false;
     }
 
-    const invalidImageUrl = form.imageUrls.some((value) => {
-      if (/^\/uploads\/hotels\/[0-9a-f]{32}\.(?:jpe?g|png|webp)$/i.test(value)) {
-        return false;
-      }
-      try {
-        const url = new URL(value);
-        return url.protocol !== "http:" && url.protocol !== "https:";
-      } catch {
-        return true;
-      }
-    });
+    const invalidImageUrl = form.imageUrls.some(
+      (value) => !isRegistrationImageUrl(value),
+    );
     if (invalidImageUrl) {
       setStep(4);
       setError("Each image must use a valid HTTP or HTTPS URL.");
@@ -295,9 +277,7 @@ export default function useHotelRegistrationWorkflow() {
       return registration;
     } catch (saveError) {
       setError(
-        saveError instanceof Error
-          ? saveError.message
-          : "Unable to save the registration draft.",
+        getErrorMessage(saveError, "Unable to save the registration draft."),
       );
       return null;
     } finally {
@@ -339,9 +319,10 @@ export default function useHotelRegistrationWorkflow() {
       });
     } catch (submitError) {
       setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Unable to submit the registration for review.",
+        getErrorMessage(
+          submitError,
+          "Unable to submit the registration for review.",
+        ),
       );
     } finally {
       setSaving(false);
@@ -358,14 +339,13 @@ export default function useHotelRegistrationWorkflow() {
       input?.reportValidity();
       return;
     }
-    try {
-      const url = new URL(value);
-      if (url.protocol !== "http:" && url.protocol !== "https:") {
-        setError("Image URLs must use HTTP or HTTPS.");
-        return;
-      }
-    } catch {
+    const urlValidationError = getHttpUrlValidationError(value);
+    if (urlValidationError === "format") {
       setError("Enter a valid image URL.");
+      return;
+    }
+    if (urlValidationError === "protocol") {
+      setError("Image URLs must use HTTP or HTTPS.");
       return;
     }
     if (form.imageUrls.length >= MAX_HOTEL_REGISTRATION_IMAGES) {
@@ -423,9 +403,7 @@ export default function useHotelRegistrationWorkflow() {
       );
     } catch (uploadError) {
       setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "Unable to upload the selected image.",
+        getErrorMessage(uploadError, "Unable to upload the selected image."),
       );
     } finally {
       setUploadingImages(false);
@@ -433,10 +411,10 @@ export default function useHotelRegistrationWorkflow() {
   }
 
   function toggleFacility(facility: string) {
-    const facilities = form.facilities.includes(facility)
-      ? form.facilities.filter((item) => item !== facility)
-      : [...form.facilities, facility];
-    updateField("facilities", facilities);
+    updateField(
+      "facilities",
+      toggleFacilityValue(form.facilities, facility),
+    );
   }
 
   function removeImage(index: number) {

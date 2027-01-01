@@ -10,6 +10,7 @@ import {
   createHotelReview,
 } from "../api/hotelReviewService";
 import { canReviewHotel } from "../api/hotelReviewService";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 export function useHotelReviews(
   hotelId: string | undefined,
@@ -33,7 +34,7 @@ export function useHotelReviews(
       const data = await getHotelReviews(hotelId);
       setReviews(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load reviews.");
+      setError(getErrorMessage(err, "Failed to load reviews."));
     } finally {
       setLoading(false);
     }
@@ -88,8 +89,7 @@ export function useHotelReviews(
 
       return review;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Failed to submit review.";
+      const message = getErrorMessage(err, "Failed to submit review.");
 
       setError(message);
       throw err;

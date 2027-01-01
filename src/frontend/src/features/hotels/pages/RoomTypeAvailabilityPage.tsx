@@ -11,12 +11,14 @@ import { useParams, useSearchParams } from "react-router";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import EmptyState from "../../../shared/components/EmptyState";
 import LoadingState from "../../../shared/components/LoadingState";
+import HotelSelector from "../components/HotelSelector";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
 import { blockRoomTypeAvailability, getRoomTypeAvailability, setRoomTypeAvailability } from "../api/roomTypeAvailabilityService";
 import { useMyHotels } from "../hooks/useMyHotels";
 import { useRoomTypes } from "../hooks/useRoomTypes";
 import type { RoomTypeAvailabilityDay } from "../types/roomTypeAvailability";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -193,7 +195,7 @@ export default function RoomTypeAvailabilityPage() {
       setSuccessMessage("Availability updated.");
     } catch (error) {
       setMutationError(
-        error instanceof Error ? error.message : "Unable to update availability.",
+        getErrorMessage(error, "Unable to update availability."),
       );
     } finally {
       setSaving(false);
@@ -214,7 +216,7 @@ export default function RoomTypeAvailabilityPage() {
       setSuccessMessage("Remaining units blocked for this date.");
     } catch (error) {
       setMutationError(
-        error instanceof Error ? error.message : "Unable to block availability.",
+        getErrorMessage(error, "Unable to block availability."),
       );
     } finally {
       setSaving(false);
@@ -232,27 +234,16 @@ export default function RoomTypeAvailabilityPage() {
       />
 
       {hotelsError && <div className="mb-4"><ErrorMessage message={hotelsError} /></div>}
-      {hotels.length > 1 && (
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <label htmlFor="availability-hotel" className="text-xs font-semibold text-muted-foreground">
-            Hotel
-          </label>
-          <select
-            id="availability-hotel"
-            value={activeHotelId}
-            onChange={(event) => {
-              setSelectedHotelId(event.target.value);
-              setSelectedRoomTypeId("");
-              setInventoryInputOverride(null);
-            }}
-            className="field-control min-w-56 max-w-full"
-          >
-            {hotels.map((hotel) => (
-              <option key={hotel.id} value={hotel.id}>{hotel.name}</option>
-            ))}
-          </select>
-        </div>
-      )}
+      <HotelSelector
+        hotels={hotels}
+        selectedHotelId={activeHotelId}
+        id="availability-hotel"
+        onChange={(hotelId) => {
+          setSelectedHotelId(hotelId);
+          setSelectedRoomTypeId("");
+          setInventoryInputOverride(null);
+        }}
+      />
 
       {!hotels.length ? (
         <EmptyState

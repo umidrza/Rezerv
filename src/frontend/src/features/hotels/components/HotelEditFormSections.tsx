@@ -3,6 +3,7 @@ import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
 import HotelImagesManager from "./HotelImagesManager";
 import { facilityOptions, hotelTypes } from "../constants/hotelProfileOptions";
+import { toggleFacility as toggleFacilityValue } from "../utils/toggleFacility";
 import type { Hotel, UpdateHotelRequest } from "../types/hotel";
 import type { HotelEditTab } from "./HotelEditTabs";
 
@@ -32,10 +33,10 @@ export default function HotelEditFormSections({
   ];
 
   function toggleFacility(facility: string) {
-    const facilities = form.facilities.includes(facility)
-      ? form.facilities.filter((item) => item !== facility)
-      : [...form.facilities, facility];
-    onFieldChange("facilities", facilities);
+    onFieldChange(
+      "facilities",
+      toggleFacilityValue(form.facilities, facility),
+    );
   }
 
   return (

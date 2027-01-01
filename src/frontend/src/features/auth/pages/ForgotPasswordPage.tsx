@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import AuthPageShell from "../components/AuthPageShell";
 import { routes } from "../../../shared/routing/routes";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import FormField from "../../../shared/components/FormField";
 import FormInput from "../../../shared/components/FormInput";
 import SuccessMessage from "../../../shared/components/SuccessMessage";
@@ -27,7 +28,7 @@ export default function ForgotPasswordPage() {
             const result = await forgotPassword(email);
             setMessage(result.message);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Unable to request a reset.");
+            setError(getErrorMessage(err, "Unable to request a reset."));
         } finally {
             setLoading(false);
         }

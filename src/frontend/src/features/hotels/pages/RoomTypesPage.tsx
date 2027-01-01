@@ -4,6 +4,7 @@ import { ArrowRight, Info } from "lucide-react";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import EmptyState from "../../../shared/components/EmptyState";
 import LoadingState from "../../../shared/components/LoadingState";
+import HotelSelector from "../components/HotelSelector";
 import PropertyManagementHeader from "../components/PropertyManagementHeader";
 import RoomTypeCard from "../components/RoomTypeCard";
 import { useMyHotels } from "../hooks/useMyHotels";
@@ -61,28 +62,12 @@ export default function RoomTypesPage() {
         </div>
       )}
 
-      {hotels.length > 1 && (
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <label
-            htmlFor="room-type-hotel"
-            className="text-xs font-semibold text-muted-foreground"
-          >
-            Hotel
-          </label>
-          <select
-            id="room-type-hotel"
-            value={activeHotelId}
-            onChange={(event) => setSelectedHotelId(event.target.value)}
-            className="field-control min-w-56 max-w-full"
-          >
-            {hotels.map((hotel) => (
-              <option key={hotel.id} value={hotel.id}>
-                {hotel.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <HotelSelector
+        hotels={hotels}
+        selectedHotelId={activeHotelId}
+        id="room-type-hotel"
+        onChange={setSelectedHotelId}
+      />
 
       <div className="mb-5 flex items-start gap-3 rounded-xl border border-brand-primary/30 bg-brand-subtle px-4 py-3 text-xs leading-5 text-brand-accent-text">
         <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />

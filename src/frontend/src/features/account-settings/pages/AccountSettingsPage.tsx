@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import LoadingState from "../../../shared/components/LoadingState";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import { useAuth } from "../../auth";
 import {
   PasswordInput,
@@ -95,9 +96,7 @@ export default function AccountSettingsPage() {
       }
     } catch (error) {
       setLoadingError(
-        error instanceof Error
-          ? error.message
-          : i18n.t("settings.operationFailed"),
+        getErrorMessage(error, i18n.t("settings.operationFailed")),
       );
     } finally {
       setLoading(false);
@@ -126,9 +125,7 @@ export default function AccountSettingsPage() {
         state: { message: "Your password was updated. Sign in again." },
       });
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }
@@ -143,9 +140,7 @@ export default function AccountSettingsPage() {
       setPhoneCodeSent(true);
       setSuccessMessage(t("settings.codeSent"));
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }
@@ -163,9 +158,7 @@ export default function AccountSettingsPage() {
       await loadSettings();
       setSuccessMessage(t("settings.verifiedPhone"));
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }
@@ -181,9 +174,7 @@ export default function AccountSettingsPage() {
       setSettings(updated);
       setSuccessMessage(t("settings.saved"));
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }
@@ -200,9 +191,7 @@ export default function AccountSettingsPage() {
       await i18n.changeLanguage(updated.language);
       setSuccessMessage(t("settings.saved"));
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }
@@ -220,9 +209,7 @@ export default function AccountSettingsPage() {
       const saved = await updateNotificationPreferences(updated);
       setNotifications(saved);
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }
@@ -242,9 +229,7 @@ export default function AccountSettingsPage() {
         current.filter((item) => item.id !== session.id),
       );
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }
@@ -259,9 +244,7 @@ export default function AccountSettingsPage() {
       clearSession();
       navigate("/", { replace: true });
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : t("settings.operationFailed"),
-      );
+      setActionError(getErrorMessage(error, t("settings.operationFailed")));
     } finally {
       setBusyAction("");
     }

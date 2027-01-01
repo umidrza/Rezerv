@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
 import LoadingState from "../../../shared/components/LoadingState";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import NotificationCard from "../components/NotificationCard";
 import NotificationPreferencesDialog from "../components/NotificationPreferencesDialog";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
@@ -91,7 +92,7 @@ export default function NotificationsPage() {
       dispatchNotificationsChanged();
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Unable to mark notification as read.",
+        getErrorMessage(error, "Unable to mark notification as read."),
       );
     } finally {
       setProcessingId(null);
@@ -111,7 +112,7 @@ export default function NotificationsPage() {
       dispatchNotificationsChanged();
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Unable to mark notifications as read.",
+        getErrorMessage(error, "Unable to mark notifications as read."),
       );
     } finally {
       setProcessingId(null);
@@ -137,7 +138,7 @@ export default function NotificationsPage() {
       setPreferencesSaved(true);
     } catch (error) {
       setPreferencesError(
-        error instanceof Error ? error.message : "Unable to save notification preferences.",
+        getErrorMessage(error, "Unable to save notification preferences."),
       );
     } finally {
       setPreferencesSaving(false);

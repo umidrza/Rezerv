@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, LockKeyhole, MapPin } from "lucide-react";
 
 import LoadingState from "../../../shared/components/LoadingState";
 import ErrorMessage from "../../../shared/components/ErrorMessage";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import { createPaymentCheckout } from "../api/bookingService";
 import { useBookingDetails } from "../hooks/useBookingDetails";
 import { calculateNights, formatBookingDate } from "../utils/bookingUtils";
@@ -35,7 +36,9 @@ export default function BookingCheckoutPage() {
       );
       window.location.assign(checkout.checkoutUrl);
     } catch (err) {
-      setCheckoutError(err instanceof Error ? err.message : "Failed to start payment checkout.");
+      setCheckoutError(
+        getErrorMessage(err, "Failed to start payment checkout."),
+      );
       setCheckoutLoading(false);
     }
   }

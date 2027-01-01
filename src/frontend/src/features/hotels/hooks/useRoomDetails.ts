@@ -5,6 +5,7 @@ import { getRoomsByRoomType } from "../api/roomService";
 import type { Hotel } from "../types/hotel";
 import type { Room } from "../types/room";
 import type { RoomType as RoomTypeEntity } from "../types/roomType";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 export function useRoomDetails(hotelId: string | undefined, roomTypeId: string | undefined) {
   const [hotel, setHotel] = useState<Hotel | null>(null);
@@ -34,7 +35,7 @@ export function useRoomDetails(hotelId: string | undefined, roomTypeId: string |
       setRoomType(roomTypeResult);
       setRooms(roomsResult.filter((room) => room.isActive));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load room details.");
+      setError(getErrorMessage(err, "Failed to load room details."));
     } finally {
       setLoading(false);
     }

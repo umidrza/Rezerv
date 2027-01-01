@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 
 import ErrorMessage from "../../../shared/components/ErrorMessage";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 import {
   loginUser,
   sendTwoFactorCode,
@@ -56,9 +57,7 @@ export default function LoginPage() {
       navigate(from, { replace: true });
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again.",
+        getErrorMessage(err, "Something went wrong. Please try again."),
       );
     } finally {
       setLoading(false);
@@ -74,9 +73,10 @@ export default function LoginPage() {
       setCodeSent(true);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to send a verification code. Please try again.",
+        getErrorMessage(
+          err,
+          "Unable to send a verification code. Please try again.",
+        ),
       );
     } finally {
       setLoading(false);
@@ -97,9 +97,7 @@ export default function LoginPage() {
       navigate(from, { replace: true });
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "The verification code could not be confirmed.",
+        getErrorMessage(err, "The verification code could not be confirmed."),
       );
     } finally {
       setLoading(false);

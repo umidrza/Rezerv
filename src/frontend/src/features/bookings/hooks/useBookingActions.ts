@@ -6,6 +6,7 @@ import {
     rejectBooking,
     cancelBooking,
 } from "../api/bookingService";
+import { getErrorMessage } from "../../../shared/lib/getErrorMessage";
 
 export type BookingAction = "approve" | "reject" | "cancel";
 
@@ -48,11 +49,7 @@ export function useBookingActions() {
 
             return true;
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Failed to process booking."
-            );
+            setError(getErrorMessage(err, "Failed to process booking."));
 
             return false;
         } finally {
